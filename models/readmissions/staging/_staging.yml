@@ -18,6 +18,23 @@ models:
         data_tests: [not_null]
   - name: stg_hrrp_condition_years
     description: The excess readmission ratio behind each penalty, one row per hospital, fiscal year and condition.
+    columns:
+      - name: fiscal_year
+        description: Federal fiscal year the penalty applies to.
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+      - name: condition_code
+        description: The condition's short code, such as AMI or HF.
+      - name: eligible_discharges
+        description: Discharges counted for the condition.
+      - name: excess_readmission_ratio
+        description: Predicted readmissions divided by expected. Above 1 is worse than expected.
+      - name: peer_group_median_ratio
+        description: The middle ratio among similar hospitals. A hospital is penalised only above it.
+      - name: is_penalised
+        description: Whether the condition counted towards the penalty.
+      - name: drg_payment_ratio
+        description: The condition's share of the hospital's Medicare inpatient payments.
   - name: stg_hrrp_measures
     description: Predicted and expected readmission rates for the programme year on Care Compare.
     columns:
@@ -29,13 +46,115 @@ models:
         data_tests: [not_null]
   - name: stg_unplanned_hospital_visits
     description: Readmission and return-visit measures with scores cast to numbers.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+      - name: measure_id
+        description: The measure's id as CMS publishes it.
+      - name: published_measure_name
+        description: The measure's name as CMS publishes it.
+      - name: compared_to_national
+        description: CMS's verdict against the national figure, where it gives one.
+      - name: denominator
+        description: The number of cases the score is based on.
+      - name: score
+        description: The hospital's result on the measure.
+      - name: lower_estimate
+        description: Lower end of the range CMS gives around the score.
+      - name: higher_estimate
+        description: Upper end of the range CMS gives around the score.
+      - name: period_start
+        description: First day of the measurement period.
+      - name: period_end
+        description: Last day of the measurement period.
   - name: stg_complications_and_deaths
     description: Death rates and patient safety indicators with scores cast to numbers.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+      - name: measure_id
+        description: The measure's id as CMS publishes it.
+      - name: published_measure_name
+        description: The measure's name as CMS publishes it.
+      - name: compared_to_national
+        description: CMS's verdict against the national figure, where it gives one.
+      - name: denominator
+        description: The number of cases the score is based on.
+      - name: score
+        description: The hospital's result on the measure.
+      - name: lower_estimate
+        description: Lower end of the range CMS gives around the score.
+      - name: higher_estimate
+        description: Upper end of the range CMS gives around the score.
+      - name: period_start
+        description: First day of the measurement period.
+      - name: period_end
+        description: Last day of the measurement period.
   - name: stg_timely_and_effective_care
     description: Emergency department and process measures with scores cast to numbers.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+      - name: measure_id
+        description: The measure's id as CMS publishes it.
+      - name: published_measure_name
+        description: The measure's name as CMS publishes it.
+      - name: score
+        description: The hospital's result on the measure.
+      - name: denominator
+        description: The number of cases the score is based on.
+      - name: period_start
+        description: First day of the measurement period.
+      - name: period_end
+        description: Last day of the measurement period.
   - name: stg_patient_survey
     description: Patient survey answers, with whichever number the row carries as its score.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+      - name: measure_id
+        description: The measure's id as CMS publishes it.
+      - name: published_measure_name
+        description: The measure's name as CMS publishes it.
+      - name: score
+        description: The hospital's result on the measure.
+      - name: denominator
+        description: The number of cases the score is based on.
+      - name: survey_response_rate
+        description: Share of surveyed patients who answered, as a percentage.
+      - name: period_start
+        description: First day of the measurement period.
+      - name: period_end
+        description: Last day of the measurement period.
   - name: stg_medicare_spending_per_patient
     description: Medicare spending per patient against the national median.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+      - name: measure_id
+        description: The measure's id as CMS publishes it.
+      - name: published_measure_name
+        description: The measure's name as CMS publishes it.
+      - name: score
+        description: The hospital's result on the measure.
+      - name: period_start
+        description: First day of the measurement period.
+      - name: period_end
+        description: Last day of the measurement period.
   - name: stg_load_log
     description: One row per load attempt.
+    columns:
+      - name: source_id
+        description: Short identifier of the source.
+      - name: table_name
+        description: The raw table that was loaded.
+      - name: edition
+        description: The publisher's release that was loaded.
+      - name: status
+        description: Whether the load succeeded.
+      - name: row_count
+        description: Rows loaded.
+      - name: message
+        description: The error, if the load failed.
+      - name: loaded_at
+        description: When the load ran.
