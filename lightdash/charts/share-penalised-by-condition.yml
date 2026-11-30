@@ -1,0 +1,61 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_conditions_share_penalised
+      x: fct_readmission_conditions_condition
+    optionValues:
+      barBorderRadius: 4
+      m1Color: '#d64545'
+      m1Name: Hospitals penalised
+      orientation: horizontal
+      seriesType: bar
+      showDataLabels: true
+      showLegend: false
+      xAxisType: category
+      xName: ' '
+      yName: Share of measured hospitals (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: readmission-penalties
+description: 'Of the hospitals with at least 25 cases of a condition, the share whose readmissions were
+  above their peer group''s median. It is close to half by design: a hospital is penalised on a condition
+  whenever it is worse than the middle of its group.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_conditions_condition
+  exploreName: fct_readmission_conditions
+  filters:
+    dimensions:
+      and:
+      - id: 2764da06-8ba0-5c05-837e-afcdfa878905
+        operator: equals
+        target:
+          fieldId: fct_readmission_conditions_is_latest_year
+        values:
+        - true
+      id: fe082c54-29a0-5d07-a863-bd379ed165a9
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_conditions_share_penalised
+  - fct_readmission_conditions_hospitals_penalised
+  sorts:
+  - descending: true
+    fieldId: fct_readmission_conditions_share_penalised
+  tableCalculations: []
+  timezone: project_timezone
+name: Share of hospitals penalised on each condition, latest fiscal year
+slug: share-penalised-by-condition
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_conditions_condition
+  - fct_readmission_conditions_share_penalised
+  - fct_readmission_conditions_hospitals_penalised
+tableName: fct_readmission_conditions
+verification: null
+version: 1

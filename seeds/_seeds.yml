@@ -1,0 +1,23 @@
+version: 2
+
+seeds:
+  - name: source_registry
+    description: Written from sources.yml by `make registry`. One row per raw table.
+    config:
+      column_types:
+        stage: int64
+  - name: measure_catalogue
+    description: The Care Compare measures this project shows, each with a plain name, a group, its unit and whether a lower or a higher score is better. A measure not listed here is loaded but not modelled.
+    config:
+      column_types:
+        sort_order: int64
+    columns:
+      - name: measure_id
+        description: The measure's id as CMS publishes it.
+        data_tests: [unique, not_null]
+      - name: better_when
+        description: Lower or Higher.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Lower, Higher]

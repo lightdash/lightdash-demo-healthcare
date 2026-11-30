@@ -1,0 +1,68 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_average_penalty
+      m2: fct_readmission_penalties_share_penalised
+      x: fct_readmission_penalties_peer_group_label
+    optionValues:
+      barBorderRadius: 4
+      dualAxis: true
+      legendPosition: top
+      m1Color: '#1f6f8b'
+      m1Name: Average penalty
+      m2Color: '#d64545'
+      m2Name: Share penalised
+      m2Right: true
+      m2Type: line
+      seriesType: bar
+      showDataLabels: true
+      showLegend: true
+      xAxisType: category
+      xName: Peer group, by share of low-income patients
+      yName: Cut to payments (%)
+      yRightName: Share of hospitals (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: readmission-penalties
+description: CMS sorts hospitals into five equal groups by the share of their patients who are on both
+  Medicare and Medicaid, and compares each hospital only with its own group. The grouping was brought
+  in for fiscal year 2019 so that hospitals serving poorer patients were not penalised for it.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_peer_group_label
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: 251aec43-6a3b-55b9-9f58-c38c7ba9496b
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_latest_year
+        values:
+        - true
+      id: 7992b7b2-ad31-50c8-b95a-0e93d30ba6c0
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_penalty
+  - fct_readmission_penalties_share_penalised
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_penalties_peer_group_label
+  tableCalculations: []
+  timezone: project_timezone
+name: Penalty by share of low-income patients, latest fiscal year
+slug: penalty-by-peer-group
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_peer_group_label
+  - fct_readmission_penalties_average_penalty
+  - fct_readmission_penalties_share_penalised
+tableName: fct_readmission_penalties
+verification: null
+version: 1

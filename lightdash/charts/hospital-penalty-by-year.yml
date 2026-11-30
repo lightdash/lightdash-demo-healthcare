@@ -1,0 +1,68 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_average_penalty
+      m2: fct_readmission_penalties_peer_group_average_penalty
+      m3: fct_readmission_penalties_state_average_penalty
+      m4: fct_readmission_penalties_national_average_penalty
+      x: fct_readmission_penalties_fiscal_year_label
+    optionValues:
+      barBorderRadius: 4
+      legendPosition: top
+      m1Color: '#d64545'
+      m1Name: This hospital
+      m2Color: '#1f6f8b'
+      m2Name: Peer group average
+      m2Type: line
+      m3Color: '#f2a600'
+      m3LineStyle: dashed
+      m3Name: State average
+      m3Type: line
+      m4Color: '#9c9c9c'
+      m4LineStyle: dotted
+      m4Name: National average
+      m4Type: line
+      seriesType: bar
+      showLegend: true
+      xAxisType: category
+      xName: Fiscal year
+      yName: Cut to payments (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: The bars are the chosen hospital's cut. The lines are the average cut across hospitals with
+  a similar share of low-income patients (its peer group), across its state, and across the country.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_fiscal_year_label
+  exploreName: fct_readmission_penalties
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_penalty
+  - fct_readmission_penalties_peer_group_average_penalty
+  - fct_readmission_penalties_state_average_penalty
+  - fct_readmission_penalties_national_average_penalty
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_penalties_fiscal_year_label
+  tableCalculations: []
+  timezone: project_timezone
+name: This hospital's penalty against its peers, each fiscal year since 2019
+slug: hospital-penalty-by-year
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_fiscal_year_label
+  - fct_readmission_penalties_average_penalty
+  - fct_readmission_penalties_peer_group_average_penalty
+  - fct_readmission_penalties_state_average_penalty
+  - fct_readmission_penalties_national_average_penalty
+tableName: fct_readmission_penalties
+verification: null
+version: 1

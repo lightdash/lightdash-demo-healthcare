@@ -1,0 +1,68 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_hospital_measures_average_better_than_pct
+      x: fct_hospital_measures_measure
+    optionValues:
+      barBorderRadius: 3
+      m1Color: '#00a37a'
+      m1Name: Better than this share of hospitals
+      markLineLabel: none
+      markLineStyle: dashed
+      markLineType: custom
+      markLineValue: '50'
+      orientation: horizontal
+      seriesType: bar
+      showDataLabels: true
+      showLegend: false
+      xAxisType: category
+      xCustomOrder: Readmitted within 30 days (all conditions),Readmitted after a heart attack,Readmitted
+        after heart failure,Readmitted after pneumonia,Readmitted after COPD,Readmitted after heart bypass
+        surgery,Readmitted after hip or knee replacement,Extra days back in hospital after a heart attack,Extra
+        days back in hospital after heart failure,Extra days back in hospital after pneumonia,Died within
+        30 days (all conditions),Died after a heart attack,Died after heart failure,Died after pneumonia,Died
+        after COPD,Died after a stroke,Died after heart bypass surgery,Serious complications (composite),Complications
+        after hip or knee replacement,Sepsis after surgery,Pressure sores,Time in the emergency department
+        before going home,Left the emergency department without being seen,Got the right care for severe
+        sepsis,Staff vaccinated against flu,Patient survey star rating,Patients who rated the hospital
+        9 or 10,Patients who would definitely recommend it,Nurses always communicated well,Doctors always
+        communicated well,Patients always got help as soon as they needed it,Patients given information
+        for recovery at home,Room and bathroom always clean,Medicare spending per patient against the
+        national median
+      xName: ' '
+      yMax: '100'
+      yName: Better than this share of hospitals (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: For each measure, the share of hospitals the chosen hospital does better than. 50, the dashed
+  line, is the middle of the pack and 90 is near the top, whether the measure is one where lower or higher
+  is better. A measure is missing when CMS could not score the hospital on it.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_hospital_measures_measure
+  exploreName: fct_hospital_measures
+  filters: {}
+  limit: 100
+  metricOverrides: {}
+  metrics:
+  - fct_hospital_measures_average_better_than_pct
+  sorts:
+  - descending: false
+    fieldId: fct_hospital_measures_measure
+  tableCalculations: []
+  timezone: project_timezone
+name: Where this hospital ranks on each quality measure
+slug: hospital-rank-by-measure
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_hospital_measures_measure
+  - fct_hospital_measures_average_better_than_pct
+tableName: fct_hospital_measures
+verification: null
+version: 1

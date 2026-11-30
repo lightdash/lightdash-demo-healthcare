@@ -1,0 +1,68 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_conditions_average_excess_readmission_ratio
+      splitBy: fct_readmission_conditions_condition
+      x: fct_readmission_conditions_fiscal_year_label
+    optionValues:
+      legendPosition: top
+      lineWidth: 2.5
+      m1Name: Excess readmission ratio
+      markLineLabel: none
+      markLineStyle: dashed
+      markLineType: custom
+      markLineValue: '1'
+      seriesType: line
+      showLegend: true
+      showSymbols: true
+      splitColorGroups: Heart failure=heart failure=#d64545; Pneumonia=pneumonia=#1f6f8b; COPD=copd=#f2a600;
+        Heart attack=heart attack=#6a4ce2; Hip or knee replacement=hip=#00a37a; Heart bypass surgery=heart
+        bypass=#8d6e63
+      xAxisType: category
+      xName: Fiscal year
+      yName: Excess readmission ratio
+      yRange: tight
+  type: data_app_viz
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: The chosen hospital's ratio of predicted to expected readmissions. Above 1, the dashed line,
+  means more readmissions than an average hospital would have with the same patients. Click a condition
+  in the legend to hide or show it.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_conditions_fiscal_year_label
+  - fct_readmission_conditions_condition
+  exploreName: fct_readmission_conditions
+  filters:
+    dimensions:
+      and:
+      - id: 6ce8486b-a653-5da9-b18b-59236dcbfb98
+        operator: notNull
+        target:
+          fieldId: fct_readmission_conditions_excess_readmission_ratio
+        values: []
+      id: a5c5dffa-e3e0-52a5-8253-429a0649a4ed
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_conditions_average_excess_readmission_ratio
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_conditions_fiscal_year_label
+  tableCalculations: []
+  timezone: project_timezone
+name: This hospital's excess readmission ratio on each condition, each fiscal year since 2019
+slug: hospital-ratio-by-year
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_conditions_fiscal_year_label
+  - fct_readmission_conditions_condition
+  - fct_readmission_conditions_average_excess_readmission_ratio
+tableName: fct_readmission_conditions
+verification: null
+version: 1

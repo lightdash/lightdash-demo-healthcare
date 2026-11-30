@@ -1,0 +1,11 @@
+access:
+  groups: []
+  inheritParentPermissions: true
+  projectMemberAccessRole: null
+  users:
+  - email: josh@lightdash.com
+    role: admin
+contentType: space
+slug: us-hospitals
+spaceName: US Hospitals
+version: 1

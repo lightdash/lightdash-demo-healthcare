@@ -1,0 +1,52 @@
+config:
+  isAddFilterDisabled: false
+  isDateZoomDisabled: true
+contentType: dashboard
+description: Where the data comes from, its licence, which edition is loaded and when it was last loaded.
+filters:
+  dimensions: []
+  metrics: []
+  tableCalculations: []
+name: About the data
+ownerEmail: josh@lightdash.com
+slug: about-the-data
+spaceSlug: us-hospitals
+tabs: []
+tiles:
+- h: 4
+  properties:
+    content: 'Everything here is published by the Centers for Medicare & Medicaid Services (CMS), the
+      US government agency that runs Medicare. Penalties come from the supplemental data file CMS publishes
+      each August with its hospital payment rule. Quality measures and hospital details come from the
+      [Provider Data Catalog](https://data.cms.gov/provider-data/topics/hospitals) behind Medicare''s
+      Care Compare site, which CMS refreshes about four times a year. The loaders check each source for
+      a new edition and reload it.
+
+
+      CMS data is a work of the US federal government and is in the public domain. This project is not
+      endorsed by CMS.
+
+
+      [Readmission penalties](../readmission-penalties/view) · [Compare a hospital](../compare-a-hospital/view)
+      · [About the data](../about-the-data/view)'
+    hideFrame: false
+    title: About this project
+  tabSlug: null
+  type: markdown
+  w: 36
+  x: 0
+  y: 0
+- h: 10
+  properties:
+    chartName: Data sources and when they were last loaded
+    chartSlug: data-sources-and-loads
+    hideTitle: false
+    title: Sources, licences and latest loads
+  tabSlug: null
+  tileSlug: data-sources-and-loads
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 4
+verification: null
+version: 1

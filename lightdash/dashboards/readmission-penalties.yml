@@ -1,0 +1,319 @@
+config:
+  isAddFilterDisabled: false
+  isDateZoomDisabled: true
+contentType: dashboard
+description: How many US hospitals have their Medicare payments cut for excess readmissions, by how much,
+  where and for which conditions, each fiscal year since 2019.
+filters:
+  dimensions:
+  - label: State
+    operator: equals
+    required: false
+    singleValue: false
+    target:
+      fieldId: fct_readmission_penalties_state
+      tableName: fct_readmission_penalties
+    tileTargets:
+      average-penalty-among-penalised-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      average-penalty-by-state:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      average-penalty-by-year:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      average-penalty-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      hospitals-penalised-by-condition-by-year:
+        fieldId: fct_readmission_conditions_state
+        tableName: fct_readmission_conditions
+      largest-penalties:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      penalised-hospitals-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      penalty-by-owner:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      penalty-by-peer-group:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      penalty-by-star-rating:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      penalty-size-by-year:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      share-penalised-by-condition:
+        fieldId: fct_readmission_conditions_state
+        tableName: fct_readmission_conditions
+      share-penalised-by-state:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      share-penalised-by-year:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      share-penalised-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+    values: []
+  metrics: []
+  tableCalculations: []
+name: Readmission penalties
+ownerEmail: josh@lightdash.com
+slug: readmission-penalties
+spaceSlug: us-hospitals
+tabs: []
+tiles:
+- h: 4
+  properties:
+    content: 'When a Medicare patient is back in hospital within 30 days of going home, Medicare counts
+      it against the hospital that discharged them. Each year it works out which hospitals had more of
+      these readmissions than expected and cuts their payments for the whole of the next year, by up to
+      3%. This page shows how many hospitals are penalised, by how much, where they are and for which
+      conditions. Every figure is published by Medicare (CMS). A fiscal year runs from October: fiscal
+      year 2027 began in October 2026.
+
+
+      **Choose one or more states at the top** to narrow every tile.
+
+
+      [Readmission penalties](../readmission-penalties/view) · [Compare a hospital](../compare-a-hospital/view)
+      · [About the data](../about-the-data/view)'
+    hideFrame: false
+    title: Who pays for readmissions
+  tabSlug: null
+  type: markdown
+  w: 36
+  x: 0
+  y: 0
+- h: 5
+  properties:
+    chartName: Share of hospitals penalised, latest fiscal year
+    chartSlug: share-penalised-headline
+    hideTitle: false
+    title: Share of hospitals penalised
+  tabSlug: null
+  tileSlug: share-penalised-headline
+  type: saved_chart
+  w: 9
+  x: 0
+  y: 4
+- h: 5
+  properties:
+    chartName: Average penalty, latest fiscal year
+    chartSlug: average-penalty-headline
+    hideTitle: false
+    title: Average penalty
+  tabSlug: null
+  tileSlug: average-penalty-headline
+  type: saved_chart
+  w: 9
+  x: 9
+  y: 4
+- h: 5
+  properties:
+    chartName: Average penalty among penalised hospitals, latest fiscal year
+    chartSlug: average-penalty-among-penalised-headline
+    hideTitle: false
+    title: Average among penalised hospitals
+  tabSlug: null
+  tileSlug: average-penalty-among-penalised-headline
+  type: saved_chart
+  w: 9
+  x: 18
+  y: 4
+- h: 5
+  properties:
+    chartName: Hospitals penalised, latest fiscal year
+    chartSlug: penalised-hospitals-headline
+    hideTitle: false
+    title: Hospitals penalised
+  tabSlug: null
+  tileSlug: penalised-hospitals-headline
+  type: saved_chart
+  w: 9
+  x: 27
+  y: 4
+- h: 1
+  properties:
+    showDivider: false
+    text: How has it changed?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 9
+- h: 8
+  properties:
+    chartName: Share of hospitals penalised, each fiscal year since 2019
+    chartSlug: share-penalised-by-year
+    hideTitle: false
+    title: Share of hospitals penalised, each fiscal year
+  tabSlug: null
+  tileSlug: share-penalised-by-year
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 10
+- h: 8
+  properties:
+    chartName: Average penalty, each fiscal year since 2019
+    chartSlug: average-penalty-by-year
+    hideTitle: false
+    title: Average penalty, each fiscal year
+  tabSlug: null
+  tileSlug: average-penalty-by-year
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 10
+- h: 9
+  properties:
+    chartName: How big the penalties are, each fiscal year since 2019
+    chartSlug: penalty-size-by-year
+    hideTitle: false
+    title: How big the penalties are, each fiscal year
+  tabSlug: null
+  tileSlug: penalty-size-by-year
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 18
+- h: 1
+  properties:
+    showDivider: false
+    text: Where are the penalties?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 27
+- h: 9
+  properties:
+    chartName: Average penalty by state, latest fiscal year
+    chartSlug: average-penalty-by-state
+    hideTitle: false
+    title: Average penalty by state
+  tabSlug: null
+  tileSlug: average-penalty-by-state
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 28
+- h: 9
+  properties:
+    chartName: Share of hospitals penalised by state, latest fiscal year
+    chartSlug: share-penalised-by-state
+    hideTitle: false
+    title: Share of hospitals penalised by state
+  tabSlug: null
+  tileSlug: share-penalised-by-state
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 37
+- h: 1
+  properties:
+    showDivider: false
+    text: Which hospitals are penalised?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 46
+- h: 9
+  properties:
+    chartName: Penalty by overall star rating, latest fiscal year
+    chartSlug: penalty-by-star-rating
+    hideTitle: false
+    title: By overall star rating
+  tabSlug: null
+  tileSlug: penalty-by-star-rating
+  type: saved_chart
+  w: 12
+  x: 0
+  y: 47
+- h: 9
+  properties:
+    chartName: Penalty by share of low-income patients, latest fiscal year
+    chartSlug: penalty-by-peer-group
+    hideTitle: false
+    title: By share of low-income patients
+  tabSlug: null
+  tileSlug: penalty-by-peer-group
+  type: saved_chart
+  w: 12
+  x: 12
+  y: 47
+- h: 9
+  properties:
+    chartName: Penalty by owner, latest fiscal year
+    chartSlug: penalty-by-owner
+    hideTitle: false
+    title: By owner
+  tabSlug: null
+  tileSlug: penalty-by-owner
+  type: saved_chart
+  w: 12
+  x: 24
+  y: 47
+- h: 1
+  properties:
+    showDivider: false
+    text: For which conditions?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 56
+- h: 9
+  properties:
+    chartName: Share of hospitals penalised on each condition, latest fiscal year
+    chartSlug: share-penalised-by-condition
+    hideTitle: false
+    title: Share of hospitals penalised on each condition
+  tabSlug: null
+  tileSlug: share-penalised-by-condition
+  type: saved_chart
+  w: 14
+  x: 0
+  y: 57
+- h: 9
+  properties:
+    chartName: Hospitals penalised on each condition, each fiscal year since 2019
+    chartSlug: hospitals-penalised-by-condition-by-year
+    hideTitle: false
+    title: Hospitals penalised on each condition, each fiscal year
+  tabSlug: null
+  tileSlug: hospitals-penalised-by-condition-by-year
+  type: saved_chart
+  w: 22
+  x: 14
+  y: 57
+- h: 1
+  properties:
+    showDivider: false
+    text: Who has the largest penalties?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 66
+- h: 12
+  properties:
+    chartName: The 50 largest penalties, latest fiscal year
+    chartSlug: largest-penalties
+    hideTitle: false
+    title: The 50 largest penalties
+  tabSlug: null
+  tileSlug: largest-penalties
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 67
+verification: null
+version: 1

@@ -1,0 +1,52 @@
+chartConfig:
+  config:
+    dataAppVizSlug: big-number-with-sparkline-trend
+    dataAppVizVersion: 1
+    fieldMapping:
+      time: fct_readmission_penalties_fiscal_year_date_year
+      value: fct_readmission_penalties_average_penalty
+    optionValues:
+      colorSparklineByTrend: false
+      comparisonDecimals: 2
+      comparisonFormat: raw
+      comparisonLabel: points on the year before
+      comparisonSource: previousPeriod
+      flipColors: true
+      label: Penalty, fiscal year {fct_readmission_penalties_fiscal_year_date_year}
+      labelTransform: none
+      showCardBorder: false
+      showCardShadow: false
+      sparklineColor: '#d64545'
+      valueAggregation: latest
+  type: data_app_viz
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: The cut to the chosen hospital's base Medicare inpatient payments in the newest fiscal year.
+  The comparison is with the year before. The line runs from fiscal year 2019. Blank when the hospital
+  is not in the programme.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_fiscal_year_date_year
+  exploreName: fct_readmission_penalties
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_penalty
+  sorts:
+  - descending: true
+    fieldId: fct_readmission_penalties_fiscal_year_date_year
+  tableCalculations: []
+  timezone: project_timezone
+name: This hospital's penalty, latest fiscal year
+slug: hospital-penalty-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_fiscal_year_date_year
+  - fct_readmission_penalties_average_penalty
+tableName: fct_readmission_penalties
+verification: null
+version: 1

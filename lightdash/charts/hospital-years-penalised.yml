@@ -1,0 +1,32 @@
+chartConfig:
+  config:
+    label: Years penalised, of nine since 2019
+    selectedField: dim_hospitals_total_years_penalised
+    showBigNumberLabel: true
+    showComparison: false
+  type: big_number
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: How many of the nine fiscal years from 2019 to 2027 the chosen hospital was penalised in.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions: []
+  exploreName: dim_hospitals
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - dim_hospitals_total_years_penalised
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: Years this hospital has been penalised since 2019
+slug: hospital-years-penalised
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - dim_hospitals_total_years_penalised
+tableName: dim_hospitals
+verification: null
+version: 1

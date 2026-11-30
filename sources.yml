@@ -1,0 +1,98 @@
+# Every data source the project loads. Attribution lines are shown on the
+# "About the data" dashboard exactly as written here.
+sources:
+  - id: cms_readmission_penalties
+    name: Hospital Readmissions Reduction Program supplemental data files
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/hospital-readmissions-reduction-program-hrrp
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Hospital Readmissions Reduction Program supplemental data files, fiscal years 2019 to 2027."
+    tables: [hrrp_hospital_years, hrrp_condition_years]
+    module: loaders.sources.cms_readmission_penalties
+    stage: 1
+
+  - id: cms_hospitals
+    name: Hospital General Information
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-data/dataset/xubh-q36u
+    cadence: quarterly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Provider Data Catalog, Hospital General Information."
+    tables: [hospital_general_information]
+    module: loaders.sources.cms_hospitals
+    stage: 1
+
+  - id: cms_readmissions_program
+    name: Hospital Readmissions Reduction Program
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-data/dataset/9n3s-kdb3
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Provider Data Catalog, Hospital Readmissions Reduction Program."
+    tables: [hrrp_measures]
+    module: loaders.sources.cms_readmissions_program
+    stage: 1
+
+  - id: cms_unplanned_visits
+    name: Unplanned Hospital Visits
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-data/dataset/632h-zaca
+    cadence: quarterly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Provider Data Catalog, Unplanned Hospital Visits."
+    tables: [unplanned_hospital_visits]
+    module: loaders.sources.cms_unplanned_visits
+    stage: 1
+
+  - id: cms_complications_deaths
+    name: Complications and Deaths
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-data/dataset/ynj2-r877
+    cadence: quarterly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Provider Data Catalog, Complications and Deaths."
+    tables: [complications_and_deaths]
+    module: loaders.sources.cms_complications_deaths
+    stage: 1
+
+  - id: cms_timely_care
+    name: Timely and Effective Care
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-data/dataset/yv7e-xc69
+    cadence: quarterly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Provider Data Catalog, Timely and Effective Care."
+    tables: [timely_and_effective_care]
+    module: loaders.sources.cms_timely_care
+    stage: 1
+
+  - id: cms_patient_survey
+    name: Patient survey (HCAHPS)
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-data/dataset/dgck-syfz
+    cadence: quarterly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Provider Data Catalog, Patient survey (HCAHPS)."
+    tables: [patient_survey]
+    module: loaders.sources.cms_patient_survey
+    stage: 1
+
+  - id: cms_spending_per_patient
+    name: Medicare Spending Per Beneficiary
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-data/dataset/rrqw-56er
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Provider Data Catalog, Medicare Spending Per Beneficiary."
+    tables: [medicare_spending_per_patient]
+    module: loaders.sources.cms_spending_per_patient
+    stage: 1

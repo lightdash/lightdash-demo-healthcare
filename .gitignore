@@ -1,4 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
 target/
 dbt_packages/
 logs/
+.work/
+.claude/
+.superpowers/
+docs/superpowers/
+.lightdash-metadata.json
 .DS_Store
+profiles/.user.yml

@@ -1,0 +1,51 @@
+chartConfig:
+  config:
+    dataAppVizSlug: big-number-with-sparkline-trend
+    dataAppVizVersion: 1
+    fieldMapping:
+      time: fct_readmission_penalties_fiscal_year_date_year
+      value: fct_readmission_penalties_average_penalty
+    optionValues:
+      colorSparklineByTrend: false
+      comparisonDecimals: 2
+      comparisonFormat: raw
+      comparisonLabel: points on the year before
+      comparisonSource: previousPeriod
+      flipColors: true
+      label: Average penalty, fiscal year {fct_readmission_penalties_fiscal_year_date_year}
+      labelTransform: none
+      showCardBorder: false
+      showCardShadow: false
+      sparklineColor: '#1f6f8b'
+      valueAggregation: latest
+  type: data_app_viz
+contentType: chart
+dashboardSlug: readmission-penalties
+description: The average cut to base Medicare inpatient payments across every hospital in the programme,
+  counting hospitals with no penalty as zero. The most the law allows is 3%.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_fiscal_year_date_year
+  exploreName: fct_readmission_penalties
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_penalty
+  sorts:
+  - descending: true
+    fieldId: fct_readmission_penalties_fiscal_year_date_year
+  tableCalculations: []
+  timezone: project_timezone
+name: Average penalty, latest fiscal year
+slug: average-penalty-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_fiscal_year_date_year
+  - fct_readmission_penalties_average_penalty
+tableName: fct_readmission_penalties
+verification: null
+version: 1

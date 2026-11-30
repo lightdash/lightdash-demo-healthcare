@@ -16,3 +16,14 @@ clean-targets:
 models:
   lightdash_demo_healthcare:
     +materialized: view
+    # Readmission penalties and quality measures, loaded from CMS by the loaders in this repo.
+    readmissions:
+      +persist_docs:
+        relation: true
+        columns: true
+      staging:
+        +materialized: view
+        +schema: stg
+      marts:
+        +materialized: table
+        +tags: ['lightdash']

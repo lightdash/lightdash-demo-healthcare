@@ -1,0 +1,42 @@
+version: 2
+
+models:
+  - name: stg_hospitals
+    description: One row per hospital on Care Compare, with the star rating cast to a number.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [unique, not_null]
+  - name: stg_hrrp_hospital_years
+    description: Each hospital's readmission payment adjustment factor, one row per hospital and fiscal year.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [fiscal_year, facility_id]
+    columns:
+      - name: payment_adjustment_factor
+        description: 1 is no penalty, 0.97 the largest allowed.
+        data_tests: [not_null]
+  - name: stg_hrrp_condition_years
+    description: The excess readmission ratio behind each penalty, one row per hospital, fiscal year and condition.
+  - name: stg_hrrp_measures
+    description: Predicted and expected readmission rates for the programme year on Care Compare.
+    columns:
+      - name: condition_code
+        description: AMI, HF, PN, COPD, CABG or HIP-KNEE.
+        data_tests: [not_null]
+      - name: fiscal_year
+        description: The payment year the measurement window sets.
+        data_tests: [not_null]
+  - name: stg_unplanned_hospital_visits
+    description: Readmission and return-visit measures with scores cast to numbers.
+  - name: stg_complications_and_deaths
+    description: Death rates and patient safety indicators with scores cast to numbers.
+  - name: stg_timely_and_effective_care
+    description: Emergency department and process measures with scores cast to numbers.
+  - name: stg_patient_survey
+    description: Patient survey answers, with whichever number the row carries as its score.
+  - name: stg_medicare_spending_per_patient
+    description: Medicare spending per patient against the national median.
+  - name: stg_load_log
+    description: One row per load attempt.

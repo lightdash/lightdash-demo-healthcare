@@ -1,0 +1,73 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_average_penalty
+      m2: fct_readmission_penalties_share_penalised
+      x: fct_readmission_penalties_overall_rating
+    optionValues:
+      barBorderRadius: 4
+      dualAxis: true
+      legendPosition: top
+      m1Color: '#1f6f8b'
+      m1Name: Average penalty
+      m2Color: '#d64545'
+      m2Name: Share penalised
+      m2Right: true
+      m2Type: line
+      seriesType: bar
+      showDataLabels: true
+      showLegend: true
+      xAxisType: category
+      xName: Overall star rating
+      yName: Cut to payments (%)
+      yRightName: Share of hospitals (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: readmission-penalties
+description: Hospitals grouped by the overall star rating CMS gives them. Readmissions are one of the
+  five things the rating is built from, so one-star hospitals are penalised most. Hospitals CMS has not
+  rated are left out.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_overall_rating
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: 2fee18d9-9d84-5849-85cb-5aff7576a0ab
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_latest_year
+        values:
+        - true
+      - id: 8e0814dc-262c-58f5-966c-e7b92e5f114e
+        operator: notNull
+        target:
+          fieldId: fct_readmission_penalties_overall_rating
+        values: []
+      id: 10cb82e3-7b9f-5e68-a11c-b910a5fc7676
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_penalty
+  - fct_readmission_penalties_share_penalised
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_penalties_overall_rating
+  tableCalculations: []
+  timezone: project_timezone
+name: Penalty by overall star rating, latest fiscal year
+slug: penalty-by-star-rating
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_overall_rating
+  - fct_readmission_penalties_average_penalty
+  - fct_readmission_penalties_share_penalised
+tableName: fct_readmission_penalties
+verification: null
+version: 1

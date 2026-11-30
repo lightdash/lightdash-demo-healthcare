@@ -1,0 +1,76 @@
+name: Refresh readmissions data
+
+# Reloads any source with a new edition, rebuilds the models and redeploys.
+# One failing source does not stop the rest: its table keeps the last good
+# data, everything else refreshes, and the run is marked failed at the end.
+# The run summary names the source that failed. GitHub emails a failed
+# scheduled run only to whoever last edited the schedule below, so anyone else
+# who needs to know should watch the repo's Actions or the About the data
+# dashboard, which shows when each source was last loaded.
+
+# Runs by hand only for now. It needs a GCP_SERVICE_ACCOUNT_KEY secret (the key of
+# lightdash-demo-hospitals@lightdash-analytics.iam.gserviceaccount.com), and the repo's
+# LIGHTDASH_API_KEY and LIGHTDASH_URL secrets must be for analytics.lightdash.cloud.
+# The Lightdash project it deploys to is set in the Makefile.
+on:
+  workflow_dispatch:
+    inputs:
+      source:
+        description: "Load only this source id (blank for all)"
+        required: false
+        default: ""
+      force:
+        description: "Reload even if the edition is unchanged"
+        type: boolean
+        default: false
+
+concurrency:
+  group: readmissions-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      DBT_TARGET: ci
+      LIGHTDASH_API_KEY: ${{ secrets.LIGHTDASH_API_KEY }}
+      LIGHTDASH_URL: ${{ secrets.LIGHTDASH_URL }}
+      CI: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: astral-sh/setup-uv@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "24"
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v3
+        with:
+          credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
+
+      - name: Install
+        run: make install
+
+      - name: Load sources
+        id: load
+        continue-on-error: true
+        run: make load SOURCE="${{ inputs.source }}" FORCE="${{ inputs.force && '1' || '' }}"
+
+      - name: Build models
+        id: build
+        run: make build
+
+      - name: Deploy semantic layer
+        run: make deploy
+
+      - name: Upload charts and dashboards
+        run: make upload
+
+      - name: Fail the run if a source failed to load
+        if: always() && steps.load.outcome == 'failure'
+        run: |
+          echo "One or more sources failed to load. See the Source loads table in the run summary." >&2
+          exit 1

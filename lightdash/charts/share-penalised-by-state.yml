@@ -1,0 +1,60 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_share_penalised
+      x: fct_readmission_penalties_state
+    optionValues:
+      barBorderRadius: 3
+      m1Color: '#d64545'
+      m1Name: Hospitals penalised
+      seriesType: bar
+      showLegend: false
+      xAxisType: category
+      xLabelAutoRotate: false
+      xName: ''
+      yMax: '100'
+      yName: Share of hospitals (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: readmission-penalties
+description: Penalised hospitals as a share of each state's hospitals in the programme, highest first.
+  A state with few hospitals can sit at either end on the strength of one or two.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_state
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: 925a718e-4f26-52ab-9536-e78303b10d1d
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_latest_year
+        values:
+        - true
+      id: 5bbec9ae-2e0f-5786-a920-c4a4b81a8234
+  limit: 100
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_share_penalised
+  - fct_readmission_penalties_hospitals
+  sorts:
+  - descending: true
+    fieldId: fct_readmission_penalties_share_penalised
+  tableCalculations: []
+  timezone: project_timezone
+name: Share of hospitals penalised by state, latest fiscal year
+slug: share-penalised-by-state
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_state
+  - fct_readmission_penalties_share_penalised
+  - fct_readmission_penalties_hospitals
+tableName: fct_readmission_penalties
+verification: null
+version: 1

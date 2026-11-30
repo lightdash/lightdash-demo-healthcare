@@ -1,0 +1,146 @@
+/* ============================================================
+   Lightdash Brand Theme — Data Apps
+   Brand color, typography and base tokens for generated apps.
+   ============================================================ */
+
+/* --- Typography: Inter (bundled, variable, latin) --- */
+@font-face {
+    font-family: 'Inter';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    /* fonts/ sits alongside css/ in the design sandbox */
+    src: url('../fonts/Inter.woff2') format('woff2');
+}
+
+:root {
+    /* Brand */
+    --ld-purple: #7262ff; /* Primary Lightdash brand color */
+    --ld-purple-dark: #4f3fd6; /* Hover / pressed / gradients */
+    --ld-purple-tint: var(--accent); /* Subtle backgrounds, chips */
+
+    /* Ink & surfaces */
+    /* Lightdash Library theme (`--ll-*`, see ../../lightdash-library.css):
+       --ll-ink is the headline/full-contrast tone, --ll-text-muted the quiet
+       one. Both re-resolve automatically under html.dark — no JS re-read
+       needed, since every consumer reads these through plain CSS var(). */
+    --ld-ink: var(--ll-ink); /* Primary text */
+    /* --ll-text, not --ll-text-muted: slate pairs with --ld-gray-0 (a
+       shadcn --muted swatch, not one of the --ll-* tokens) for the dialog's
+       table header — the scheme-invariant #71717a muted tone doesn't clear
+       4.5:1 against that swatch in dark mode. */
+    --ld-slate: var(--ll-text); /* Headers */
+    --ld-bg: var(--ll-bg); /* App background */
+    --ld-surface: var(--card); /* Cards, panels — unaffected: page canvas is transparent, card surface keeps its own behavior */
+    --ld-border: var(--ll-border); /* Hairlines, dividers */
+
+    /* Neutral scale (Lightdash ldGray) */
+    --ld-gray-0: var(--muted);
+    --ld-gray-1: #f1f3f5;
+    --ld-gray-2: var(--ll-border); /* progress-bar track, quiet chrome */
+    --ld-gray-3: #dee2e6;
+    --ld-gray-4: #ced4da;
+    --ld-gray-5: #adb5bd;
+    --ld-gray-6: var(--ll-text-muted);
+    --ld-gray-7: #495057;
+    --ld-gray-8: #343a40;
+    --ld-gray-9: #212529;
+
+    /* Data-viz categorical palette (Lightdash field-type accents) */
+    --ld-viz-1: #7262ff; /* brand purple   */
+    --ld-viz-2: #3b5bdb; /* dimension blue */
+    --ld-viz-3: #de7f0b; /* metric orange  */
+    --ld-viz-4: #2b8a3e; /* calc green     */
+    --ld-viz-5: #4170cb; /* accent blue    */
+    --ld-viz-6: #868e96; /* neutral gray   */
+
+    /* Type & spacing */
+    --ld-font: var(--ll-font);
+    --ld-font-mono: Menlo, 'Ubuntu Mono', Consolas, 'source-code-pro', monospace;
+    --ld-radius: 8px;
+    --ld-shadow: 0 1px 3px rgba(26, 27, 30, 0.08),
+        0 1px 2px rgba(26, 27, 30, 0.06);
+}
+
+/* --- Base --- */
+* {
+    box-sizing: border-box;
+}
+
+/* Transparent, not var(--ld-bg): this viz renders inside a host tile, and the
+   tile's own surface must show through the card's rounded corners — an opaque
+   canvas here renders as wrong-colored slivers at every corner. */
+html,
+body {
+    background: transparent;
+}
+
+body {
+    margin: 0;
+    font-family: var(--ld-font);
+    color: var(--ld-ink);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    color: var(--ld-slate);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin: 0 0 0.5em;
+}
+
+a {
+    color: var(--ld-purple);
+    text-decoration: none;
+}
+a:hover {
+    color: var(--ld-purple-dark);
+    text-decoration: underline;
+}
+
+/* --- Reusable brand components --- */
+.ld-card {
+    background: var(--ld-surface);
+    border: 1px solid var(--ld-border);
+    border-radius: var(--ld-radius);
+    box-shadow: var(--ld-shadow);
+    padding: 20px;
+}
+
+.ld-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--ld-purple);
+    color: #fff;
+    border: none;
+    border-radius: var(--ld-radius);
+    padding: 10px 16px;
+    font-family: var(--ld-font);
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.ld-button:hover {
+    background: var(--ld-purple-dark);
+}
+
+.ld-metric {
+    font-size: 32px;
+    font-weight: 600;
+    color: var(--ld-ink);
+    letter-spacing: -0.02em;
+}
+.ld-metric-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ld-gray-6);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
