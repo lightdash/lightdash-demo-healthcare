@@ -11,3 +11,4 @@ docs/superpowers/
 .lightdash-metadata.json
 .DS_Store
 profiles/.user.yml
+package-lock.yml
