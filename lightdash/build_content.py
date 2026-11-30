@@ -332,6 +332,6 @@ d = Dash()
 d.md("About this project", "Everything here is published by the Centers for Medicare & Medicaid Services (CMS), the US government agency that runs Medicare. Penalties come from the supplemental data file CMS publishes each August with its hospital payment rule. "
      "Quality measures and hospital details come from the [Provider Data Catalog](https://data.cms.gov/provider-data/topics/hospitals) behind Medicare's Care Compare site, which CMS refreshes about four times a year. The loaders check each source for a new edition and reload it.\n\n"
      "CMS data is a work of the US federal government and is in the public domain. This project is not endorsed by CMS.\n\n" + LINKS, 4)
-d.row(10, ("data-sources-and-loads", "Sources, licences and latest loads", 36))
+d.row(6, ("data-sources-and-loads", "Sources, licences and latest loads", 36))
 d.save("about-the-data", "About the data", "Where the data comes from, its licence, which edition is loaded and when it was last loaded.", [])
 print(len(list((OUT / "charts").glob("*.yml"))), "charts")

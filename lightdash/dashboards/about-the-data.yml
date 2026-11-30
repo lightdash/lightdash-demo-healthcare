@@ -36,7 +36,7 @@ tiles:
   w: 36
   x: 0
   y: 0
-- h: 10
+- h: 6
   properties:
     chartName: Data sources and when they were last loaded
     chartSlug: data-sources-and-loads
