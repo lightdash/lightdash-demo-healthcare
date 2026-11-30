@@ -1,0 +1,979 @@
+codeVersion: 1
+slug: customizable-cartesian-chart
+version: 1
+name: Customizable Cartesian Chart
+description: Highly configurable ECharts cartesian chart — up to four metrics as
+  line/bar/area/scatter/step, combos and stacking with total labels,
+  small-multiples panel layout (facet by split dimension, by metric, or a 2D
+  grid of both), per-metric line styles, trend and formula reference lines,
+  dual/log/inverted axes, mark lines/areas, and full legend/tooltip/zoom
+  controls.
+template: data_app_viz
+icon: chart-infographic
+vizSchema:
+  fields:
+    - name: x
+      type: dimension
+      label: X axis
+      required: true
+    - name: m1
+      type: metric
+      label: Metric 1
+      required: true
+    - name: m2
+      type: metric
+      label: Metric 2
+      required: false
+    - name: m3
+      type: metric
+      label: Metric 3
+      required: false
+    - name: m4
+      type: metric
+      label: Metric 4
+      required: false
+    - name: splitBy
+      type: dimension
+      label: Split by (series, or panels in small-multiples layout)
+      required: false
+  colorPalette: {}
+  configOptions:
+    - name: seriesType
+      type: select
+      group: Series
+      label: Series type
+      choices:
+        - label: Line
+          value: line
+        - label: Bar
+          value: bar
+        - label: Area
+          value: area
+        - label: Scatter
+          value: scatter
+        - label: Step
+          value: step
+      default: line
+    - name: m2Type
+      type: select
+      group: Series
+      label: Metric 2 type (combo)
+      choices:
+        - label: Same as series type
+          value: auto
+        - label: Line
+          value: line
+        - label: Bar
+          value: bar
+        - label: Area
+          value: area
+        - label: Scatter
+          value: scatter
+        - label: Step
+          value: step
+      default: auto
+    - name: m3Type
+      type: select
+      group: Series
+      label: Metric 3 type (combo)
+      choices:
+        - label: Same as series type
+          value: auto
+        - label: Line
+          value: line
+        - label: Bar
+          value: bar
+        - label: Area
+          value: area
+        - label: Scatter
+          value: scatter
+        - label: Step
+          value: step
+      default: auto
+    - name: m4Type
+      type: select
+      group: Series
+      label: Metric 4 type (combo)
+      choices:
+        - label: Same as series type
+          value: auto
+        - label: Line
+          value: line
+        - label: Bar
+          value: bar
+        - label: Area
+          value: area
+        - label: Scatter
+          value: scatter
+        - label: Step
+          value: step
+      default: auto
+    - name: m1Name
+      type: text
+      group: Series
+      label: Metric 1 name (blank = field name)
+      default: ""
+    - name: m2Name
+      type: text
+      group: Series
+      label: Metric 2 name (blank = field name)
+      default: ""
+    - name: m3Name
+      type: text
+      group: Series
+      label: Metric 3 name (blank = field name)
+      default: ""
+    - name: m4Name
+      type: text
+      group: Series
+      label: Metric 4 name (blank = field name)
+      default: ""
+    - name: m1Color
+      type: text
+      group: Series
+      label: Metric 1 color (hex, blank = palette; not used with a split)
+      default: ""
+    - name: m2Color
+      type: text
+      group: Series
+      label: Metric 2 color (hex, blank = palette; not used with a split)
+      default: ""
+    - name: m3Color
+      type: text
+      group: Series
+      label: Metric 3 color (hex, blank = palette; not used with a split)
+      default: ""
+    - name: m4Color
+      type: text
+      group: Series
+      label: Metric 4 color (hex, blank = palette; not used with a split)
+      default: ""
+    - name: m1LineStyle
+      type: select
+      group: Series
+      label: Metric 1 line style
+      choices:
+        - label: Solid
+          value: solid
+        - label: Dashed
+          value: dashed
+        - label: Dotted
+          value: dotted
+      default: solid
+    - name: m2LineStyle
+      type: select
+      group: Series
+      label: Metric 2 line style
+      choices:
+        - label: Solid
+          value: solid
+        - label: Dashed
+          value: dashed
+        - label: Dotted
+          value: dotted
+      default: solid
+    - name: m3LineStyle
+      type: select
+      group: Series
+      label: Metric 3 line style
+      choices:
+        - label: Solid
+          value: solid
+        - label: Dashed
+          value: dashed
+        - label: Dotted
+          value: dotted
+      default: solid
+    - name: m4LineStyle
+      type: select
+      group: Series
+      label: Metric 4 line style
+      choices:
+        - label: Solid
+          value: solid
+        - label: Dashed
+          value: dashed
+        - label: Dotted
+          value: dotted
+      default: solid
+    - name: stack
+      type: select
+      group: Series
+      label: Stacking
+      choices:
+        - label: None
+          value: none
+        - label: Stacked
+          value: normal
+        - label: Stacked (100%)
+          value: percent
+      default: none
+    - name: splitOtherAgg
+      type: select
+      group: Series
+      label: Combo metrics per X (split mode)
+      choices:
+        - label: Sum of rows
+          value: sum
+        - label: Average of rows
+          value: avg
+        - label: Minimum
+          value: min
+        - label: Maximum
+          value: max
+        - label: First row
+          value: first
+      default: sum
+    - max: 50
+      min: 0
+      name: splitTopN
+      type: number
+      group: Series
+      label: "Split: keep top N groups, rest as Other (0 = all)"
+      default: 0
+    - name: splitSort
+      type: select
+      group: Series
+      label: "Split: order of groups"
+      choices:
+        - label: As returned by the query
+          value: none
+        - label: Largest total first
+          value: total
+      default: none
+    - name: splitColorGroups
+      type: text
+      group: Series
+      label: Color groups (Label=prefix1|prefix2=#hex; ...)
+      default: ""
+    - name: splitShadeRank
+      type: text
+      group: Series
+      label: "Color groups: shade order, strongest first (whole parts of the name,
+        comma-separated; one list for all groups, or one per group separated by
+        semicolons, e.g.
+        opus,sonnet,haiku;astra,pro,sol,terra,luna,mini,nano,embedding;ultra,pr\
+        o,flash,flash-lite,lite)"
+      default: ""
+    - name: splitShadeUnranked
+      type: select
+      group: Series
+      label: "Color groups: shade of a name with no listed word"
+      choices:
+        - label: Lighter than every listed word
+          value: lightest
+        - label: A middle shade of its group
+          value: middle
+      default: lightest
+    - name: orientation
+      type: select
+      group: Series
+      label: Bar orientation
+      choices:
+        - label: Vertical
+          value: vertical
+        - label: Horizontal (bars on a category axis)
+          value: horizontal
+      default: vertical
+    - name: layout
+      type: select
+      group: Series
+      label: Layout
+      choices:
+        - label: Combined (one plot)
+          value: combined
+        - label: Small multiples (panels)
+          value: panels
+      default: combined
+    - name: panelArrangement
+      type: select
+      group: Series
+      label: Panel arrangement
+      choices:
+        - label: Grid
+          value: grid
+        - label: Rows (vertical stack, shared x)
+          value: rows
+        - label: Columns (side by side)
+          value: columns
+      default: grid
+    - name: panelColumns
+      type: select
+      group: Series
+      label: Panel columns (grid arrangement)
+      choices:
+        - label: Auto
+          value: auto
+        - label: "1"
+          value: "1"
+        - label: "2"
+          value: "2"
+        - label: "3"
+          value: "3"
+        - label: "4"
+          value: "4"
+        - label: "5"
+          value: "5"
+        - label: "6"
+          value: "6"
+      default: auto
+    - name: sharedY
+      type: boolean
+      group: Series
+      label: Shared Y scale across panels
+      default: true
+    - max: 36
+      min: 1
+      name: maxPanels
+      type: number
+      group: Series
+      label: Max panels
+      default: 12
+    - name: smooth
+      type: boolean
+      group: Series
+      label: Smooth lines
+      default: false
+    - name: showSymbols
+      type: boolean
+      group: Series
+      label: Show point symbols
+      default: false
+    - max: 30
+      min: 1
+      name: symbolSize
+      type: number
+      group: Series
+      label: Symbol size
+      default: 6
+    - max: 8
+      min: 1
+      name: lineWidth
+      type: number
+      group: Series
+      label: Line width
+      default: 2
+    - max: 100
+      min: 0
+      name: areaOpacity
+      type: number
+      group: Series
+      label: Area fill opacity (%)
+      default: 40
+    - max: 20
+      min: 0
+      name: barBorderRadius
+      type: number
+      group: Series
+      label: Bar corner radius
+      default: 2
+    - name: lightdashLabels
+      type: boolean
+      group: Labels
+      label: Use Lightdash-style labels
+      default: true
+    - name: showDataLabels
+      type: boolean
+      group: Labels
+      label: Show data labels
+      default: false
+    - name: dataLabelPoints
+      type: select
+      group: Labels
+      label: Data label points
+      choices:
+        - label: All points
+          value: all
+        - label: Last point only
+          value: last
+        - label: First point only
+          value: first
+        - label: First & last
+          value: first-last
+        - label: Min & max
+          value: min-max
+      default: all
+    - name: stackTotalLabels
+      type: boolean
+      group: Labels
+      label: Show stack totals
+      default: false
+    - name: showBand
+      type: boolean
+      group: Band
+      label: Show confidence band / error bars
+      default: false
+    - max: 100
+      min: 0
+      name: bandPercent
+      type: number
+      group: Band
+      label: Band ± %
+      default: 15
+    - max: 100
+      min: 0
+      name: bandOpacity
+      type: number
+      group: Band
+      label: Band opacity (%)
+      default: 18
+    - name: xAxisType
+      type: select
+      group: Axes
+      label: X axis type
+      choices:
+        - label: Auto-detect
+          value: auto
+        - label: Category
+          value: category
+        - label: Time
+          value: time
+        - label: Value (numeric)
+          value: value
+        - label: Log
+          value: log
+      default: auto
+    - name: xTimeFormat
+      type: select
+      group: Axes
+      label: X date label format (time axis)
+      choices:
+        - label: Auto (adaptive)
+          value: auto
+        - label: 2024-09-16
+          value: "{yyyy}-{MM}-{dd}"
+        - label: Sep 16
+          value: "{MMM} {d}"
+        - label: Sep 16, 2024
+          value: "{MMM} {d}, {yyyy}"
+        - label: Sep 2024
+          value: "{MMM} {yyyy}"
+        - label: 09/16
+          value: "{MM}/{dd}"
+        - label: Year only
+          value: "{yyyy}"
+      default: auto
+    - name: xTimeFormatCustom
+      type: text
+      group: Axes
+      label: X date format — custom template (overrides preset)
+      default: ""
+    - name: xCustomOrder
+      type: text
+      group: Axes
+      label: Custom X order, comma-separated (category axis)
+      default: ""
+    - name: yAxisType
+      type: select
+      group: Axes
+      label: Y axis type
+      choices:
+        - label: Value
+          value: value
+        - label: Log
+          value: log
+      default: value
+    - name: yMin
+      type: text
+      group: Axes
+      label: Y min (blank = auto)
+      default: ""
+    - name: yMax
+      type: text
+      group: Axes
+      label: Y max (blank = auto)
+      default: ""
+    - name: yRange
+      type: select
+      group: Axes
+      label: Y auto range
+      choices:
+        - label: Include zero
+          value: includeZero
+        - label: Hug the data
+          value: tight
+      default: includeZero
+    - name: percentZeroBaseline
+      type: boolean
+      group: Axes
+      label: Keep 0 baseline for % metrics (tight range)
+      default: true
+    - name: yInverse
+      type: boolean
+      group: Axes
+      label: Invert left Y axis
+      default: false
+    - name: yIntegerTicks
+      type: boolean
+      group: Axes
+      label: Whole-number ticks on the left Y axis
+      default: false
+    - name: capOutliers
+      type: boolean
+      group: Axes
+      label: Cut the value axis short when a few bars dwarf the rest (unstacked bars;
+        cut bars get a break mark and keep their true value in the label)
+      default: false
+    - name: y2IntegerTicks
+      type: boolean
+      group: Axes
+      label: Whole-number ticks on the right Y axis
+      default: false
+    - name: dualAxis
+      type: boolean
+      group: Axes
+      label: Enable right Y axis
+      default: false
+    - name: m2Right
+      type: boolean
+      group: Axes
+      label: Metric 2 on right axis
+      default: false
+    - name: m3Right
+      type: boolean
+      group: Axes
+      label: Metric 3 on right axis
+      default: false
+    - name: farRightAxisMetric
+      type: select
+      group: Axes
+      label: Far-right axis metric (second right axis)
+      choices:
+        - label: None
+          value: none
+        - label: Metric 2
+          value: m2
+        - label: Metric 3
+          value: m3
+        - label: Metric 4
+          value: m4
+      default: none
+    - name: m4Right
+      type: boolean
+      group: Axes
+      label: Metric 4 on right axis
+      default: false
+    - name: showAxisTitles
+      type: boolean
+      group: Axes
+      label: Show axis titles
+      default: true
+    - name: xName
+      type: text
+      group: Axes
+      label: X axis title (blank = field name)
+      default: ""
+    - name: yName
+      type: text
+      group: Axes
+      label: Y axis title (left)
+      default: ""
+    - name: yRightName
+      type: text
+      group: Axes
+      label: Y axis title (right)
+      default: ""
+    - max: 24
+      min: 8
+      name: axisLabelFontSize
+      type: number
+      group: Axes
+      label: Axis tick label size (px)
+      default: 11.5
+    - name: xLabelAutoRotate
+      type: boolean
+      group: Axes
+      label: Auto-tilt crowded x labels (when rotation is 0)
+      default: true
+    - max: 90
+      min: -90
+      name: xLabelRotate
+      type: number
+      group: Axes
+      label: X label rotation (°)
+      default: 0
+    - name: showSplitLines
+      type: boolean
+      group: Axes
+      label: Show gridlines
+      default: true
+    - name: xBoundaryGap
+      type: boolean
+      group: Axes
+      label: X category padding (bars always keep it)
+      default: false
+    - name: markLineType
+      type: select
+      group: Markers
+      label: Reference line
+      choices:
+        - label: None
+          value: none
+        - label: Average
+          value: average
+        - label: Median
+          value: median
+        - label: Minimum
+          value: min
+        - label: Maximum
+          value: max
+        - label: Custom value(s)
+          value: custom
+        - label: Formula
+          value: formula
+        - label: From a metric (e.g. a target)
+          value: metric
+      default: none
+    - name: markLineValue
+      type: text
+      group: Markers
+      label: Custom line value(s), comma-separated
+      default: ""
+    - name: markLineFormula
+      type: text
+      group: Markers
+      label: "Formula over all plotted values: avg, median, min, max, sum, count,
+        stddev, p90…, + - * / ( )"
+      default: ""
+    - name: markLineStyle
+      type: select
+      group: Markers
+      label: Reference line style
+      choices:
+        - label: Solid
+          value: solid
+        - label: Dashed
+          value: dashed
+        - label: Dotted
+          value: dotted
+      default: dashed
+    - max: 8
+      min: 1
+      name: markLineWidth
+      type: number
+      group: Markers
+      label: Reference line width
+      default: 1
+    - name: markLineMetric
+      type: select
+      group: Markers
+      label: Reference line metric (for "From a metric" — drawn as the line, not a
+        series)
+      choices:
+        - label: Metric 2
+          value: m2
+        - label: Metric 3
+          value: m3
+        - label: Metric 4
+          value: m4
+      default: m2
+    - name: markLineFrom
+      type: text
+      group: Markers
+      label: Reference line starts at x (blank = axis start)
+      default: ""
+    - name: markLineTo
+      type: text
+      group: Markers
+      label: Reference line ends at x (blank = axis end)
+      default: ""
+    - name: markLineLabel
+      type: select
+      group: Markers
+      label: Reference line label
+      choices:
+        - label: Inside
+          value: end
+        - label: Inside
+          value: start
+        - label: Inside
+          value: middle
+        - label: Hidden
+          value: none
+      default: end
+    - max: 100
+      min: 10
+      name: markLineOpacity
+      type: number
+      group: Markers
+      label: Reference line opacity (%)
+      default: 100
+    - name: markLineBehind
+      type: boolean
+      group: Markers
+      label: Draw reference line behind data
+      default: false
+    - name: trendLine
+      type: select
+      group: Markers
+      label: Trend line (per series)
+      choices:
+        - label: None
+          value: none
+        - label: Linear regression
+          value: linear
+      default: none
+    - name: markMaxMin
+      type: boolean
+      group: Markers
+      label: Mark max & min points
+      default: false
+    - name: markAreaFrom
+      type: text
+      group: Markers
+      label: Shaded band — from Y (blank = off)
+      default: ""
+    - name: markAreaTo
+      type: text
+      group: Markers
+      label: Shaded band — to Y
+      default: ""
+    - name: shadeFuture
+      type: boolean
+      group: Markers
+      label: Shade future dates (time axis)
+      default: false
+    - name: title
+      type: text
+      group: Chart
+      label: Title (blank = none)
+      default: ""
+    - name: showLegend
+      type: boolean
+      group: Chart
+      label: Show legend
+      default: true
+    - name: legendPosition
+      type: select
+      group: Chart
+      label: Legend position
+      choices:
+        - label: Top
+          value: top
+        - label: Bottom
+          value: bottom
+      default: top
+    - name: legendMode
+      type: select
+      group: Chart
+      label: Legend lists
+      choices:
+        - label: Every series
+          value: series
+        - label: Color groups (needs color groups and a split)
+          value: groups
+      default: series
+    - name: showTooltip
+      type: boolean
+      group: Chart
+      label: Show tooltip
+      default: true
+    - name: tooltipStackPercent
+      type: boolean
+      group: Chart
+      label: Tooltip shows % of stack total
+      default: false
+    - name: tooltipTrigger
+      type: select
+      group: Chart
+      label: Tooltip trigger
+      choices:
+        - label: Axis (all series)
+          value: axis
+        - label: Item (single point)
+          value: item
+      default: axis
+    - name: dataZoom
+      type: select
+      group: Chart
+      label: Data zoom
+      choices:
+        - label: None
+          value: none
+        - label: Slider
+          value: slider
+        - label: Scroll to zoom (hold ⌘/Ctrl), drag to pan
+          value: inside
+        - label: Drag to select a range
+          value: drag
+        - label: Slider + scroll to zoom (hold ⌘/Ctrl)
+          value: both
+      default: none
+    - name: showToolbox
+      type: boolean
+      group: Chart
+      label: Show toolbox
+      default: false
+    - name: animation
+      type: boolean
+      group: Chart
+      label: Animate
+      default: true
+preview:
+  rows:
+    - x: 2025-01-01
+      m1: 190000
+      m2: 18.2
+      splitBy: AMER
+    - x: 2025-01-01
+      m1: 123000
+      m2: 18.2
+      splitBy: EMEA
+    - x: 2025-01-01
+      m1: 60000
+      m2: 18.2
+      splitBy: APAC
+    - x: 2025-02-01
+      m1: 189000
+      m2: 17.6
+      splitBy: AMER
+    - x: 2025-02-01
+      m1: 140000
+      m2: 17.6
+      splitBy: EMEA
+    - x: 2025-02-01
+      m1: 71000
+      m2: 17.6
+      splitBy: APAC
+    - x: 2025-03-01
+      m1: 216000
+      m2: 18.9
+      splitBy: AMER
+    - x: 2025-03-01
+      m1: 137000
+      m2: 18.9
+      splitBy: EMEA
+    - x: 2025-03-01
+      m1: 80000
+      m2: 18.9
+      splitBy: APAC
+    - x: 2025-04-01
+      m1: 213000
+      m2: 18.4
+      splitBy: AMER
+    - x: 2025-04-01
+      m1: 136000
+      m2: 18.4
+      splitBy: EMEA
+    - x: 2025-04-01
+      m1: 79000
+      m2: 18.4
+      splitBy: APAC
+    - x: 2025-05-01
+      m1: 243000
+      m2: 19.8
+      splitBy: AMER
+    - x: 2025-05-01
+      m1: 155000
+      m2: 19.8
+      splitBy: EMEA
+    - x: 2025-05-01
+      m1: 90000
+      m2: 19.8
+      splitBy: APAC
+    - x: 2025-06-01
+      m1: 239000
+      m2: 20.3
+      splitBy: AMER
+    - x: 2025-06-01
+      m1: 168000
+      m2: 20.3
+      splitBy: EMEA
+    - x: 2025-06-01
+      m1: 105000
+      m2: 20.3
+      splitBy: APAC
+    - x: 2025-07-01
+      m1: 238000
+      m2: 19.6
+      splitBy: AMER
+    - x: 2025-07-01
+      m1: 159000
+      m2: 19.6
+      splitBy: EMEA
+    - x: 2025-07-01
+      m1: 99000
+      m2: 19.6
+      splitBy: APAC
+    - x: 2025-08-01
+      m1: 272000
+      m2: 20.9
+      splitBy: AMER
+    - x: 2025-08-01
+      m1: 176000
+      m2: 20.9
+      splitBy: EMEA
+    - x: 2025-08-01
+      m1: 102000
+      m2: 20.9
+      splitBy: APAC
+    - x: 2025-09-01
+      m1: 298000
+      m2: 22.1
+      splitBy: AMER
+    - x: 2025-09-01
+      m1: 196000
+      m2: 22.1
+      splitBy: EMEA
+    - x: 2025-09-01
+      m1: 121000
+      m2: 22.1
+      splitBy: APAC
+    - x: 2025-10-01
+      m1: 283000
+      m2: 21.4
+      splitBy: AMER
+    - x: 2025-10-01
+      m1: 179000
+      m2: 21.4
+      splitBy: EMEA
+    - x: 2025-10-01
+      m1: 123000
+      m2: 21.4
+      splitBy: APAC
+    - x: 2025-11-01
+      m1: 313000
+      m2: 23
+      splitBy: AMER
+    - x: 2025-11-01
+      m1: 177000
+      m2: 23
+      splitBy: EMEA
+    - x: 2025-11-01
+      m1: 145000
+      m2: 23
+      splitBy: APAC
+    - x: 2025-12-01
+      m1: 352000
+      m2: 24.6
+      splitBy: AMER
+    - x: 2025-12-01
+      m1: 201000
+      m2: 24.6
+      splitBy: EMEA
+    - x: 2025-12-01
+      m1: 148000
+      m2: 24.6
+      splitBy: APAC
+  optionValues:
+    stack: normal
+    m2Type: line
+    smooth: true
+    m2Right: true
+    dualAxis: true
+    animation: false
+    lineWidth: 3
+    seriesType: bar
+    showLegend: false
+    symbolSize: 6
+    showSymbols: true
+    splitOtherAgg: avg
+    showAxisTitles: false
+    barBorderRadius: 3
+    stackTotalLabels: true
+registry:
+  slug: customizable-cartesian-chart
+  version: 0.18.9
+  url: https://lightdash.github.io/lightdash-library
+downloadedAt: 2026-11-26T12:37:48.966Z
+scaffoldingVersion: 3.159.2

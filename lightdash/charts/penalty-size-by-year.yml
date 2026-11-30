@@ -1,0 +1,56 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_hospitals
+      splitBy: fct_readmission_penalties_penalty_band
+      x: fct_readmission_penalties_fiscal_year_label
+    optionValues:
+      legendMode: groups
+      legendPosition: top
+      m1Name: Hospitals
+      seriesType: bar
+      showLegend: true
+      splitColorGroups: No penalty=1.=#cfd8dc; Under 0.25%=2.=#f9d99a; 0.25% to 0.5%=3.=#f2a600; 0.5%
+        to 1%=4.=#e8743b; 1% to 3%=5.=#b3261e
+      stack: percent
+      tooltipStackPercent: true
+      xAxisType: category
+      xName: Fiscal year
+      yName: Share of hospitals (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: readmission-penalties
+description: 'Hospitals in the programme split by the size of their cut. Most penalties are small: in
+  every year more than half of hospitals lose less than a quarter of one percent, or nothing.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_fiscal_year_label
+  - fct_readmission_penalties_penalty_band
+  exploreName: fct_readmission_penalties
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_hospitals
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_penalties_fiscal_year_label
+  - descending: false
+    fieldId: fct_readmission_penalties_penalty_band
+  tableCalculations: []
+  timezone: project_timezone
+name: How big the penalties are, each fiscal year since 2019
+slug: penalty-size-by-year
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_fiscal_year_label
+  - fct_readmission_penalties_penalty_band
+  - fct_readmission_penalties_hospitals
+tableName: fct_readmission_penalties
+verification: null
+version: 1

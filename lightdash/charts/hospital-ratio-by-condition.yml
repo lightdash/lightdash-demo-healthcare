@@ -1,0 +1,69 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_conditions_average_ratio_above_peer_median
+      x: fct_readmission_conditions_condition
+    optionValues:
+      barBorderRadius: 4
+      m1Color: '#1f6f8b'
+      m1Name: Ratio above the peer median
+      markLineLabel: none
+      markLineStyle: solid
+      markLineType: custom
+      markLineValue: '0'
+      orientation: horizontal
+      seriesType: bar
+      showDataLabels: true
+      showLegend: false
+      xAxisType: category
+      xCustomOrder: Heart failure,Pneumonia,COPD,Heart attack,Heart bypass surgery,Hip or knee replacement
+      xName: ' '
+      yName: Below the peer median (better)  |  above it (penalised)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: For each condition, the chosen hospital's excess readmission ratio less the median of its
+  peer group. A bar above zero means more readmissions than the middle of its group, which is what CMS
+  penalises. A condition is missing when the hospital had no cases.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_conditions_condition
+  exploreName: fct_readmission_conditions
+  filters:
+    dimensions:
+      and:
+      - id: 8f165156-cf75-5bcc-b310-155a14df0b40
+        operator: equals
+        target:
+          fieldId: fct_readmission_conditions_is_latest_year
+        values:
+        - true
+      - id: 2eda7df0-193b-51c3-a85e-0fa7dd7aa1fd
+        operator: notNull
+        target:
+          fieldId: fct_readmission_conditions_excess_readmission_ratio
+        values: []
+      id: 41e7d7c5-7c75-5d43-a48d-320c60aff102
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_conditions_average_ratio_above_peer_median
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_conditions_condition
+  tableCalculations: []
+  timezone: project_timezone
+name: This hospital against its peer group on each condition, latest fiscal year
+slug: hospital-ratio-by-condition
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_conditions_condition
+  - fct_readmission_conditions_average_ratio_above_peer_median
+tableName: fct_readmission_conditions
+verification: null
+version: 1

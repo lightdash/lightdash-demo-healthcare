@@ -1,0 +1,62 @@
+chartConfig:
+  config:
+    columns:
+      dim_hospitals_city:
+        name: City
+        visible: true
+      dim_hospitals_has_emergency_services:
+        name: Emergency department
+        visible: true
+      dim_hospitals_hospital_ownership:
+        name: Owner
+        visible: true
+      dim_hospitals_hospital_type:
+        name: Type
+        visible: true
+      dim_hospitals_peer_group:
+        name: Peer group
+        visible: true
+      dim_hospitals_state:
+        name: State
+        visible: true
+    hideRowNumbers: true
+    showColumnCalculation: false
+    showResultsTotal: false
+    showTableNames: false
+  type: table
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: Where the chosen hospital is, what kind of hospital it is and who owns it, as CMS lists it.
+  Peer group is its group by share of low-income patients, 1 (fewest) to 5 (most).
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - dim_hospitals_city
+  - dim_hospitals_state
+  - dim_hospitals_hospital_type
+  - dim_hospitals_hospital_ownership
+  - dim_hospitals_has_emergency_services
+  - dim_hospitals_peer_group
+  exploreName: dim_hospitals
+  filters: {}
+  limit: 5
+  metricOverrides: {}
+  metrics: []
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: About this hospital
+slug: hospital-details
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - dim_hospitals_city
+  - dim_hospitals_state
+  - dim_hospitals_hospital_type
+  - dim_hospitals_hospital_ownership
+  - dim_hospitals_has_emergency_services
+  - dim_hospitals_peer_group
+tableName: dim_hospitals
+verification: null
+version: 1

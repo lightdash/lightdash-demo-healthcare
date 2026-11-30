@@ -1,0 +1,90 @@
+chartConfig:
+  config:
+    columns:
+      fct_hospital_measures_average_better_than_pct:
+        name: Better than
+        visible: true
+      fct_hospital_measures_average_score:
+        name: This hospital
+        visible: true
+      fct_hospital_measures_better_when:
+        name: Better when
+        visible: true
+      fct_hospital_measures_cms_comparison:
+        name: CMS verdict
+        visible: true
+      fct_hospital_measures_measure:
+        name: Measure
+        visible: true
+      fct_hospital_measures_measure_group:
+        name: Group
+        visible: true
+      fct_hospital_measures_national_average_score:
+        name: Average hospital
+        visible: true
+      fct_hospital_measures_period_end_day:
+        name: Measured to
+        visible: true
+      fct_hospital_measures_sort_order:
+        name: Order
+        visible: false
+      fct_hospital_measures_state_average_score:
+        name: Average in its state
+        visible: true
+      fct_hospital_measures_unit:
+        name: Unit
+        visible: true
+    hideRowNumbers: true
+    showColumnCalculation: false
+    showResultsTotal: false
+    showTableNames: false
+  type: table
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: The chosen hospital's score next to the average hospital in the country and in its state.
+  The average counts every hospital once, whatever its size, so it is not the same as the national rate
+  CMS quotes. Better when says which way is good.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_hospital_measures_sort_order
+  - fct_hospital_measures_measure_group
+  - fct_hospital_measures_measure
+  - fct_hospital_measures_unit
+  - fct_hospital_measures_better_when
+  - fct_hospital_measures_cms_comparison
+  - fct_hospital_measures_period_end_day
+  exploreName: fct_hospital_measures
+  filters: {}
+  limit: 100
+  metricOverrides: {}
+  metrics:
+  - fct_hospital_measures_average_score
+  - fct_hospital_measures_national_average_score
+  - fct_hospital_measures_state_average_score
+  - fct_hospital_measures_average_better_than_pct
+  sorts:
+  - descending: false
+    fieldId: fct_hospital_measures_sort_order
+  tableCalculations: []
+  timezone: project_timezone
+name: This hospital's score on each quality measure
+slug: hospital-measures-table
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_hospital_measures_sort_order
+  - fct_hospital_measures_measure_group
+  - fct_hospital_measures_measure
+  - fct_hospital_measures_unit
+  - fct_hospital_measures_better_when
+  - fct_hospital_measures_average_score
+  - fct_hospital_measures_national_average_score
+  - fct_hospital_measures_state_average_score
+  - fct_hospital_measures_average_better_than_pct
+  - fct_hospital_measures_cms_comparison
+  - fct_hospital_measures_period_end_day
+tableName: fct_hospital_measures
+verification: null
+version: 1

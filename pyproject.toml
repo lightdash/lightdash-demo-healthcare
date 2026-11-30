@@ -1,0 +1,22 @@
+[project]
+name = "lightdash-demo-healthcare"
+version = "0.1.0"
+description = "US hospital quality and readmissions demo project for Lightdash: loaders, dbt models and content"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "dbt-core>=1.11,<1.12",
+    "dbt-bigquery>=1.11,<1.12",
+    "google-cloud-bigquery>=3.25",
+    "openpyxl>=3.1.5",
+    "pyyaml>=6",
+    "requests>=2.32",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

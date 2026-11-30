@@ -1,0 +1,57 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_average_penalty
+      x: fct_readmission_penalties_state
+    optionValues:
+      barBorderRadius: 3
+      m1Color: '#1f6f8b'
+      m1Name: Average penalty
+      seriesType: bar
+      showLegend: false
+      xAxisType: category
+      xLabelAutoRotate: false
+      xName: ''
+      yName: Cut to payments (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: readmission-penalties
+description: The average cut across the hospitals in each state, highest first. Maryland is missing because
+  its hospitals are paid under a separate state system and are not in the programme.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_state
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: 9149363a-c5cf-5094-9ea8-a22e14a3d6f8
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_latest_year
+        values:
+        - true
+      id: ef3faaf3-d5dd-5e1a-a023-6acf2d2837f1
+  limit: 100
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_penalty
+  sorts:
+  - descending: true
+    fieldId: fct_readmission_penalties_average_penalty
+  tableCalculations: []
+  timezone: project_timezone
+name: Average penalty by state, latest fiscal year
+slug: average-penalty-by-state
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_state
+  - fct_readmission_penalties_average_penalty
+tableName: fct_readmission_penalties
+verification: null
+version: 1

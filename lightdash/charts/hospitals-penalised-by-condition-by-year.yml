@@ -1,0 +1,56 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_conditions_hospitals_penalised
+      splitBy: fct_readmission_conditions_condition
+      x: fct_readmission_conditions_fiscal_year_label
+    optionValues:
+      legendPosition: top
+      lineWidth: 2.5
+      m1Name: Hospitals penalised
+      seriesType: line
+      showLegend: true
+      showSymbols: true
+      splitColorGroups: Heart failure=heart failure=#d64545; Pneumonia=pneumonia=#1f6f8b; COPD=copd=#f2a600;
+        Heart attack=heart attack=#6a4ce2; Hip or knee replacement=hip=#00a37a; Heart bypass surgery=heart
+        bypass=#8d6e63
+      xAxisType: category
+      xName: Fiscal year
+      yName: Hospitals penalised
+  type: data_app_viz
+contentType: chart
+dashboardSlug: readmission-penalties
+description: How many hospitals were penalised on each condition. Heart failure, pneumonia and COPD catch
+  the most hospitals because nearly every hospital treats enough of them to be measured. Pneumonia was
+  left out in fiscal year 2023. Hip and knee replacement has fallen as the operation has moved to outpatient
+  clinics.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_conditions_fiscal_year_label
+  - fct_readmission_conditions_condition
+  exploreName: fct_readmission_conditions
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_conditions_hospitals_penalised
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_conditions_fiscal_year_label
+  tableCalculations: []
+  timezone: project_timezone
+name: Hospitals penalised on each condition, each fiscal year since 2019
+slug: hospitals-penalised-by-condition-by-year
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_conditions_fiscal_year_label
+  - fct_readmission_conditions_condition
+  - fct_readmission_conditions_hospitals_penalised
+tableName: fct_readmission_conditions
+verification: null
+version: 1

@@ -1,0 +1,33 @@
+chartConfig:
+  config:
+    label: Overall star rating, out of 5
+    selectedField: dim_hospitals_average_overall_rating
+    showBigNumberLabel: true
+    showComparison: false
+  type: big_number
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: The overall star rating CMS gives the chosen hospital, from 1 to 5. Blank when CMS has too
+  few measures to rate it.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions: []
+  exploreName: dim_hospitals
+  filters: {}
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - dim_hospitals_average_overall_rating
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: This hospital's overall star rating
+slug: hospital-star-rating
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - dim_hospitals_average_overall_rating
+tableName: dim_hospitals
+verification: null
+version: 1

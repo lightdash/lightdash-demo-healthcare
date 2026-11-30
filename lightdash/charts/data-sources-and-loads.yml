@@ -1,0 +1,105 @@
+chartConfig:
+  config:
+    columns:
+      data_sources_cadence:
+        name: Publisher updates it
+        visible: true
+      data_sources_edition:
+        name: Edition loaded
+        visible: true
+      data_sources_last_attempt_failed:
+        name: Latest load failed
+        visible: true
+      data_sources_last_loaded_at_day:
+        name: Last loaded
+        visible: true
+      data_sources_licence:
+        name: Licence
+        visible: true
+      data_sources_publisher:
+        name: Publisher
+        visible: true
+      data_sources_row_count:
+        name: Rows
+        visible: true
+      data_sources_source_name:
+        name: Source
+        visible: true
+      data_sources_table_name:
+        name: Table
+        visible: true
+      data_sources_url:
+        name: Link
+        visible: true
+    conditionalFormattings:
+    - applyTo: cell
+      color: '#ffc9c9'
+      rules:
+      - id: load-failed
+        operator: equals
+        values:
+        - true
+      target:
+        fieldId: data_sources_last_attempt_failed
+    - applyTo: cell
+      color: '#d3f9d8'
+      rules:
+      - id: load-ok
+        operator: equals
+        values:
+        - false
+      target:
+        fieldId: data_sources_last_attempt_failed
+    hideRowNumbers: true
+    showColumnCalculation: false
+    showResultsTotal: false
+    showTableNames: false
+  type: table
+contentType: chart
+dashboardSlug: about-the-data
+description: One row per raw table. "Latest load failed" turns red if the most recent load of that source
+  did not finish, in which case the rows shown are from the load before.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - data_sources_source_name
+  - data_sources_table_name
+  - data_sources_publisher
+  - data_sources_licence
+  - data_sources_edition
+  - data_sources_cadence
+  - data_sources_row_count
+  - data_sources_last_loaded_at_day
+  - data_sources_last_attempt_failed
+  - data_sources_url
+  exploreName: data_sources
+  filters: {}
+  limit: 100
+  metricOverrides: {}
+  metrics: []
+  sorts:
+  - descending: false
+    fieldId: data_sources_source_name
+  - descending: true
+    fieldId: data_sources_row_count
+  tableCalculations: []
+  timezone: project_timezone
+name: Data sources and when they were last loaded
+slug: data-sources-and-loads
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - data_sources_source_name
+  - data_sources_table_name
+  - data_sources_publisher
+  - data_sources_licence
+  - data_sources_edition
+  - data_sources_cadence
+  - data_sources_row_count
+  - data_sources_last_loaded_at_day
+  - data_sources_last_attempt_failed
+  - data_sources_url
+tableName: data_sources
+verification: null
+version: 1

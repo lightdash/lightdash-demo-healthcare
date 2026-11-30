@@ -1,0 +1,35 @@
+measure_id,measure,measure_group,unit,better_when,sort_order
+Hybrid_HWR,Readmitted within 30 days (all conditions),Readmissions,%,Lower,1
+READM_30_AMI,Readmitted after a heart attack,Readmissions,%,Lower,2
+READM_30_HF,Readmitted after heart failure,Readmissions,%,Lower,3
+READM_30_PN,Readmitted after pneumonia,Readmissions,%,Lower,4
+READM_30_COPD,Readmitted after COPD,Readmissions,%,Lower,5
+READM_30_CABG,Readmitted after heart bypass surgery,Readmissions,%,Lower,6
+READM_30_HIP_KNEE,Readmitted after hip or knee replacement,Readmissions,%,Lower,7
+EDAC_30_AMI,Extra days back in hospital after a heart attack,Readmissions,days per 100 discharges,Lower,8
+EDAC_30_HF,Extra days back in hospital after heart failure,Readmissions,days per 100 discharges,Lower,9
+EDAC_30_PN,Extra days back in hospital after pneumonia,Readmissions,days per 100 discharges,Lower,10
+Hybrid_HWM,Died within 30 days (all conditions),Deaths,%,Lower,11
+MORT_30_AMI,Died after a heart attack,Deaths,%,Lower,12
+MORT_30_HF,Died after heart failure,Deaths,%,Lower,13
+MORT_30_PN,Died after pneumonia,Deaths,%,Lower,14
+MORT_30_COPD,Died after COPD,Deaths,%,Lower,15
+MORT_30_STK,Died after a stroke,Deaths,%,Lower,16
+MORT_30_CABG,Died after heart bypass surgery,Deaths,%,Lower,17
+PSI_90,Serious complications (composite),Safety,ratio,Lower,18
+COMP_HIP_KNEE,Complications after hip or knee replacement,Safety,%,Lower,19
+PSI_13,Sepsis after surgery,Safety,per 1000 discharges,Lower,20
+PSI_03,Pressure sores,Safety,per 1000 discharges,Lower,21
+OP_18b,Time in the emergency department before going home,Emergency department,minutes,Lower,22
+OP_22,Left the emergency department without being seen,Emergency department,%,Lower,23
+SEP_1,Got the right care for severe sepsis,Timely care,%,Higher,24
+IMM_3,Staff vaccinated against flu,Timely care,%,Higher,25
+H_STAR_RATING,Patient survey star rating,Patient experience,stars,Higher,26
+H_HSP_RATING_9_10,Patients who rated the hospital 9 or 10,Patient experience,%,Higher,27
+H_RECMND_DY,Patients who would definitely recommend it,Patient experience,%,Higher,28
+H_COMP_1_A_P,Nurses always communicated well,Patient experience,%,Higher,29
+H_COMP_2_A_P,Doctors always communicated well,Patient experience,%,Higher,30
+H_COMP_3_A_P,Patients always got help as soon as they needed it,Patient experience,%,Higher,31
+H_COMP_6_Y_P,Patients given information for recovery at home,Patient experience,%,Higher,32
+H_CLEAN_HSP_A_P,Room and bathroom always clean,Patient experience,%,Higher,33
+MSPB-1,Medicare spending per patient against the national median,Spending,ratio,Lower,34

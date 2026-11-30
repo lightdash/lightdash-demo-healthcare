@@ -1,0 +1,28 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Publisher data loaded as it arrives by the loaders in this repo.
+    database: lightdash-analytics
+    schema: lightdash_demo_hospitals_raw
+    tables:
+      - name: hospital_general_information
+        description: One row per Medicare-registered hospital. Every column is text, as published.
+      - name: hrrp_hospital_years
+        description: Each hospital's readmission payment adjustment factor, one row per hospital and fiscal year from 2019.
+      - name: hrrp_condition_years
+        description: The excess readmission ratio behind each penalty, one row per hospital, fiscal year and condition.
+      - name: hrrp_measures
+        description: Predicted and expected readmission rates for the newest programme year on Care Compare. Every column is text.
+      - name: unplanned_hospital_visits
+        description: Readmission and return-visit measures, one row per hospital and measure. Every column is text.
+      - name: complications_and_deaths
+        description: Death rates and patient safety indicators, one row per hospital and measure. Every column is text.
+      - name: timely_and_effective_care
+        description: Emergency department and process measures, one row per hospital and measure. Every column is text.
+      - name: patient_survey
+        description: Patient survey answers, one row per hospital and answer. Every column is text.
+      - name: medicare_spending_per_patient
+        description: Medicare spending per patient against the national median, one row per hospital. Every column is text.
+      - name: _load_log
+        description: One row per load attempt.

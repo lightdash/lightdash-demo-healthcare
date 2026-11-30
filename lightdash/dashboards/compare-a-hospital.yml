@@ -1,0 +1,202 @@
+config:
+  isAddFilterDisabled: false
+  isDateZoomDisabled: true
+contentType: dashboard
+description: One hospital's readmission penalty each year, the conditions behind it, and how it scores
+  on Medicare's quality measures against the average hospital.
+filters:
+  dimensions:
+  - label: Hospital
+    operator: equals
+    required: true
+    singleValue: true
+    target:
+      fieldId: fct_readmission_penalties_hospital
+      tableName: fct_readmission_penalties
+    tileTargets:
+      hospital-details:
+        fieldId: dim_hospitals_hospital
+        tableName: dim_hospitals
+      hospital-measures-table:
+        fieldId: fct_hospital_measures_hospital
+        tableName: fct_hospital_measures
+      hospital-penalty-by-year:
+        fieldId: fct_readmission_penalties_hospital
+        tableName: fct_readmission_penalties
+      hospital-penalty-headline:
+        fieldId: fct_readmission_penalties_hospital
+        tableName: fct_readmission_penalties
+      hospital-rank-by-measure:
+        fieldId: fct_hospital_measures_hospital
+        tableName: fct_hospital_measures
+      hospital-ratio-by-condition:
+        fieldId: fct_readmission_conditions_hospital
+        tableName: fct_readmission_conditions
+      hospital-ratio-by-year:
+        fieldId: fct_readmission_conditions_hospital
+        tableName: fct_readmission_conditions
+      hospital-star-rating:
+        fieldId: dim_hospitals_hospital
+        tableName: dim_hospitals
+      hospital-years-penalised:
+        fieldId: dim_hospitals_hospital
+        tableName: dim_hospitals
+    values:
+    - CLEVELAND CLINIC (Cleveland, OH)
+  metrics: []
+  tableCalculations: []
+name: Compare a hospital
+ownerEmail: josh@lightdash.com
+slug: compare-a-hospital
+spaceSlug: us-hospitals
+tabs: []
+tiles:
+- h: 4
+  properties:
+    content: 'Pick a hospital to see its readmission penalty each year, which conditions it is penalised
+      on, and how it scores on 34 of the quality measures Medicare publishes: readmissions, deaths, safety,
+      the emergency department, the patient survey and spending.
+
+
+      **Choose a hospital at the top.** Start typing its name. Names are as Medicare lists them, with
+      the town and state added. The penalty tiles are blank for a hospital outside the readmissions programme,
+      such as a critical access, children''s or Maryland hospital.
+
+
+      [Readmission penalties](../readmission-penalties/view) · [Compare a hospital](../compare-a-hospital/view)
+      · [About the data](../about-the-data/view)'
+    hideFrame: false
+    title: One hospital against the rest
+  tabSlug: null
+  type: markdown
+  w: 36
+  x: 0
+  y: 0
+- h: 5
+  properties:
+    chartName: This hospital's penalty, latest fiscal year
+    chartSlug: hospital-penalty-headline
+    hideTitle: false
+    title: Penalty this year
+  tabSlug: null
+  tileSlug: hospital-penalty-headline
+  type: saved_chart
+  w: 9
+  x: 0
+  y: 4
+- h: 5
+  properties:
+    chartName: This hospital's overall star rating
+    chartSlug: hospital-star-rating
+    hideTitle: false
+    title: Overall star rating
+  tabSlug: null
+  tileSlug: hospital-star-rating
+  type: saved_chart
+  w: 7
+  x: 9
+  y: 4
+- h: 5
+  properties:
+    chartName: Years this hospital has been penalised since 2019
+    chartSlug: hospital-years-penalised
+    hideTitle: false
+    title: Years penalised
+  tabSlug: null
+  tileSlug: hospital-years-penalised
+  type: saved_chart
+  w: 7
+  x: 16
+  y: 4
+- h: 5
+  properties:
+    chartName: About this hospital
+    chartSlug: hospital-details
+    hideTitle: false
+    title: About this hospital
+  tabSlug: null
+  tileSlug: hospital-details
+  type: saved_chart
+  w: 13
+  x: 23
+  y: 4
+- h: 1
+  properties:
+    showDivider: false
+    text: How has it been penalised?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 9
+- h: 9
+  properties:
+    chartName: This hospital's penalty against its peers, each fiscal year since 2019
+    chartSlug: hospital-penalty-by-year
+    hideTitle: false
+    title: Penalty against its peers, each fiscal year
+  tabSlug: null
+  tileSlug: hospital-penalty-by-year
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 10
+- h: 9
+  properties:
+    chartName: This hospital against its peer group on each condition, latest fiscal year
+    chartSlug: hospital-ratio-by-condition
+    hideTitle: false
+    title: Against its peer group on each condition
+  tabSlug: null
+  tileSlug: hospital-ratio-by-condition
+  type: saved_chart
+  w: 14
+  x: 0
+  y: 19
+- h: 9
+  properties:
+    chartName: This hospital's excess readmission ratio on each condition, each fiscal year since 2019
+    chartSlug: hospital-ratio-by-year
+    hideTitle: false
+    title: Excess readmission ratio on each condition, each fiscal year
+  tabSlug: null
+  tileSlug: hospital-ratio-by-year
+  type: saved_chart
+  w: 22
+  x: 14
+  y: 19
+- h: 1
+  properties:
+    showDivider: false
+    text: How does it score on quality?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 28
+- h: 18
+  properties:
+    chartName: Where this hospital ranks on each quality measure
+    chartSlug: hospital-rank-by-measure
+    hideTitle: false
+    title: Where it ranks on each quality measure
+  tabSlug: null
+  tileSlug: hospital-rank-by-measure
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 29
+- h: 14
+  properties:
+    chartName: This hospital's score on each quality measure
+    chartSlug: hospital-measures-table
+    hideTitle: false
+    title: Score on each quality measure
+  tabSlug: null
+  tileSlug: hospital-measures-table
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 47
+verification: null
+version: 1

@@ -1,0 +1,597 @@
+version: 2
+
+models:
+  - name: fct_readmission_penalties
+    description: The cut to each hospital's Medicare payments for excess readmissions, one row per hospital and federal fiscal year from 2019, from the CMS Hospital Readmissions Reduction Program. About 3,000 general hospitals are in the programme each year. Maryland hospitals, critical access hospitals, and children's, psychiatric and veterans' hospitals are not.
+    config:
+      meta:
+        label: Readmission penalties
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [fiscal_year, facility_id]
+    columns:
+      - name: fiscal_year
+        description: Federal fiscal year the penalty applies to. FY 2027 runs from October 2026 to September 2027.
+        data_tests: [not_null]
+        config: {meta: {dimension: {label: Fiscal year number, format: '0'}}}
+      - name: fiscal_year_date
+        description: The fiscal year held as 1 January of that year, so it can sit on a time axis. Use the year, never the day or month.
+        config: {meta: {dimension: {label: Fiscal year, type: date, time_intervals: [YEAR]}}}
+      - name: fiscal_year_label
+        description: The fiscal year as text, such as FY 2027.
+        config: {meta: {dimension: {label: Fiscal year label}}}
+      - name: is_latest_year
+        description: True for the newest fiscal year CMS has published.
+        config: {meta: {dimension: {label: Is the latest fiscal year}}}
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [not_null]
+        config: {meta: {dimension: {label: Hospital number}}}
+      - name: hospital
+        description: Hospital name as CMS publishes it, with its town and state. A hospital that has closed or merged since is shown by its number.
+        config: {meta: {dimension: {label: Hospital}}}
+      - name: state
+        description: Two-letter state. For a hospital no longer listed it is read from the hospital number.
+        config: {meta: {dimension: {label: State}}}
+      - name: ownership_group
+        description: Non-profit, For-profit or Government, grouped from CMS's twelve kinds of owner. Not listed for a hospital that has closed or merged.
+        config: {meta: {dimension: {label: Owner}}}
+      - name: overall_rating
+        description: The hospital's current CMS overall star rating, 1 to 5. Empty when CMS has not rated it. It is today's rating on every year's row.
+        config: {meta: {dimension: {label: Overall star rating, format: '0'}}}
+      - name: is_listed
+        description: True when the hospital is on Care Compare today.
+        config: {meta: {dimension: {label: Still listed}}}
+      - name: payment_adjustment_factor
+        description: What CMS multiplies the hospital's base Medicare inpatient payments by. 1 is no penalty and 0.97 is the largest the law allows.
+        config: {meta: {dimension: {label: Payment adjustment factor, format: '0.0000'}}}
+      - name: penalty_pct
+        description: The cut to the hospital's base Medicare inpatient payments, in percent. Worked out as one minus the payment adjustment factor.
+        config:
+          meta:
+            dimension: {label: Penalty, format: '0.00"%"'}
+            metrics:
+              average_penalty:
+                type: average
+                label: Average penalty
+                description: The average cut across the hospitals in view, counting hospitals with no penalty as zero.
+                format: '0.00"%"'
+              average_penalty_among_penalised:
+                type: average
+                label: Average penalty among penalised hospitals
+                description: The average cut across only the hospitals that were penalised.
+                format: '0.00"%"'
+                filters:
+                  - is_penalised: true
+              largest_penalty:
+                type: max
+                label: Largest penalty
+                format: '0.00"%"'
+      - name: is_penalised
+        description: True when the hospital's payments were cut at all in the fiscal year.
+        config:
+          meta:
+            dimension: {label: Penalised}
+            metrics:
+              hospitals:
+                type: count
+                label: Hospitals in the programme
+                description: Hospital-years in view. Look at one fiscal year at a time, or group by it.
+                format: '#,##0'
+              penalised_hospitals:
+                type: count
+                label: Penalised hospitals
+                format: '#,##0'
+                filters:
+                  - is_penalised: true
+              share_penalised:
+                type: number
+                label: Share of hospitals penalised
+                description: Penalised hospitals as a percentage of the hospitals in the programme.
+                sql: 100 * safe_divide(${penalised_hospitals}, ${hospitals})
+                format: '0.0"%"'
+      - name: penalty_band
+        description: The size of the cut, in five bands from no penalty to between 1% and 3%.
+        config: {meta: {dimension: {label: Penalty size}}}
+      - name: penalty_change
+        description: The penalty less the hospital's penalty the year before, in percentage points. Empty in a hospital's first year.
+        config:
+          meta:
+            dimension: {label: Change on the year before, format: '0.00'}
+            metrics:
+              average_penalty_change:
+                type: average
+                label: Average change on the year before
+                format: '0.00'
+      - name: conditions_penalised
+        description: How many of the six conditions the hospital did worse than its peer group on.
+        config: {meta: {dimension: {label: Conditions penalised, format: '0'}}}
+      - name: low_income_patient_pct
+        description: The share of the hospital's Medicare stays where the patient was also on full Medicaid, in percent. CMS calls this the dual proportion and uses it to sort hospitals into peer groups.
+        config:
+          meta:
+            dimension: {label: Low-income patients, format: '0.0"%"'}
+            metrics:
+              average_low_income_patient_pct:
+                type: average
+                label: Average share of low-income patients
+                format: '0.0"%"'
+      - name: peer_group
+        description: CMS sorts hospitals into five equal groups by their share of low-income patients and compares each hospital only with its own group. 1 has the fewest and 5 the most.
+        config: {meta: {dimension: {label: Peer group number, format: '0'}}}
+      - name: peer_group_label
+        description: The peer group, 1 (fewest) to 5 (most) by share of low-income patients.
+        config: {meta: {dimension: {label: Peer group}}}
+      - name: national_average_penalty_pct
+        description: The average penalty across every hospital in the programme that fiscal year, repeated on each row so one hospital can be set against it.
+        config:
+          meta:
+            dimension: {hidden: true}
+            metrics:
+              national_average_penalty:
+                type: average
+                label: National average penalty
+                description: The average penalty across every hospital in the programme, whatever hospital is in view.
+                format: '0.00"%"'
+      - name: state_average_penalty_pct
+        description: The average penalty across the hospitals in the same state that fiscal year, repeated on each row.
+        config:
+          meta:
+            dimension: {hidden: true}
+            metrics:
+              state_average_penalty:
+                type: average
+                label: State average penalty
+                description: The average penalty across the hospitals in the same state, whatever hospital is in view.
+                format: '0.00"%"'
+      - name: peer_group_average_penalty_pct
+        description: The average penalty across the hospitals in the same peer group that fiscal year, repeated on each row.
+        config:
+          meta:
+            dimension: {hidden: true}
+            metrics:
+              peer_group_average_penalty:
+                type: average
+                label: Peer group average penalty
+                description: The average penalty across the hospitals with a similar share of low-income patients, whatever hospital is in view.
+                format: '0.00"%"'
+
+  - name: fct_readmission_conditions
+    description: What is behind each readmission penalty, one row per hospital, fiscal year and condition. CMS measures six conditions. For each, the excess readmission ratio is the hospital's predicted readmission rate over the rate expected of an average hospital with the same patients, so above 1 means more readmissions than expected. A hospital is penalised on a condition when its ratio is above the median of its peer group and it had at least 25 cases.
+    config:
+      meta:
+        label: Readmission penalties by condition
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [fiscal_year, facility_id, condition_code]
+    columns:
+      - name: fiscal_year
+        description: Federal fiscal year the penalty applies to.
+        config: {meta: {dimension: {label: Fiscal year number, format: '0'}}}
+      - name: fiscal_year_date
+        description: The fiscal year held as 1 January of that year, so it can sit on a time axis.
+        config: {meta: {dimension: {label: Fiscal year, type: date, time_intervals: [YEAR]}}}
+      - name: fiscal_year_label
+        description: The fiscal year as text, such as FY 2027.
+        config: {meta: {dimension: {label: Fiscal year label}}}
+      - name: is_latest_year
+        description: True for the newest fiscal year CMS has published.
+        config: {meta: {dimension: {label: Is the latest fiscal year}}}
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        config: {meta: {dimension: {label: Hospital number}}}
+      - name: hospital
+        description: Hospital name with its town and state.
+        config: {meta: {dimension: {label: Hospital}}}
+      - name: state
+        description: Two-letter state.
+        config: {meta: {dimension: {label: State}}}
+      - name: ownership_group
+        description: Non-profit, For-profit or Government.
+        config: {meta: {dimension: {label: Owner}}}
+      - name: overall_rating
+        description: The hospital's current CMS overall star rating.
+        config: {meta: {dimension: {label: Overall star rating, format: '0'}}}
+      - name: peer_group
+        description: The hospital's peer group, 1 (fewest low-income patients) to 5 (most).
+        config: {meta: {dimension: {label: Peer group number, format: '0'}}}
+      - name: peer_group_label
+        description: The peer group, 1 (fewest) to 5 (most) by share of low-income patients.
+        config: {meta: {dimension: {label: Peer group}}}
+      - name: condition_code
+        description: CMS's short code for the condition (AMI, HF, PN, COPD, CABG, HIP-KNEE).
+        config: {meta: {dimension: {label: Condition code}}}
+      - name: condition
+        description: The condition or operation the patient was first admitted for. Pneumonia was left out of fiscal year 2023 because of COVID-19.
+        data_tests: [not_null]
+        config: {meta: {dimension: {label: Condition}}}
+      - name: eligible_discharges
+        description: Patients the hospital discharged with the condition over the three-year measurement window.
+        config:
+          meta:
+            dimension: {label: Cases, format: '#,##0'}
+            metrics:
+              total_cases:
+                type: sum
+                label: Cases
+                format: '#,##0'
+      - name: has_enough_cases
+        description: True when the hospital had at least 25 cases, the fewest CMS will penalise on.
+        config:
+          meta:
+            dimension: {label: Has enough cases}
+            metrics:
+              hospitals_measured:
+                type: count
+                label: Hospitals measured
+                description: Hospitals with at least 25 cases of the condition.
+                format: '#,##0'
+                filters:
+                  - has_enough_cases: true
+      - name: excess_readmission_ratio
+        description: Predicted readmission rate over expected readmission rate. Above 1 means more readmissions than an average hospital would have with the same patients.
+        config:
+          meta:
+            dimension: {label: Excess readmission ratio, format: '0.0000'}
+            metrics:
+              average_excess_readmission_ratio:
+                type: average
+                label: Excess readmission ratio
+                description: The average ratio across the rows in view. For one hospital and one condition it is that hospital's ratio.
+                format: '0.000'
+      - name: peer_group_median_ratio
+        description: The median ratio among hospitals in the same peer group. A hospital above it is penalised on the condition.
+        config:
+          meta:
+            dimension: {label: Peer group median ratio, format: '0.0000'}
+            metrics:
+              average_peer_group_median_ratio:
+                type: average
+                label: Peer group median ratio
+                format: '0.000'
+      - name: ratio_above_peer_median
+        description: The hospital's ratio less its peer group's median. Above zero is worse than the peer group.
+        config:
+          meta:
+            dimension: {label: Ratio above the peer median, format: '0.0000'}
+            metrics:
+              average_ratio_above_peer_median:
+                type: average
+                label: Ratio above the peer median
+                format: '0.000'
+      - name: is_penalised
+        description: True when CMS counted this condition towards the hospital's penalty.
+        config:
+          meta:
+            dimension: {label: Penalised on this condition}
+            metrics:
+              hospitals_penalised:
+                type: count
+                label: Hospitals penalised on the condition
+                format: '#,##0'
+                filters:
+                  - is_penalised: true
+              share_penalised:
+                type: number
+                label: Share of measured hospitals penalised
+                description: Hospitals penalised on the condition as a percentage of the hospitals with enough cases to be measured.
+                sql: 100 * safe_divide(${hospitals_penalised}, ${hospitals_measured})
+                format: '0.0"%"'
+      - name: share_of_payments_pct
+        description: The share of the hospital's base Medicare inpatient payments that are for this condition, in percent. A bigger share makes a bad ratio cost more.
+        config: {meta: {dimension: {label: Share of Medicare payments, format: '0.00"%"'}}}
+      - name: predicted_readmission_rate
+        description: The hospital's 30-day readmission rate for the condition, adjusted for how sick its patients were, in percent. Published only for the programme year on Care Compare (fiscal year 2026 at present).
+        config:
+          meta:
+            dimension: {label: Predicted readmission rate, format: '0.0"%"'}
+            metrics:
+              average_predicted_readmission_rate:
+                type: average
+                label: Predicted readmission rate
+                format: '0.0"%"'
+      - name: expected_readmission_rate
+        description: The rate an average hospital would have with the same patients, in percent. Published only for the programme year on Care Compare.
+        config:
+          meta:
+            dimension: {label: Expected readmission rate, format: '0.0"%"'}
+            metrics:
+              average_expected_readmission_rate:
+                type: average
+                label: Expected readmission rate
+                format: '0.0"%"'
+      - name: readmissions
+        description: Patients readmitted within 30 days. CMS hides counts under 11. Published only for the programme year on Care Compare.
+        config:
+          meta:
+            dimension: {label: Readmissions, format: '#,##0'}
+            metrics:
+              total_readmissions:
+                type: sum
+                label: Readmissions
+                format: '#,##0'
+
+  - name: dim_hospitals
+    description: Every hospital on CMS Care Compare, one row each, with its owner, type, overall star rating and where it stands in the newest year of the readmissions programme.
+    config:
+      meta:
+        label: Hospitals
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [unique, not_null]
+        config:
+          meta:
+            dimension: {label: Hospital number}
+            metrics:
+              hospital_count:
+                type: count_distinct
+                label: Hospitals
+                format: '#,##0'
+      - name: hospital
+        description: Hospital name as CMS publishes it, with its town and state, so that every hospital has its own label.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {label: Hospital}}}
+      - name: facility_name
+        description: Hospital name as CMS publishes it. Many names are shared by more than one hospital.
+        config: {meta: {dimension: {label: Name as published}}}
+      - name: city
+        description: Town or city.
+        config: {meta: {dimension: {label: City}}}
+      - name: state
+        description: Two-letter state or territory.
+        config: {meta: {dimension: {label: State}}}
+      - name: county
+        description: County or parish.
+        config: {meta: {dimension: {label: County}}}
+      - name: zip_code
+        description: ZIP code.
+        config: {meta: {dimension: {label: ZIP code}}}
+      - name: hospital_type
+        description: CMS's kind of hospital, such as Acute Care Hospitals or Critical Access Hospitals.
+        config: {meta: {dimension: {label: Hospital type}}}
+      - name: hospital_ownership
+        description: CMS's kind of owner, twelve in all.
+        config: {meta: {dimension: {label: Owner as published}}}
+      - name: ownership_group
+        description: Non-profit, For-profit or Government.
+        config: {meta: {dimension: {label: Owner}}}
+      - name: has_emergency_services
+        description: True when the hospital has an emergency department.
+        config: {meta: {dimension: {label: Has an emergency department}}}
+      - name: overall_rating
+        description: CMS overall star rating, 1 to 5. Empty when CMS has too few measures to rate the hospital.
+        config:
+          meta:
+            dimension: {label: Overall star rating, format: '0'}
+            metrics:
+              average_overall_rating:
+                type: average
+                label: Average overall star rating
+                format: '0.0'
+      - name: in_readmissions_programme
+        description: True when the hospital is in the newest year of the readmissions programme.
+        config: {meta: {dimension: {label: In the readmissions programme}}}
+      - name: is_penalised
+        description: True when the hospital is penalised in the newest fiscal year.
+        config: {meta: {dimension: {label: Penalised this year}}}
+      - name: latest_penalty_pct
+        description: The hospital's penalty in the newest fiscal year, in percent. Empty when it is not in the programme.
+        config:
+          meta:
+            dimension: {label: Penalty this year, format: '0.00"%"'}
+            metrics:
+              latest_penalty:
+                type: average
+                label: Penalty this year
+                format: '0.00"%"'
+      - name: peer_group
+        description: The hospital's peer group in the newest fiscal year, 1 (fewest low-income patients) to 5 (most).
+        config: {meta: {dimension: {label: Peer group, format: '0'}}}
+      - name: years_penalised
+        description: Fiscal years since 2019 in which the hospital was penalised.
+        config:
+          meta:
+            dimension: {label: Years penalised, format: '0'}
+            metrics:
+              total_years_penalised:
+                type: max
+                label: Years penalised since 2019
+                format: '0'
+      - name: years_in_programme
+        description: Fiscal years since 2019 in which the hospital was in the programme.
+        config:
+          meta:
+            dimension: {label: Years in the programme, format: '0'}
+            metrics:
+              total_years_in_programme:
+                type: max
+                label: Years in the programme since 2019
+                format: '0'
+
+  - name: fct_hospital_measures
+    description: How each hospital scores on 34 of the quality measures CMS publishes on Care Compare, one row per hospital and measure, next to the average hospital in the country and in its state. Covers readmissions, deaths, safety, the emergency department, timely care, the patient survey and Medicare spending. A hospital has a row only for the measures CMS could score it on.
+    config:
+      meta:
+        label: Hospital quality measures
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [facility_id, measure_id]
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        config: {meta: {dimension: {label: Hospital number}}}
+      - name: hospital
+        description: Hospital name with its town and state.
+        config: {meta: {dimension: {label: Hospital}}}
+      - name: state
+        description: Two-letter state or territory.
+        config: {meta: {dimension: {label: State}}}
+      - name: hospital_type
+        description: CMS's kind of hospital.
+        config: {meta: {dimension: {label: Hospital type}}}
+      - name: ownership_group
+        description: Non-profit, For-profit or Government.
+        config: {meta: {dimension: {label: Owner}}}
+      - name: overall_rating
+        description: CMS overall star rating, 1 to 5.
+        config: {meta: {dimension: {label: Overall star rating, format: '0'}}}
+      - name: in_readmissions_programme
+        description: True when the hospital is in the newest year of the readmissions programme.
+        config: {meta: {dimension: {label: In the readmissions programme}}}
+      - name: measure_id
+        description: The measure's id as CMS publishes it.
+        config: {meta: {dimension: {label: Measure id}}}
+      - name: measure
+        description: The measure in plain words.
+        data_tests: [not_null]
+        config: {meta: {dimension: {label: Measure}}}
+      - name: measure_group
+        description: Readmissions, Deaths, Safety, Emergency department, Timely care, Patient experience or Spending.
+        config: {meta: {dimension: {label: Measure group}}}
+      - name: unit
+        description: What the score is counted in, such as % or minutes.
+        config: {meta: {dimension: {label: Unit}}}
+      - name: better_when
+        description: Lower when a lower score is better, Higher when a higher one is.
+        config: {meta: {dimension: {label: Better when}}}
+      - name: sort_order
+        description: The order measures are listed in, group by group.
+        config: {meta: {dimension: {label: Measure order, format: '0'}}}
+      - name: score
+        description: The hospital's score, in the measure's own unit.
+        config:
+          meta:
+            dimension: {label: Score value, format: '0.0'}
+            metrics:
+              average_score:
+                type: average
+                label: Score
+                description: The average score across the rows in view. For one hospital and one measure it is that hospital's score. Never average across different measures.
+                format: '0.0'
+      - name: denominator
+        description: The patients, cases or completed surveys behind the score, where CMS publishes it.
+        config: {meta: {dimension: {label: Cases behind the score, format: '#,##0'}}}
+      - name: period_start
+        description: First day of the period the score covers.
+        config: {meta: {dimension: {label: Period start, type: date, time_intervals: [DAY]}}}
+      - name: period_end
+        description: Last day of the period the score covers.
+        config: {meta: {dimension: {label: Period end, type: date, time_intervals: [DAY]}}}
+      - name: cms_comparison
+        description: CMS's own verdict on whether the hospital is better than, worse than or no different from the national figure. CMS gives one for only some measures, and in the current release only for the safety measures.
+        config: {meta: {dimension: {label: CMS verdict}}}
+      - name: national_average
+        description: The average score across every hospital measured, each hospital counting once whatever its size. It is not the national rate, which weights hospitals by their patients.
+        config:
+          meta:
+            dimension: {hidden: true}
+            metrics:
+              national_average_score:
+                type: average
+                label: Average hospital, nationally
+                description: The average score across every hospital measured, whatever hospital is in view.
+                format: '0.0'
+      - name: state_average
+        description: The average score across the hospitals measured in the same state.
+        config:
+          meta:
+            dimension: {hidden: true}
+            metrics:
+              state_average_score:
+                type: average
+                label: Average hospital in the state
+                description: The average score across the hospitals measured in the same state, whatever hospital is in view.
+                format: '0.0'
+      - name: hospitals_measured
+        description: How many hospitals CMS could score on the measure.
+        config: {meta: {dimension: {label: Hospitals measured, format: '#,##0'}}}
+      - name: better_than_pct_of_hospitals
+        description: The share of measured hospitals this one does better than, in percent. 90 means near the top whether the measure is one where lower or higher is better.
+        config:
+          meta:
+            dimension: {label: Better than this share of hospitals, format: '0"%"'}
+            metrics:
+              average_better_than_pct:
+                type: average
+                label: Better than this share of hospitals
+                description: The share of measured hospitals the hospital in view does better than. 50 is the middle of the pack.
+                format: '0"%"'
+      - name: is_better_than_average
+        description: True when the hospital's score is better than the average hospital's.
+        config:
+          meta:
+            dimension: {label: Better than the average hospital}
+            metrics:
+              hospitals_with_score:
+                type: count
+                label: Hospitals with a score
+                format: '#,##0'
+
+  - name: data_sources
+    description: Where each table comes from, its licence and attribution, and when it was last loaded.
+    config:
+      meta:
+        label: Data sources
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [source_id, table_name]
+    columns:
+      - name: source_id
+        description: Short identifier of the source.
+        config: {meta: {dimension: {hidden: true}}}
+      - name: source_name
+        description: Name of the dataset.
+        config: {meta: {dimension: {label: Source}}}
+      - name: publisher
+        description: Organisation that publishes the data.
+        config: {meta: {dimension: {label: Publisher}}}
+      - name: url
+        description: Where the publisher describes and offers the data.
+        config: {meta: {dimension: {label: Link}}}
+      - name: cadence
+        description: How often the publisher updates it.
+        config: {meta: {dimension: {label: Updated}}}
+      - name: licence
+        description: Licence the data is used under.
+        config: {meta: {dimension: {label: Licence}}}
+      - name: attribution
+        description: Attribution statement for the data.
+        config: {meta: {dimension: {label: Attribution}}}
+      - name: table_name
+        description: Raw table the data lands in.
+        config: {meta: {dimension: {label: Table}}}
+      - name: stage
+        description: Build stage the source belongs to.
+        config: {meta: {dimension: {hidden: true}}}
+      - name: edition
+        description: Edition of the publisher's file that is currently loaded.
+        config: {meta: {dimension: {label: Edition loaded}}}
+      - name: row_count
+        description: Rows in the loaded table.
+        config:
+          meta:
+            dimension:
+              label: Rows
+              format: '#,##0'
+            metrics:
+              rows_loaded:
+                type: sum
+                label: Rows loaded
+                description: Total rows across the tables in view.
+                format: '#,##0'
+      - name: last_loaded_at
+        description: When the table was last loaded successfully. Empty if the table has never loaded.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+        config:
+          meta:
+            dimension:
+              type: timestamp
+              label: Last loaded
+              time_intervals: [RAW, DAY]
+      - name: last_attempt_failed
+        description: True if the most recent load attempt for this source failed, so the data shown is from an earlier load.
+        config: {meta: {dimension: {label: Latest load failed}}}

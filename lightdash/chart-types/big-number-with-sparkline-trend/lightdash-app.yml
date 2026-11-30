@@ -1,0 +1,668 @@
+codeVersion: 1
+slug: big-number-with-sparkline-trend
+version: 1
+name: Big Number With Sparkline Trend
+description: Displays a large metric value with a sparkline chart showing trends
+  over time, stacked comparisons, targets, conditional formatting, and deep
+  styling control (fonts, gradients, spacing).
+template: data_app_viz
+icon: number
+vizSchema:
+  fields:
+    - name: value
+      type: metric
+      label: Value
+      required: true
+    - name: comparisonValue
+      type: metric
+      label: Comparison value (e.g. period-over-period metric)
+      required: false
+    - name: time
+      type: dimension
+      label: Trend date/time
+      required: false
+    - name: sparklineMetric
+      type: metric
+      label: Sparkline metric (defaults to Value)
+      required: false
+    - name: comparisonValue2
+      type: metric
+      label: Comparison 2 (stacked below Comparison)
+      required: false
+    - name: comparisonValue3
+      type: metric
+      label: Comparison 3 (stacked below Comparison 2)
+      required: false
+    - name: secondary
+      type: metric
+      label: Secondary value (subheading)
+      required: false
+    - name: target
+      type: metric
+      label: Target / goal
+      required: false
+  colorPalette: null
+  configOptions:
+    - name: label
+      type: text
+      group: Value
+      label: Custom label ({field_id} inserts the latest value)
+      default: ""
+    - name: showLabel
+      type: boolean
+      group: Value
+      label: Show label
+      default: true
+    - name: style
+      type: select
+      group: Value
+      label: Number format
+      choices:
+        - label: Server format
+          value: default
+        - label: Compact (1.2K)
+          value: compact
+      default: default
+    - name: valueAggregation
+      type: select
+      group: Value
+      label: Big number shows
+      choices:
+        - label: Latest period
+          value: latest
+        - label: Total of all periods
+          value: sum
+        - label: Average per period
+          value: average
+      default: latest
+    - max: 10
+      min: 1
+      name: bigNumberSize
+      type: number
+      group: Value
+      label: Big number size
+      default: 8
+    - name: alignment
+      type: select
+      group: Value
+      label: Alignment
+      choices:
+        - label: Left
+          value: left
+        - label: Center
+          value: center
+        - label: Right
+          value: right
+      default: left
+    - name: sizeMode
+      type: select
+      group: Value
+      label: Value sizing
+      choices:
+        - label: Size slider
+          value: preset
+        - label: Custom px
+          value: custom
+        - label: Auto-fit to tile
+          value: fit
+      default: preset
+    - max: 300
+      min: 12
+      name: customValueSize
+      type: number
+      group: Value
+      label: Custom value size (px)
+      default: 64
+    - name: longTextHandling
+      type: select
+      group: Value
+      label: Long values
+      choices:
+        - label: Truncate with tooltip
+          value: truncate
+        - label: Wrap
+          value: wrap
+      default: truncate
+    - name: valuePrefix
+      type: text
+      group: Value
+      label: Value prefix
+      default: ""
+    - name: valueSuffix
+      type: text
+      group: Value
+      label: Value suffix
+      default: ""
+    - name: valueColor
+      type: color
+      group: Value
+      label: Value color (default = theme ink)
+      default: ""
+    - name: fontFamily
+      type: select
+      group: Typography
+      label: Font family
+      choices:
+        - label: Inter (brand)
+          value: inter
+        - label: System sans
+          value: system
+        - label: Serif
+          value: serif
+        - label: Monospace
+          value: mono
+        - label: Rounded
+          value: rounded
+        - label: Condensed
+          value: condensed
+      default: inter
+    - name: valueFontWeight
+      type: select
+      group: Typography
+      label: Value weight
+      choices:
+        - label: Light
+          value: "300"
+        - label: Regular
+          value: "400"
+        - label: Medium
+          value: "500"
+        - label: Semibold
+          value: "600"
+        - label: Bold
+          value: "700"
+        - label: Black
+          value: "800"
+      default: "600"
+    - name: letterSpacing
+      type: select
+      group: Typography
+      label: Value letter spacing
+      choices:
+        - label: Tight
+          value: tight
+        - label: Normal
+          value: normal
+        - label: Wide
+          value: wide
+      default: tight
+    - max: 40
+      min: 8
+      name: labelSize
+      type: number
+      group: Typography
+      label: Label size (px)
+      default: 13
+    - name: labelColor
+      type: color
+      group: Typography
+      label: Label color (default = theme muted)
+      default: ""
+    - name: labelTransform
+      type: select
+      group: Typography
+      label: Label case
+      choices:
+        - label: Uppercase
+          value: uppercase
+        - label: As written
+          value: none
+      default: uppercase
+    - name: backgroundMode
+      type: select
+      group: Card & background
+      label: Background
+      choices:
+        - label: Theme card
+          value: theme
+        - label: Solid color
+          value: solid
+        - label: Gradient
+          value: gradient
+      default: theme
+    - name: backgroundColor
+      type: color
+      group: Card & background
+      label: Background color / gradient start
+      default: "#7262ff"
+    - name: backgroundColor2
+      type: color
+      group: Card & background
+      label: Gradient end
+      default: "#4f3fd6"
+    - name: gradientDirection
+      type: select
+      group: Card & background
+      label: Gradient direction
+      choices:
+        - label: Top to bottom
+          value: bottom
+        - label: Left to right
+          value: right
+        - label: Diagonal
+          value: diagonal
+        - label: Radial
+          value: radial
+      default: diagonal
+    - name: autoContrastText
+      type: boolean
+      group: Card & background
+      label: Auto-contrast text on dark backgrounds
+      default: true
+    - name: showCardBorder
+      type: boolean
+      group: Card & background
+      label: Show border
+      default: true
+    - name: cardBorderColor
+      type: color
+      group: Card & background
+      label: Border color (default = theme border)
+      default: ""
+    - max: 32
+      min: 0
+      name: cardBorderRadius
+      type: number
+      group: Card & background
+      label: Corner radius (px)
+      default: 8
+    - name: showCardShadow
+      type: boolean
+      group: Card & background
+      label: Show shadow
+      default: true
+    - max: 64
+      min: 0
+      name: cardPadding
+      type: number
+      group: Layout
+      label: Card padding (px)
+      default: 20
+    - max: 32
+      min: 0
+      name: contentGap
+      type: number
+      group: Layout
+      label: Spacing between elements (px)
+      default: 6
+    - max: 48
+      min: 0
+      name: outerMargin
+      type: number
+      group: Layout
+      label: Outer margin (px)
+      default: 0
+    - name: verticalAlign
+      type: select
+      group: Layout
+      label: Vertical alignment
+      choices:
+        - label: Center
+          value: center
+        - label: Top
+          value: top
+        - label: Bottom
+          value: bottom
+      default: center
+    - name: secondaryLabel
+      type: text
+      group: Secondary value
+      label: Secondary value label
+      default: ""
+    - max: 40
+      min: 9
+      name: secondarySize
+      type: number
+      group: Secondary value
+      label: Secondary value size (px)
+      default: 15
+    - name: secondaryColor
+      type: color
+      group: Secondary value
+      label: Secondary value color (default = theme muted)
+      default: ""
+    - name: showComparison
+      type: boolean
+      group: Comparison
+      label: Show comparison
+      default: true
+    - name: comparisonFormat
+      type: select
+      group: Comparison
+      label: Comparison format
+      choices:
+        - label: Raw difference
+          value: raw
+        - label: Percentage change
+          value: percentage
+        - label: Percentage and value
+          value: both
+      default: percentage
+    - name: comparisonSource
+      type: select
+      group: Comparison
+      label: Compare against
+      choices:
+        - label: Comparison field
+          value: field
+        - label: Previous point of the trend
+          value: previousPeriod
+      default: field
+    - name: comparisonLabel
+      type: text
+      group: Comparison
+      label: Comparison label
+      default: vs previous period
+    - name: flipColors
+      type: boolean
+      group: Comparison
+      label: Flip comparison colors
+      default: false
+    - name: positiveColor
+      type: color
+      group: Comparison
+      label: Increase color
+      default: "#2b8a3e"
+    - name: negativeColor
+      type: color
+      group: Comparison
+      label: Decrease color
+      default: "#e03131"
+    - max: 6
+      min: -1
+      name: comparisonDecimals
+      type: number
+      group: Comparison
+      label: Comparison decimals (-1 = auto)
+      default: -1
+    - name: showComparisonArrow
+      type: boolean
+      group: Comparison
+      label: Show trend arrows
+      default: true
+    - name: reserveComparisonSpace
+      type: boolean
+      group: Comparison
+      label: Keep room for the comparison line when there is none
+      default: false
+    - max: 32
+      min: 9
+      name: comparisonSize
+      type: number
+      group: Comparison
+      label: Comparison size (px)
+      default: 13
+    - name: comparison2Label
+      type: text
+      group: Comparison
+      label: Comparison 2 label
+      default: ""
+    - name: comparison2Format
+      type: select
+      group: Comparison
+      label: Comparison 2 format
+      choices:
+        - label: Raw difference
+          value: raw
+        - label: Percentage change
+          value: percentage
+        - label: Percentage and value
+          value: both
+      default: percentage
+    - name: comparison3Label
+      type: text
+      group: Comparison
+      label: Comparison 3 label
+      default: ""
+    - name: comparison3Format
+      type: select
+      group: Comparison
+      label: Comparison 3 format
+      choices:
+        - label: Raw difference
+          value: raw
+        - label: Percentage change
+          value: percentage
+        - label: Percentage and value
+          value: both
+      default: percentage
+    - name: targetDisplay
+      type: select
+      group: Target
+      label: Target display
+      choices:
+        - label: Percent of target
+          value: percent
+        - label: Progress bar
+          value: bar
+        - label: Percent and bar
+          value: both
+        - label: Hidden
+          value: hidden
+      default: both
+    - name: targetLabel
+      type: text
+      group: Target
+      label: Target label ({target} = the target, {value} = the big number, {field_id}
+        = a field)
+      default: of target
+    - name: progressWidth
+      type: select
+      group: Target
+      label: Progress bar width
+      choices:
+        - label: Up to 280px
+          value: fixed
+        - label: Full width of the card
+          value: full
+      default: fixed
+    - max: 16
+      min: 4
+      name: progressHeight
+      type: number
+      group: Target
+      label: Progress bar height (px)
+      default: 6
+    - name: progressColor
+      type: color
+      group: Target
+      label: Progress bar color
+      default: "#7262ff"
+    - name: rule1Operator
+      type: select
+      group: Conditional format
+      label: "Rule 1: condition"
+      choices:
+        - label: Off
+          value: off
+        - label: Value ≥ threshold
+          value: gte
+        - label: Value ≤ threshold
+          value: lte
+        - label: Value > threshold
+          value: gt
+        - label: Value < threshold
+          value: lt
+      default: off
+    - name: rule1Threshold
+      type: text
+      group: Conditional format
+      label: "Rule 1: threshold (blank = target field)"
+      default: ""
+    - name: rule1Color
+      type: color
+      group: Conditional format
+      label: "Rule 1: color"
+      default: "#2b8a3e"
+    - name: rule1Apply
+      type: select
+      group: Conditional format
+      label: "Rule 1: apply to"
+      choices:
+        - label: Value text
+          value: text
+        - label: Background (text auto-contrasts)
+          value: background
+      default: text
+    - name: rule2Operator
+      type: select
+      group: Conditional format
+      label: "Rule 2: condition"
+      choices:
+        - label: Off
+          value: off
+        - label: Value ≥ threshold
+          value: gte
+        - label: Value ≤ threshold
+          value: lte
+        - label: Value > threshold
+          value: gt
+        - label: Value < threshold
+          value: lt
+      default: off
+    - name: rule2Threshold
+      type: text
+      group: Conditional format
+      label: "Rule 2: threshold (blank = target field)"
+      default: ""
+    - name: rule2Color
+      type: color
+      group: Conditional format
+      label: "Rule 2: color"
+      default: "#e03131"
+    - name: rule2Apply
+      type: select
+      group: Conditional format
+      label: "Rule 2: apply to"
+      choices:
+        - label: Value text
+          value: text
+        - label: Background (text auto-contrasts)
+          value: background
+      default: text
+    - name: colorSparklineByTrend
+      type: boolean
+      group: Sparkline
+      label: Color sparkline by trend
+      default: true
+    - name: sparklineColor
+      type: color
+      group: Sparkline
+      label: Sparkline color
+      default: "#7262ff"
+    - name: showSparklineArea
+      type: boolean
+      group: Sparkline
+      label: Show sparkline area fill
+      default: true
+    - name: showHighLow
+      type: boolean
+      group: Sparkline
+      label: Label highest and lowest points
+      default: false
+    - max: 6
+      min: 1
+      name: sparklineStrokeWidth
+      type: number
+      group: Sparkline
+      label: Sparkline line width
+      default: 2
+    - max: 100
+      min: 10
+      name: sparklineLength
+      type: number
+      group: Sparkline
+      label: Sparkline length (%)
+      default: 100
+    - name: sparklinePosition
+      type: select
+      group: Sparkline
+      label: Sparkline position
+      choices:
+        - label: Below value
+          value: below
+        - label: Behind (full-bleed)
+          value: behind
+      default: below
+    - name: sparklineCurve
+      type: select
+      group: Sparkline
+      label: Sparkline curve
+      choices:
+        - label: Smooth
+          value: smooth
+        - label: Linear
+          value: linear
+        - label: Step
+          value: step
+      default: smooth
+    - max: 160
+      min: 0
+      name: sparklineHeight
+      type: number
+      group: Sparkline
+      label: Sparkline height (px, 0 = auto)
+      default: 0
+preview:
+  rows:
+    - time: 2025-W30
+      value: 398
+      comparisonValue: 362
+      sparklineMetric: 398
+    - time: 2025-W31
+      value: 410
+      comparisonValue: 373
+      sparklineMetric: 410
+    - time: 2025-W32
+      value: 419
+      comparisonValue: 381
+      sparklineMetric: 419
+    - time: 2025-W33
+      value: 422
+      comparisonValue: 384
+      sparklineMetric: 422
+    - time: 2025-W34
+      value: 426
+      comparisonValue: 388
+      sparklineMetric: 426
+    - time: 2025-W35
+      value: 438
+      comparisonValue: 398
+      sparklineMetric: 438
+    - time: 2025-W36
+      value: 450
+      comparisonValue: 409
+      sparklineMetric: 450
+    - time: 2025-W37
+      value: 456
+      comparisonValue: 415
+      sparklineMetric: 456
+    - time: 2025-W38
+      value: 459
+      comparisonValue: 418
+      sparklineMetric: 459
+    - time: 2025-W39
+      value: 467
+      comparisonValue: 425
+      sparklineMetric: 467
+    - time: 2025-W40
+      value: 481
+      comparisonValue: 438
+      sparklineMetric: 481
+    - time: 2025-W41
+      value: 492
+      comparisonValue: 447
+      sparklineMetric: 492
+  optionValues:
+    label: Monthly recurring revenue
+    alignment: center
+    valuePrefix: $
+    valueSuffix: k
+    bigNumberSize: 5
+    comparisonLabel: vs last quarter
+registry:
+  slug: big-number-with-sparkline-trend
+  version: 0.8.4
+  url: https://lightdash.github.io/lightdash-library
+downloadedAt: 2026-11-26T12:37:49.397Z
+scaffoldingVersion: 3.159.2
