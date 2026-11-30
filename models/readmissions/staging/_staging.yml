@@ -11,8 +11,7 @@ models:
     description: Each hospital's readmission payment adjustment factor, one row per hospital and fiscal year.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          arguments:
-            combination_of_columns: [fiscal_year, facility_id]
+          combination_of_columns: [fiscal_year, facility_id]
     columns:
       - name: payment_adjustment_factor
         description: 1 is no penalty, 0.97 the largest allowed.

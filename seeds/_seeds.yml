@@ -19,5 +19,4 @@ seeds:
         description: Lower or Higher.
         data_tests:
           - accepted_values:
-              arguments:
-                values: [Lower, Higher]
+              values: [Lower, Higher]
