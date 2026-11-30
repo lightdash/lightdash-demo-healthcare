@@ -11,13 +11,13 @@ Everything CMS publishes is in the public domain.
 
 ## Charges
 
-Views over the BigQuery public dataset, with nothing to load. The models tagged `prod` are the ones shown in Lightdash: `hospitals`, `physicians_and_services`, `inpatient_charges` and `outpatient_charges`. The workflows `lightdash-compile`, `lightdash-validate`, `start-preview` and `close-preview` run against the Lightdash project named in the repo's secrets.
+Views over the BigQuery public dataset, with nothing to load. They are built in `lightdash-analytics.lightdash_demo_healthcare`. The models tagged `prod` are the ones shown in Lightdash: `hospitals`, `physicians_and_services`, `inpatient_charges` and `outpatient_charges`. The workflows `lightdash-compile`, `lightdash-validate`, `start-preview` and `close-preview` run against the Lightdash project named in the repo's secrets.
 
 ## Readmissions
 
 "US Hospitals" on analytics.lightdash.cloud, project `adfffac7-5cb1-48fe-bda1-3520df5a581c`: https://analytics.lightdash.cloud/projects/adfffac7-5cb1-48fe-bda1-3520df5a581c/home. It connects to BigQuery as the service account `lightdash-demo-hospitals@lightdash-analytics.iam.gserviceaccount.com`, and shows the models tagged `lightdash`.
 
-Loaders pull each CMS file and replace a raw table in BigQuery. dbt builds the models as tables. Charts and dashboards are kept as code in `lightdash/`. The layout follows `lightdash-demo-housing`.
+Loaders pull each CMS file and replace a raw table in BigQuery. `.github/workflows/readmissions-refresh.yml` runs every Monday: it reloads any source with a new edition, rebuilds the models and redeploys. dbt builds the models as tables. Charts and dashboards are kept as code in `lightdash/`. The layout follows `lightdash-demo-housing`.
 
 ## Readmissions: setup
 
@@ -85,7 +85,7 @@ To show another Care Compare measure, add a row to `measure_catalogue.csv` with 
 
 ## Readmissions: content
 
-Three dashboards in the "US Hospitals" space: Readmission penalties, Compare a hospital, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each.
+Three dashboards in the "US Hospitals" space: Readmission penalties, Compare a hospital, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each. Leave the `vite` pin in `customizable-cartesian-chart` alone: Lightdash builds chart types with its own pin and checks the lock file against it, so a lock file made for another version does not build.
 
 ## Readmissions: data notes
 
@@ -101,7 +101,6 @@ Three dashboards in the "US Hospitals" space: Readmission penalties, Compare a h
 
 ## Not there yet
 
-- The readmissions refresh runs by hand. `.github/workflows/readmissions-refresh.yml` needs a `GCP_SERVICE_ACCOUNT_KEY` secret, and the repo's `LIGHTDASH_API_KEY` and `LIGHTDASH_URL` secrets must be for analytics.lightdash.cloud, before the weekly schedule is switched on.
 - The two parts are separate Lightdash projects. The charges models and the readmissions models both have a hospital table (`hospitals` and `dim_hospitals`) keyed on the same Medicare hospital number, so they could be joined and shown in one project.
 - The charges data stops in 2015, because that is where the BigQuery public dataset stops.
 - No AI agent.

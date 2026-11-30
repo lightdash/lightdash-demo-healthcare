@@ -8,11 +8,13 @@ name: Refresh readmissions data
 # who needs to know should watch the repo's Actions or the About the data
 # dashboard, which shows when each source was last loaded.
 
-# Runs by hand only for now. It needs a GCP_SERVICE_ACCOUNT_KEY secret (the key of
-# lightdash-demo-hospitals@lightdash-analytics.iam.gserviceaccount.com), and the repo's
-# LIGHTDASH_API_KEY and LIGHTDASH_URL secrets must be for analytics.lightdash.cloud.
-# The Lightdash project it deploys to is set in the Makefile.
+# Runs every Monday and by hand. It uses the GCP_SERVICE_ACCOUNT_KEY secret (the key of
+# lightdash-demo-hospitals@lightdash-analytics.iam.gserviceaccount.com) and the repo's
+# LIGHTDASH_API_KEY and LIGHTDASH_URL secrets. The Lightdash project it deploys to is set
+# in the Makefile.
 on:
+  schedule:
+    - cron: "0 7 * * 1" # Mondays 07:00 UTC
   workflow_dispatch:
     inputs:
       source:
