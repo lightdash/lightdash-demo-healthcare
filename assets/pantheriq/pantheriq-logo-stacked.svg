@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="700" viewBox="0 0 800 700">
+  <circle cx="400" cy="245" r="205" fill="#101820"/>
+  <circle cx="400" cy="245" r="182" fill="none" stroke="#A7A9AC" stroke-width="4" opacity="0.55"/>
+  <g transform="translate(400 245) scale(1.12) translate(-400 -305)"><g id="paw"><ellipse cx="318" cy="275" rx="30" ry="40" transform="rotate(-25 318 275)" fill="#00B6E6"/><ellipse cx="368" cy="222" rx="31" ry="42" transform="rotate(-8 368 222)" fill="#00B6E6"/><ellipse cx="432" cy="222" rx="31" ry="42" transform="rotate(8 432 222)" fill="#00B6E6"/><ellipse cx="482" cy="275" rx="30" ry="40" transform="rotate(25 482 275)" fill="#00B6E6"/><path d="M400 290C440 290 478 330 478 368C478 400 452 412 430 404C418 400 410 396 400 396C390 396 382 400 370 404C348 412 322 400 322 368C322 330 360 290 400 290Z" fill="#0085CA"/><polyline points="338,356 372,356 386,330 402,384 418,340 428,356 462,356" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></g></g>
+  <text x="400" y="580" text-anchor="middle" font-family="'Avenir Next', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="108" font-weight="700" letter-spacing="-2"><tspan fill="#101820">Panther</tspan><tspan fill="#0085CA">IQ</tspan></text>
+  <text x="409" y="652" text-anchor="middle" font-family="'Avenir Next', 'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="42" font-weight="600" letter-spacing="18" fill="#4E585D">HEALTH</text>
+</svg>
