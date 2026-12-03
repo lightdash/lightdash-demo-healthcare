@@ -45,6 +45,8 @@ jobs:
     env:
       DBT_TARGET: ci
       LIGHTDASH_API_KEY: ${{ secrets.LIGHTDASH_SERVICE_ACCOUNT_TOKEN }}
+      # Set when the project also runs on demo.lightdash.com; the demo steps are skipped without it.
+      DEMO_LIGHTDASH_API_KEY: ${{ secrets.DEMO_LIGHTDASH_API_KEY }}
       LIGHTDASH_URL: ${{ secrets.LIGHTDASH_URL }}
       CI: true
     steps:
@@ -91,6 +93,24 @@ jobs:
         run: make deploy
 
       - name: Upload charts and dashboards
+        run: make upload
+
+      # The same deploy and upload, to the project's copy on demo.lightdash.com.
+      # It goes through the demo's admin copy: demo.lightdash.com itself refuses every write.
+      - name: Deploy semantic layer to the public demo
+        if: env.DEMO_LIGHTDASH_API_KEY != ''
+        env:
+          LIGHTDASH_API_KEY: ${{ secrets.DEMO_LIGHTDASH_API_KEY }}
+          LIGHTDASH_URL: ${{ secrets.DEMO_LIGHTDASH_URL }}
+          LIGHTDASH_PROJECT: ${{ secrets.DEMO_LIGHTDASH_PROJECT_UUID }}
+        run: make deploy
+
+      - name: Upload charts and dashboards to the public demo
+        if: env.DEMO_LIGHTDASH_API_KEY != ''
+        env:
+          LIGHTDASH_API_KEY: ${{ secrets.DEMO_LIGHTDASH_API_KEY }}
+          LIGHTDASH_URL: ${{ secrets.DEMO_LIGHTDASH_URL }}
+          LIGHTDASH_PROJECT: ${{ secrets.DEMO_LIGHTDASH_PROJECT_UUID }}
         run: make upload
 
       - name: Fail the run if a source failed to load
