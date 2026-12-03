@@ -8,6 +8,10 @@
   "cron": "45 13 * * 1",
   "dataset": "lightdash_demo_healthcare",
   "demo": {
+    "chart_types_service_account": {
+      "expires_at": "2027-12-03T13:01:51.168Z",
+      "uuid": "f7fda299-04ed-41f4-9070-7b88eaada909"
+    },
     "project_uuid": "df02ec50-79b8-45d7-99e0-02ec8b543865",
     "service_account": {
       "expires_at": "2027-12-03T10:29:12.287Z",
