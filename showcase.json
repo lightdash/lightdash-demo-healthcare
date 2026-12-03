@@ -9,6 +9,7 @@
     "expires_at": "2027-12-03T10:10:03.000Z",
     "uuid": "0385db9f-6e1d-4dad-b7bc-a89ba1c75da7"
   },
+  "lightdash_token_secret": "LIGHTDASH_SERVICE_ACCOUNT_TOKEN",
   "lightdash_url": "https://analytics.lightdash.cloud",
   "name": "healthcare",
   "pending": {},
