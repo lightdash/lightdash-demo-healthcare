@@ -1,17 +1,23 @@
-name: Chart types
+name: Chart types and homepages
 
-# Uploads the custom chart types whenever they change on main, then waits for each build and fails if one errored.
-# Runs in the `chart-types` environment, whose token is an Admin service account on this showcase's project only
-# (uploading chart types needs Admin; the weekly refresh keeps its Developer token). Only main can use the
-# environment. The demo leg mirrors it on the demo admin copy and never fails the run.
+# The uploads that need Admin on the project: custom chart types (waiting for each build, failing if one errored) and
+# the published homepages. Runs in the `chart-types` environment, whose token is an Admin service account on this
+# showcase's project only; the weekly refresh keeps its Developer token and skips both. Only main can use the
+# environment. Also runs after every Refresh, so a homepage lands after the dashboards it links to. The demo leg
+# mirrors it on the demo admin copy and never fails the run.
 
 on:
   push:
     branches: [main]
     paths:
       - "lightdash/chart-types/**"
+      - "lightdash/homepages/**"
       - "lightdash/check_chart_types.py"
       - ".github/workflows/chart-types.yml"
+  workflow_run:
+    workflows: ["Refresh readmissions data"]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -54,6 +60,12 @@ jobs:
       - name: Wait for every build
         run: python3 lightdash/check_chart_types.py "$LIGHTDASH_PROJECT"
 
+      - name: Upload and publish homepages
+        run: |
+          mapfile -t names < <(python3 lightdash/check_chart_types.py --homepage-names)
+          if [ ${#names[@]} -eq 0 ]; then echo "no homepages"; exit 0; fi
+          lightdash upload --homepages "${names[@]}" --publish --project "$LIGHTDASH_PROJECT" -p ./lightdash
+
   demo:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -91,3 +103,10 @@ jobs:
       - name: Wait for every demo build
         if: env.LIGHTDASH_API_KEY != ''
         run: python3 lightdash/check_chart_types.py "$LIGHTDASH_PROJECT"
+
+      - name: Upload and publish homepages on the demo
+        if: env.LIGHTDASH_API_KEY != ''
+        run: |
+          mapfile -t names < <(python3 lightdash/check_chart_types.py --homepage-names)
+          if [ ${#names[@]} -eq 0 ]; then echo "no homepages"; exit 0; fi
+          lightdash upload --homepages "${names[@]}" --publish --project "$LIGHTDASH_PROJECT" -p ./lightdash
