@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: customizable-cartesian-chart
-    dataAppVizVersion: 1
     fieldMapping:
       m1: fct_readmission_penalties_average_penalty
       m2: fct_readmission_penalties_peer_group_average_penalty

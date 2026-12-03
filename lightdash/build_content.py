@@ -46,7 +46,7 @@ def cart(x, m, split=None, **opts):
         fm[f"m{i}"] = f
     if split:
         fm["splitBy"] = split
-    return {"type": "data_app_viz", "config": {"dataAppVizSlug": "customizable-cartesian-chart", "dataAppVizVersion": 1,
+    return {"type": "data_app_viz", "config": {"dataAppVizSlug": "customizable-cartesian-chart",
                                                  "fieldMapping": fm, "optionValues": opts}}
 
 
@@ -55,7 +55,7 @@ def headline(value, time, label, cmp_label, fmt="raw", color=INK, **extra):
             "comparisonDecimals": 2, "label": label, "labelTransform": "none", "showCardBorder": False, "showCardShadow": False,
             "sparklineColor": color, "valueAggregation": "latest", "flipColors": True}
     opts.update(extra)
-    return {"type": "data_app_viz", "config": {"dataAppVizSlug": "big-number-with-sparkline-trend", "dataAppVizVersion": 1,
+    return {"type": "data_app_viz", "config": {"dataAppVizSlug": "big-number-with-sparkline-trend",
                                                  "fieldMapping": {"value": value, "time": time}, "optionValues": opts}}
 
 

@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: customizable-cartesian-chart
-    dataAppVizVersion: 1
     fieldMapping:
       m1: fct_readmission_conditions_average_excess_readmission_ratio
       splitBy: fct_readmission_conditions_condition

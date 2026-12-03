@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: customizable-cartesian-chart
-    dataAppVizVersion: 1
     fieldMapping:
       m1: fct_inpatient_drgs_drg_medicare_payment_per_discharge
       splitBy: fct_inpatient_drgs_condition_group
