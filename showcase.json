@@ -25,9 +25,7 @@
   "lightdash_token_secret": "LIGHTDASH_SERVICE_ACCOUNT_TOKEN",
   "lightdash_url": "https://analytics.lightdash.cloud",
   "name": "healthcare",
-  "pending": {
-    "chart_types_environment": "Creating the chart-types GitHub Environment on lightdash/lightdash-demo-healthcare needs admin rights on the repo (403 for Josh since it went public). A repo admin creates it (Settings > Environments, deployment branches: main only), or grants admin; then rerun `showcase.py token healthcare --chart-types` and copy .github/workflows/chart-types.yml and lightdash/check_chart_types.py from the factory template."
-  },
+  "pending": {},
   "repo": "lightdash-demo-healthcare",
   "service_account": "lightdash-demo-healthcare@lightdash-analytics.iam.gserviceaccount.com",
   "slug": "healthcare",

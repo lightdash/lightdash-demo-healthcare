@@ -1,0 +1,93 @@
+name: Chart types
+
+# Uploads the custom chart types whenever they change on main, then waits for each build and fails if one errored.
+# Runs in the `chart-types` environment, whose token is an Admin service account on this showcase's project only
+# (uploading chart types needs Admin; the weekly refresh keeps its Developer token). Only main can use the
+# environment. The demo leg mirrors it on the demo admin copy and never fails the run.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lightdash/chart-types/**"
+      - "lightdash/check_chart_types.py"
+      - ".github/workflows/chart-types.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: chart-types
+  cancel-in-progress: false
+
+env:
+  LIGHTDASH_CLI_VERSION: "3.240.5"
+
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: chart-types
+    env:
+      LIGHTDASH_URL: ${{ vars.LIGHTDASH_URL }}
+      LIGHTDASH_PROJECT: ${{ vars.LIGHTDASH_PROJECT_UUID }}
+      LIGHTDASH_API_KEY: ${{ secrets.LIGHTDASH_API_KEY }}
+      CI: true
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+
+      - name: Install the Lightdash CLI
+        run: npm install -g "@lightdash/cli@${LIGHTDASH_CLI_VERSION}"
+
+      - name: Upload chart types
+        run: |
+          # Official chart types (installed from Lightdash's registry) cannot be uploaded over; send only our own.
+          own="$(python3 lightdash/check_chart_types.py --uploadable "$LIGHTDASH_PROJECT")"
+          if [ -z "$own" ]; then echo "every chart type here is an official one; nothing to upload"; exit 0; fi
+          lightdash upload --chart-types-only --chart-types $own --allow-custom-dependencies --project "$LIGHTDASH_PROJECT" -p ./lightdash
+
+      - name: Wait for every build
+        run: python3 lightdash/check_chart_types.py "$LIGHTDASH_PROJECT"
+
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: chart-types-demo
+    continue-on-error: true
+    env:
+      LIGHTDASH_URL: ${{ secrets.DEMO_LIGHTDASH_URL }}
+      LIGHTDASH_PROJECT: ${{ secrets.DEMO_LIGHTDASH_PROJECT_UUID }}
+      LIGHTDASH_API_KEY: ${{ secrets.DEMO_LIGHTDASH_API_KEY }}
+      CI: true
+    steps:
+      - name: Skip when this showcase is not on the demo
+        if: env.LIGHTDASH_API_KEY == ''
+        run: echo "no demo token in the chart-types-demo environment; skipping"
+
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        if: env.LIGHTDASH_API_KEY != ''
+
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        if: env.LIGHTDASH_API_KEY != ''
+        with:
+          node-version: "24"
+
+      - name: Install the Lightdash CLI
+        if: env.LIGHTDASH_API_KEY != ''
+        run: npm install -g "@lightdash/cli@${LIGHTDASH_CLI_VERSION}"
+
+      - name: Upload chart types to the demo
+        if: env.LIGHTDASH_API_KEY != ''
+        run: |
+          own="$(python3 lightdash/check_chart_types.py --uploadable "$LIGHTDASH_PROJECT")"
+          if [ -z "$own" ]; then echo "every chart type here is an official one; nothing to upload"; exit 0; fi
+          lightdash upload --chart-types-only --chart-types $own --allow-custom-dependencies --project "$LIGHTDASH_PROJECT" -p ./lightdash
+
+      - name: Wait for every demo build
+        if: env.LIGHTDASH_API_KEY != ''
+        run: python3 lightdash/check_chart_types.py "$LIGHTDASH_PROJECT"
