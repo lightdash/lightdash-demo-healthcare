@@ -5,6 +5,7 @@ fails, so an upload can "succeed" while the chart type stays broken. Run after `
 
 Usage: python3 check_chart_types.py <project uuid>               wait for every build
        python3 check_chart_types.py --uploadable <project uuid>  print the slugs an upload may change
+       python3 check_chart_types.py --homepage-names             print each homepage's name, one per line
 (LIGHTDASH_URL and LIGHTDASH_API_KEY in the environment)
 
 Chart types installed from Lightdash's chart registry (official ones, with a registrySlug) cannot be overwritten by
@@ -49,6 +50,17 @@ def newest_version(project: str, slug: str) -> dict:
     found = chart_type(project, slug)
     versions = (found or {}).get("versions") or []
     return versions[0] if versions else {"status": "missing"}
+
+
+def homepage_names() -> list[str]:
+    """Names of the homepages in lightdash/homepages (the CLI's --homepages filter matches the document name)."""
+    folder = HERE / "homepages"
+    names = []
+    for path in sorted(folder.glob("*.yml")) if folder.exists() else []:
+        match = re.search(r"^name:\s*(.+?)\s*$", path.read_text(), re.M)
+        if match:
+            names.append(match.group(1).strip("\"'"))
+    return names
 
 
 def uploadable(project: str) -> list[str]:
@@ -104,6 +116,9 @@ def main(project: str) -> int:
 
 
 if __name__ == "__main__":
+    if sys.argv[1] == "--homepage-names":
+        print("\n".join(homepage_names()))
+        sys.exit(0)
     if sys.argv[1] == "--uploadable":
         print(" ".join(uploadable(sys.argv[2])))
         sys.exit(0)
