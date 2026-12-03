@@ -1,6 +1,10 @@
 {
   "adopted": "Built before the showcase factory; only `showcase.py token` and `pending` apply.",
   "api_keys": [],
+  "chart_types_service_account": {
+    "expires_at": "2027-12-03T11:18:34.000Z",
+    "uuid": "7f1a2db5-c9b1-47c0-86b8-9cb73ffc8ca3"
+  },
   "cron": "45 13 * * 1",
   "dataset": "lightdash_demo_healthcare",
   "demo": {
@@ -21,7 +25,9 @@
   "lightdash_token_secret": "LIGHTDASH_SERVICE_ACCOUNT_TOKEN",
   "lightdash_url": "https://analytics.lightdash.cloud",
   "name": "healthcare",
-  "pending": {},
+  "pending": {
+    "chart_types_environment": "Creating the chart-types GitHub Environment on lightdash/lightdash-demo-healthcare needs admin rights on the repo (403 for Josh since it went public). A repo admin creates it (Settings > Environments, deployment branches: main only), or grants admin; then rerun `showcase.py token healthcare --chart-types` and copy .github/workflows/chart-types.yml and lightdash/check_chart_types.py from the factory template."
+  },
   "repo": "lightdash-demo-healthcare",
   "service_account": "lightdash-demo-healthcare@lightdash-analytics.iam.gserviceaccount.com",
   "slug": "healthcare",
