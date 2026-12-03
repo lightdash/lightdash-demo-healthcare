@@ -12,3 +12,11 @@ docs/superpowers/
 .DS_Store
 profiles/.user.yml
 package-lock.yml
+# credentials never belong in the repo
+*key*.json
+*credentials*.json
+gha-creds-*.json
+lightdash-token
+*.token
+.env
+.env.*

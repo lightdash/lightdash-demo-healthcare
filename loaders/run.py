@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import os
+import re
 import sys
 import tempfile
 from dataclasses import dataclass
@@ -22,6 +23,18 @@ class Result:
     message: str = ""
 
 
+_QUERY = re.compile(r"(https?://[^\s?#'\"]+)\?[^\s'\"]*")
+
+
+def redact(message: str) -> str:
+    """Drop query strings from URLs and blank any known secret, so API keys never reach logs or _load_log."""
+    message = _QUERY.sub(r"\1?<query removed>", message)
+    for name, value in os.environ.items():
+        if value and len(value) >= 8 and name.endswith(("_KEY", "_TOKEN", "_SECRET")):
+            message = message.replace(value, "<redacted>")
+    return message
+
+
 def _run_one(source: Source, client, importer, force: bool) -> Result:
     edition = ""
     try:
@@ -37,7 +50,7 @@ def _run_one(source: Source, client, importer, force: bool) -> Result:
         detail = ", ".join(f"{table}: {rows:,} rows" for table, rows in loaded.items())
         return Result(source.id, "success", edition, detail)
     except Exception as error:  # one source failing must never stop the others
-        message = f"{type(error).__name__}: {error}"
+        message = redact(f"{type(error).__name__}: {error}")
         try:
             record_load(client, source.id, source.tables[0], edition, "failed", None, message)
         except Exception:
