@@ -21,9 +21,7 @@ chartConfig:
       showLegend: true
       xAxisType: category
       xName: County's fifth, healthiest (1) to sickest (5)
-      yMax: '5'
       yName: Average overall star rating
-      yRightMax: '100'
       yRightName: Share of hospitals penalised (%)
   type: data_app_viz
 contentType: chart

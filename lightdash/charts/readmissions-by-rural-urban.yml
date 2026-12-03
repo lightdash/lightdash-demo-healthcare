@@ -49,7 +49,7 @@ metricQuery:
   metrics:
   - fct_county_medicare_average_readmission_rate_pct
   sorts:
-  - descending: true
+  - descending: false
     fieldId: dim_counties_rural_urban_label
   tableCalculations: []
   timezone: project_timezone

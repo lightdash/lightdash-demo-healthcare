@@ -335,10 +335,10 @@ chart("readmissions-and-life-expectancy-by-county-health", "Readmissions and lif
            showDataLabels=True, showLegend=True, legendPosition="top", m1Color=RED, m2Color=INK, m1Name="Readmitted within 30 days", m2Name="Life expectancy",
            xAxisType="category", xName="Fifth of counties, healthiest (1) to sickest (5)", yName="Readmitted within 30 days (%)", yRightName="Life expectancy (years)", yRange="tight", barBorderRadius=4),
       D5, rules=[HAS_HEALTH], sorts=[(HP + "chronic_illness_quintile", False)])
-chart("copd-against-readmissions", "COPD against readmissions, every county",
-      "Each dot is a county: the share of its adults with COPD (age-adjusted, CDC PLACES) across, and the share of its Medicare hospital stays followed by another within 30 days up. "
-      "Counties where more people have COPD send more of their Medicare patients back to hospital. Counties too small for CMS to publish a readmission rate are left out.",
-      DC, [DC + "_county", HP + "copd_pct"], [CM + "average_readmission_rate_pct"],
+chart("copd-against-readmissions", "COPD against readmissions, across US counties",
+      "Counties grouped by the share of their adults with COPD (age-adjusted, CDC PLACES, to a tenth of a point) across; each dot is the average share of those counties' Medicare hospital stays followed by another within 30 days. "
+      "Where more people have COPD, more Medicare patients go back to hospital. Counties too small for CMS to publish a readmission rate are left out; the dots at the far ends stand for only a few counties.",
+      DC, [HP + "copd_pct"], [CM + "average_readmission_rate_pct"],
       cart(HP + "copd_pct", CM + "average_readmission_rate_pct", seriesType="scatter", symbolSize=5, showLegend=False, m1Color=INK, m1Name="Readmitted within 30 days",
            xAxisType="value", xName="Adults with COPD, age-adjusted (%)", yName="Readmitted within 30 days (%)", yRange="tight"),
       D5, rules=[(CM + "readmission_rate_pct", "notNull", []), (HP + "copd_pct", "notNull", [])], sorts=[(HP + "copd_pct", False)], limit=5000)
@@ -358,7 +358,7 @@ chart("hospital-stars-by-county-health", "Hospital star ratings and penalties, b
       RP, [HP + "chronic_illness_quintile"], [P + "average_overall_rating", P + "share_penalised"],
       cart(HP + "chronic_illness_quintile", [P + "average_overall_rating", P + "share_penalised"], seriesType="bar", m2Type="line", dualAxis=True, m2Right=True, showDataLabels=True,
            showLegend=True, legendPosition="top", m1Color=GREEN, m2Color=RED, m1Name="Average star rating", m2Name="Share penalised", xAxisType="category",
-           xName="County's fifth, healthiest (1) to sickest (5)", yName="Average overall star rating", yRightName="Share of hospitals penalised (%)", yMax="5", yRightMax="100", barBorderRadius=4),
+           xName="County's fifth, healthiest (1) to sickest (5)", yName="Average overall star rating", yRightName="Share of hospitals penalised (%)", barBorderRadius=4),
       D5, rules=[LATEST, HAS_HEALTH], sorts=[(HP + "chronic_illness_quintile", False)])
 chart("hospital-stars-by-uninsured", "Hospital star ratings, by how many people in the county have no health insurance",
       "Hospitals in the readmissions programme, grouped by the share of people under 65 without health insurance in their county (Census SAHIE, newest year), from the fifth of counties with the fewest uninsured (1) to the most (5). "
@@ -366,7 +366,7 @@ chart("hospital-stars-by-uninsured", "Hospital star ratings, by how many people 
       RP, [CI + "uninsured_quintile"], [P + "average_overall_rating", CI + "average_uninsured_pct"],
       cart(CI + "uninsured_quintile", [P + "average_overall_rating", CI + "average_uninsured_pct"], seriesType="bar", m2Type="line", dualAxis=True, m2Right=True, showDataLabels=True,
            showLegend=True, legendPosition="top", m1Color=GREEN, m2Color=GREY, m1Name="Average star rating", m2Name="Uninsured, under 65", xAxisType="category",
-           xName="County's fifth, fewest (1) to most (5) uninsured", yName="Average overall star rating", yRightName="Uninsured (%)", yMax="5", barBorderRadius=4),
+           xName="County's fifth, fewest (1) to most (5) uninsured", yName="Average overall star rating", yRightName="Uninsured (%)", barBorderRadius=4),
       D5, rules=[LATEST, (CI + "uninsured_quintile", "notNull", [])], sorts=[(CI + "uninsured_quintile", False)])
 
 chart("preventable-stays-by-primary-care", "Preventable hospital stays, by how many primary care doctors the county has",
@@ -391,7 +391,7 @@ chart("readmissions-by-rural-urban", "Readmission rate, from big cities to the m
       DC, [DC + "_rural_urban_label"], [CM + "average_readmission_rate_pct"],
       cart(DC + "_rural_urban_label", CM + "average_readmission_rate_pct", seriesType="bar", orientation="horizontal", showDataLabels=True, showLegend=False, m1Color=RED,
            m1Name="Readmitted within 30 days", xAxisType="category", xName=" ", yName="Readmitted within 30 days (%)", yRange="tight", barBorderRadius=4),
-      D5, rules=[(DC + "_rural_urban_label", "notNull", []), (CM + "readmission_rate_pct", "notNull", [])], sorts=[(DC + "_rural_urban_label", True)])
+      D5, rules=[(DC + "_rural_urban_label", "notNull", []), (CM + "readmission_rate_pct", "notNull", [])], sorts=[(DC + "_rural_urban_label", False)])
 
 COUNTY_TABLE = {P + "hospital": "Hospital", "dim_counties_county": "County", HP + "copd_pct": "COPD", HP + "heart_disease_pct": "Heart disease", HP + "diabetes_pct": "Diabetes",
                 CO + "life_expectancy": "Life expectancy", CP + "poverty_pct": "Poverty", P + "overall_rating": "Star rating", P + "penalty_pct": "Readmission penalty"}
@@ -519,11 +519,11 @@ d.md("Where patients come from", "A hospital can only be as healthy as the count
      "how sick, poor, insured and well doctored that county is. **People in the sickest fifth of counties are readmitted more often, die about eight years sooner, and their hospitals get almost a star less, "
      "yet those hospitals are penalised no more often for readmissions**, because Medicare's penalty allows for how ill and how poor a hospital's patients are and the star rating does not.\n\n"
      "County figures come from CDC PLACES (adult health), Census SAIPE and SAHIE (poverty and insurance), CMS Medicare Geographic Variation (Medicare readmissions and spending) and County Health Rankings & Roadmaps "
-     "(life expectancy, preventable stays and doctors per head). **Choose one or more states at the top** to narrow every tile.\n\n" + LINKS, 5)
+     "(life expectancy, preventable stays and doctors per head). **Choose one or more states at the top** to narrow every tile.\n\n" + LINKS, 4)
 d.row(5, ("sickest-counties-readmission-headline", "Readmitted, sickest fifth of counties", 9), ("healthiest-counties-readmission-headline", "Readmitted, healthiest fifth of counties", 9),
       ("sickest-counties-stars-headline", "Hospital stars, sickest fifth", 9), ("healthiest-counties-stars-headline", "Hospital stars, healthiest fifth", 9))
 d.heading("Sicker counties, more readmissions")
-d.row(9, ("readmissions-and-life-expectancy-by-county-health", "Readmissions and life expectancy, by how sick the county is", 18), ("copd-against-readmissions", "COPD against readmissions, every county", 18))
+d.row(9, ("readmissions-and-life-expectancy-by-county-health", "Readmissions and life expectancy, by how sick the county is", 18), ("copd-against-readmissions", "COPD against readmissions", 18))
 d.row(9, ("spending-by-county-health", "Medicare spending and emergency visits, by how sick the county is", 18), ("readmissions-by-rural-urban", "Readmissions, city to countryside", 18))
 d.heading("Do the hospitals carry the blame?")
 d.row(9, ("hospital-stars-by-county-health", "Star ratings and penalties, by how sick the county is", 18), ("hospital-stars-by-uninsured", "Star ratings, by how many are uninsured", 18))
