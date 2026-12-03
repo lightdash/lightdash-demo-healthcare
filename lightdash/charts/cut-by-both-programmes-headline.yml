@@ -1,0 +1,57 @@
+chartConfig:
+  config:
+    label: Hospitals cut by both programmes, fiscal year 2026
+    selectedField: fct_readmission_penalties_penalised_hospitals
+    showBigNumberLabel: true
+    showComparison: false
+  type: big_number
+contentType: chart
+dashboardSlug: quality-programmes
+description: 'Hospitals whose Medicare payments were cut under both programmes in the same fiscal year:
+  for too many readmissions, and by a further 1% for being in the worst quarter on infections and avoidable
+  harm. Readmission penalties, hospital-acquired conditions and value-based purchasing are joined on hospital
+  and fiscal year in the semantic layer. The year is the newest one CMS has published for all three, fiscal
+  year 2026, and only hospitals in the readmissions programme are counted.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions: []
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: cb238565-f4b6-5721-9d80-de15bf24886f
+        operator: equals
+        target:
+          fieldId: fct_hac_program_is_latest_year
+        values:
+        - true
+      - id: 305dbf39-af62-5639-bb83-6915f9b95618
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_penalised
+        values:
+        - true
+      - id: 68538356-4e24-5236-ad46-45fe15585454
+        operator: equals
+        target:
+          fieldId: fct_hac_program_is_penalised
+        values:
+        - true
+      id: 75a842c4-87e1-537d-b6bd-3934e42bb2a6
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_penalised_hospitals
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: Hospitals cut for both readmissions and hospital-acquired conditions
+slug: cut-by-both-programmes-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_penalised_hospitals
+tableName: fct_readmission_penalties
+verification: null
+version: 1

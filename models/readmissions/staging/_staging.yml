@@ -158,3 +158,47 @@ models:
         description: The error, if the load failed.
       - name: loaded_at
         description: When the load ran.
+
+  - name: stg_hac_reduction_program
+    description: Hospital-Acquired Condition Reduction Program scores, with numbers cast and the payment cut as true or false.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [not_null]
+      - name: fiscal_year
+        description: Federal fiscal year the cut applies to.
+      - name: psi_90
+        description: Patient Safety and Adverse Events Composite. Lower is better.
+      - name: clabsi_sir
+        description: Central line bloodstream infection ratio.
+      - name: cauti_sir
+        description: Catheter urinary tract infection ratio.
+      - name: ssi_sir
+        description: Surgical site infection ratio.
+      - name: cdi_sir
+        description: C. difficile infection ratio.
+      - name: mrsa_sir
+        description: MRSA bloodstream infection ratio.
+      - name: total_hac_score
+        description: Combined score; higher is worse.
+      - name: is_penalised
+        description: True when payments are cut by 1%; null when CMS could not score the hospital.
+
+  - name: stg_value_based_purchasing
+    description: Hospital Value-Based Purchasing Total Performance Scores, with numbers cast.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [not_null]
+      - name: fiscal_year
+        description: Federal fiscal year the adjustment applies to.
+      - name: clinical_outcomes_score
+        description: Weighted clinical outcomes domain score, out of 25.
+      - name: patient_experience_score
+        description: Weighted person and community engagement domain score, out of 25.
+      - name: safety_score
+        description: Weighted safety domain score, out of 25.
+      - name: efficiency_score
+        description: Weighted efficiency and cost reduction domain score, out of 25.
+      - name: total_performance_score
+        description: Total Performance Score, out of 100.

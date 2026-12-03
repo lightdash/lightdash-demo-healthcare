@@ -1,0 +1,74 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_hospitals
+      splitBy: fct_hac_program_penalty_label
+      x: fct_readmission_penalties_penalty_label
+    optionValues:
+      barBorderRadius: 4
+      legendPosition: top
+      m1Name: Hospitals
+      seriesType: bar
+      showDataLabels: true
+      showLegend: true
+      splitColorGroups: No cut=no cut=#cfd8dc; Cut by 1%=cut by=#d64545
+      xAxisType: category
+      xCustomOrder: Not penalised,Penalised
+      xName: Readmissions
+      yName: Hospitals
+  type: data_app_viz
+contentType: chart
+dashboardSlug: quality-programmes
+description: 'Hospitals by whether they were penalised for readmissions (the two groups of bars) and whether
+  they were also cut for hospital-acquired conditions (the colours). Most hospitals are penalised for
+  readmissions, so most hospitals cut for hospital-acquired conditions are penalised for both: 564 of
+  the 710. Readmission penalties, hospital-acquired conditions and value-based purchasing are joined on
+  hospital and fiscal year in the semantic layer. The year is the newest one CMS has published for all
+  three, fiscal year 2026, and only hospitals in the readmissions programme are counted.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_penalty_label
+  - fct_hac_program_penalty_label
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: 489a465f-3f18-528a-a455-e33597028648
+        operator: equals
+        target:
+          fieldId: fct_hac_program_is_latest_year
+        values:
+        - true
+      - id: 7eba4194-1a2e-5392-abc9-4b722cb0467f
+        operator: notEquals
+        target:
+          fieldId: fct_hac_program_penalty_label
+        values:
+        - Not scored
+      id: 3944344b-aafe-520a-a175-ba0c51d81b10
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_hospitals
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_penalties_penalty_label
+  - descending: true
+    fieldId: fct_hac_program_penalty_label
+  tableCalculations: []
+  timezone: project_timezone
+name: How the readmission and hospital-acquired condition cuts overlap
+slug: readmission-and-hac-cuts-overlap
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_penalty_label
+  - fct_hac_program_penalty_label
+  - fct_readmission_penalties_hospitals
+tableName: fct_readmission_penalties
+verification: null
+version: 1

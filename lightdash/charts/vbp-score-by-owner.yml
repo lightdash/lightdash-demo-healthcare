@@ -1,0 +1,83 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_value_based_purchasing_average_clinical_outcomes_score
+      m2: fct_value_based_purchasing_average_patient_experience_score
+      m3: fct_value_based_purchasing_average_safety_score
+      m4: fct_value_based_purchasing_average_efficiency_score
+      x: fct_readmission_penalties_ownership_group
+    optionValues:
+      legendPosition: top
+      m1Color: '#1f6f8b'
+      m1Name: Clinical outcomes
+      m2Color: '#00a37a'
+      m2Name: Patient experience
+      m3Color: '#6a4ce2'
+      m3Name: Safety
+      m4Color: '#f2a600'
+      m4Name: Efficiency and cost
+      seriesType: bar
+      showLegend: true
+      stack: normal
+      xAxisType: category
+      xCustomOrder: Non-profit,For-profit,Government
+      xName: ''
+      yName: Average score (of 100)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: quality-programmes
+description: The average of each of the four parts of the score, each out of 25, for hospitals grouped
+  by who owns them. For-profit hospitals score highest on safety but lowest on patient experience and
+  on cost, so they finish lowest overall. Readmission penalties, hospital-acquired conditions and value-based
+  purchasing are joined on hospital and fiscal year in the semantic layer. The year is the newest one
+  CMS has published for all three, fiscal year 2026, and only hospitals in the readmissions programme
+  are counted.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_ownership_group
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: d469ee41-9d06-52bc-9667-40c23eb379ef
+        operator: equals
+        target:
+          fieldId: fct_value_based_purchasing_is_latest_year
+        values:
+        - true
+      - id: ec150119-9417-58a6-932c-0944a56f3180
+        operator: notEquals
+        target:
+          fieldId: fct_readmission_penalties_ownership_group
+        values:
+        - Not listed
+      id: 61457371-a27d-52f0-a609-faa646a53c78
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_value_based_purchasing_average_clinical_outcomes_score
+  - fct_value_based_purchasing_average_patient_experience_score
+  - fct_value_based_purchasing_average_safety_score
+  - fct_value_based_purchasing_average_efficiency_score
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_penalties_ownership_group
+  tableCalculations: []
+  timezone: project_timezone
+name: What the value-based purchasing score is made of, by owner
+slug: vbp-score-by-owner
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_ownership_group
+  - fct_value_based_purchasing_average_clinical_outcomes_score
+  - fct_value_based_purchasing_average_patient_experience_score
+  - fct_value_based_purchasing_average_safety_score
+  - fct_value_based_purchasing_average_efficiency_score
+tableName: fct_readmission_penalties
+verification: null
+version: 1

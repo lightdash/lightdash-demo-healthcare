@@ -24,5 +24,9 @@ sources:
         description: Patient survey answers, one row per hospital and answer. Every column is text.
       - name: medicare_spending_per_patient
         description: Medicare spending per patient against the national median, one row per hospital. Every column is text.
+      - name: hac_reduction_program
+        description: Hospital-Acquired Condition Reduction Program scores and payment cuts, one row per hospital, newest fiscal year only. Every column is text.
+      - name: value_based_purchasing
+        description: Hospital Value-Based Purchasing Total Performance Scores, one row per hospital, newest fiscal year only. Every column is text.
       - name: _load_log
         description: One row per load attempt.

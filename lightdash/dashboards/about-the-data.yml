@@ -13,22 +13,28 @@ slug: about-the-data
 spaceSlug: us-hospitals
 tabs: []
 tiles:
-- h: 4
+- h: 6
   properties:
     content: 'Everything here is published by the Centers for Medicare & Medicaid Services (CMS), the
       US government agency that runs Medicare. Penalties come from the supplemental data file CMS publishes
       each August with its hospital payment rule. Quality measures and hospital details come from the
       [Provider Data Catalog](https://data.cms.gov/provider-data/topics/hospitals) behind Medicare''s
-      Care Compare site, which CMS refreshes about four times a year. The loaders check each source for
-      a new edition and reload it.
+      Care Compare site, which CMS refreshes about four times a year. The hospital-acquired condition
+      and value-based purchasing scores come from the same catalogue, which holds only the newest fiscal
+      year of each. The loaders check each source for a new edition and reload it.
+
+
+      **How the sources join.** Every table carries the hospital''s CMS Certification Number. Readmission
+      penalties joins the hospital-acquired condition and value-based purchasing programmes on hospital
+      and fiscal year in the semantic layer, so they can be compared hospital by hospital.
 
 
       CMS data is a work of the US federal government and is in the public domain. This project is not
       endorsed by CMS.
 
 
-      [Readmission penalties](../readmission-penalties/view) · [Compare a hospital](../compare-a-hospital/view)
-      · [About the data](../about-the-data/view)'
+      [Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view)
+      · [Compare a hospital](../compare-a-hospital/view) · [About the data](../about-the-data/view)'
     hideFrame: false
     title: About this project
   tabSlug: null
@@ -47,6 +53,6 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 4
+  y: 6
 verification: null
 version: 1

@@ -71,7 +71,13 @@ for folder in ("charts", "dashboards"):
 
 RP, RC, HM, DH = "fct_readmission_penalties", "fct_readmission_conditions", "fct_hospital_measures", "dim_hospitals"
 P, C, M, H = RP + "_", RC + "_", HM + "_", DH + "_"
+HAC, VBP = "fct_hac_program_", "fct_value_based_purchasing_"
 YEAR, YEAR_LABEL = P + "fiscal_year_date_year", P + "fiscal_year_label"
+HAC_YEAR = (HAC + "is_latest_year", "equals", [True])
+VBP_YEAR = (VBP + "is_latest_year", "equals", [True])
+SCORED = (HAC + "penalty_label", "notEquals", ["Not scored"])
+JOINED = (" Readmission penalties, hospital-acquired conditions and value-based purchasing are joined on hospital and fiscal year in the semantic layer."
+          " The year is the newest one CMS has published for all three, fiscal year 2026, and only hospitals in the readmissions programme are counted.")
 LATEST = (P + "is_latest_year", "equals", [True])
 CONDITION_COLOURS = ("Heart failure=heart failure=#d64545; Pneumonia=pneumonia=#1f6f8b; COPD=copd=#f2a600; Heart attack=heart attack=#6a4ce2; "
                      "Hip or knee replacement=hip=#00a37a; Heart bypass surgery=heart bypass=#8d6e63")
@@ -208,6 +214,69 @@ chart("hospital-ratio-by-year", "This hospital's excess readmission ratio on eac
            markLineType="custom", markLineValue="1", markLineStyle="dashed", markLineLabel="none"),
       D2, rules=[(C + "excess_readmission_ratio", "notNull", [])], sorts=[(C + "fiscal_year_label", False)], limit=500)
 
+chart("hospital-quality-programmes", "This hospital in Medicare's three quality programmes",
+      "For the newest fiscal year CMS has published for all three programmes: the chosen hospital's readmission penalty, whether its payments were also cut by 1% for "
+      "hospital-acquired conditions (infections and avoidable harm), its combined score for those (0 is average, higher is worse), and its value-based purchasing score out of 100 "
+      "(higher is better). Blank when the hospital is not in a programme, such as a critical access or Maryland hospital.",
+      RP, [P + "fiscal_year_label", P + "penalty_pct", HAC + "penalty_label", HAC + "total_hac_score", VBP + "total_performance_score", VBP + "score_quarter"], [],
+      table({P + "fiscal_year_label": "Fiscal year", P + "penalty_pct": "Readmission penalty", HAC + "penalty_label": "Hospital-acquired condition cut",
+             HAC + "total_hac_score": "Hospital-acquired condition score", VBP + "total_performance_score": "Value-based purchasing score (of 100)",
+             VBP + "score_quarter": "Among all hospitals"}),
+      D2, rules=[HAC_YEAR], limit=5)
+
+# ---------- Dashboard 4: Medicare's three quality programmes ----------
+D4 = "quality-programmes"
+chart("cut-by-both-programmes-headline", "Hospitals cut for both readmissions and hospital-acquired conditions",
+      "Hospitals whose Medicare payments were cut under both programmes in the same fiscal year: for too many readmissions, and by a further 1% for being in the worst quarter on infections and avoidable harm." + JOINED,
+      RP, [], [P + "penalised_hospitals"], big_number(P + "penalised_hospitals", "Hospitals cut by both programmes, fiscal year 2026"),
+      D4, rules=[HAC_YEAR, (P + "is_penalised", "equals", [True]), (HAC + "is_penalised", "equals", [True])])
+chart("hac-share-cut-headline", "Share of hospitals cut for hospital-acquired conditions",
+      "Hospitals whose Medicare payments were cut by 1% for infections and avoidable harm, as a share of the hospitals CMS scored. The programme cuts the worst-scoring quarter by design, so this sits near 25%." + JOINED,
+      RP, [], [HAC + "hac_share_penalised"], big_number(HAC + "hac_share_penalised", "Cut for hospital-acquired conditions, fiscal year 2026"), D4, rules=[HAC_YEAR])
+chart("average-vbp-score-headline", "Average value-based purchasing score",
+      "The average Total Performance Score out of 100. Medicare holds back 2% of each hospital's payments and pays it back out by this score, so hospitals above the middle gain and those below it lose." + JOINED,
+      RP, [], [VBP + "average_total_performance_score"], big_number(VBP + "average_total_performance_score", "Average score out of 100, fiscal year 2026"), D4, rules=[VBP_YEAR])
+chart("readmission-and-hac-cuts-overlap", "How the readmission and hospital-acquired condition cuts overlap",
+      "Hospitals by whether they were penalised for readmissions (the two groups of bars) and whether they were also cut for hospital-acquired conditions (the colours). "
+      "Most hospitals are penalised for readmissions, so most hospitals cut for hospital-acquired conditions are penalised for both: 564 of the 710." + JOINED,
+      RP, [P + "penalty_label", HAC + "penalty_label"], [P + "hospitals"],
+      cart(P + "penalty_label", P + "hospitals", HAC + "penalty_label", seriesType="bar", showDataLabels=True, showLegend=True, legendPosition="top",
+           splitColorGroups="No cut=no cut=#cfd8dc; Cut by 1%=cut by=#d64545", xAxisType="category", xName="Readmissions", yName="Hospitals", m1Name="Hospitals",
+           xCustomOrder="Not penalised,Penalised", barBorderRadius=4),
+      D4, rules=[HAC_YEAR, SCORED], sorts=[(P + "penalty_label", False), (HAC + "penalty_label", True)])
+chart("programmes-by-star-rating", "Penalties under both programmes by overall star rating",
+      "The share of hospitals penalised for readmissions and the share cut for hospital-acquired conditions, by the overall star rating CMS gives the hospital. "
+      "The programmes and the stars agree: 51% of one-star hospitals are cut for hospital-acquired conditions against 6% of five-star hospitals, and nearly every one-star hospital is penalised for readmissions. "
+      "Hospitals CMS has not rated are left out." + JOINED,
+      RP, [P + "overall_rating"], [P + "share_penalised", HAC + "hac_share_penalised"],
+      cart(P + "overall_rating", [P + "share_penalised", HAC + "hac_share_penalised"], seriesType="bar", showDataLabels=True, showLegend=True, legendPosition="top",
+           m1Color=RED, m2Color=PURPLE, m1Name="Penalised for readmissions", m2Name="Cut for hospital-acquired conditions", xAxisType="category", xName="Overall star rating",
+           yName="Share of hospitals (%)", yMax="100", barBorderRadius=4),
+      D4, rules=[HAC_YEAR, SCORED, (P + "overall_rating", "notNull", [])], sorts=[(P + "overall_rating", False)])
+chart("penalties-by-vbp-score", "Penalties by value-based purchasing score",
+      "Hospitals split into four equal groups by their value-based purchasing score, lowest first. The bars are the average readmission penalty and the line is the share cut for hospital-acquired conditions. "
+      "Hospitals in the lowest quarter are cut for hospital-acquired conditions about twice as often as those in the top two quarters, and carry larger readmission penalties." + JOINED,
+      RP, [VBP + "score_quarter"], [P + "average_penalty", HAC + "hac_share_penalised"],
+      cart(VBP + "score_quarter", [P + "average_penalty", HAC + "hac_share_penalised"], seriesType="bar", m2Type="line", dualAxis=True, m2Right=True, showDataLabels=True,
+           showLegend=True, legendPosition="top", m1Color=INK, m2Color=PURPLE, m1Name="Average readmission penalty", m2Name="Share cut for hospital-acquired conditions",
+           xAxisType="category", xName="Value-based purchasing score", yName="Cut to payments (%)", yRightName="Share of hospitals (%)", barBorderRadius=4),
+      D4, rules=[VBP_YEAR, HAC_YEAR, SCORED], sorts=[(VBP + "score_quarter", False)])
+chart("vbp-score-by-owner", "What the value-based purchasing score is made of, by owner",
+      "The average of each of the four parts of the score, each out of 25, for hospitals grouped by who owns them. For-profit hospitals score highest on safety but lowest on patient experience and on cost, so they finish lowest overall." + JOINED,
+      RP, [P + "ownership_group"], [VBP + "average_clinical_outcomes_score", VBP + "average_patient_experience_score", VBP + "average_safety_score", VBP + "average_efficiency_score"],
+      cart(P + "ownership_group", [VBP + "average_clinical_outcomes_score", VBP + "average_patient_experience_score", VBP + "average_safety_score", VBP + "average_efficiency_score"],
+           seriesType="bar", stack="normal", showLegend=True, legendPosition="top", m1Color=INK, m2Color=GREEN, m3Color=PURPLE, m4Color=AMBER,
+           m1Name="Clinical outcomes", m2Name="Patient experience", m3Name="Safety", m4Name="Efficiency and cost", xAxisType="category", xName="",
+           yName="Average score (of 100)", xCustomOrder="Non-profit,For-profit,Government"),
+      D4, rules=[VBP_YEAR, (P + "ownership_group", "notEquals", ["Not listed"])], sorts=[(P + "ownership_group", False)])
+chart("cut-by-both-largest-penalties", "Hospitals cut by both programmes, largest readmission penalties first",
+      "The 50 hospitals with the largest readmission penalties among those also cut for hospital-acquired conditions, with their combined hospital-acquired condition score "
+      "(0 is average, higher is worse) and their value-based purchasing score out of 100 (blank when CMS did not score them)." + JOINED,
+      RP, [P + "hospital", P + "state", P + "ownership_group", P + "overall_rating", P + "penalty_pct", HAC + "total_hac_score", VBP + "total_performance_score"], [],
+      table({P + "hospital": "Hospital", P + "state": "State", P + "ownership_group": "Owner", P + "overall_rating": "Star rating", P + "penalty_pct": "Readmission penalty",
+             HAC + "total_hac_score": "Hospital-acquired condition score", VBP + "total_performance_score": "Value-based purchasing score"}),
+      D4, rules=[HAC_YEAR, (P + "is_penalised", "equals", [True]), (HAC + "is_penalised", "equals", [True])], sorts=[(P + "penalty_pct", True), (P + "hospital", False)], limit=50)
+
 with (OUT.parent / "seeds" / "measure_catalogue.csv").open() as handle:
     MEASURES = [row["measure"] for row in csv.DictReader(handle)]
 assert not any("," in measure for measure in MEASURES), "a comma in a measure name would break the chart's custom order"
@@ -292,7 +361,7 @@ class Dash:
         (OUT / "dashboards" / f"{slug}.yml").write_text(yaml.safe_dump(doc, sort_keys=True, allow_unicode=True, width=100))
 
 
-LINKS = "[Readmission penalties](../readmission-penalties/view) · [Compare a hospital](../compare-a-hospital/view) · [About the data](../about-the-data/view)"
+LINKS = "[Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view) · [Compare a hospital](../compare-a-hospital/view) · [About the data](../about-the-data/view)"
 
 d = Dash()
 d.md("Who pays for readmissions", "When a Medicare patient is back in hospital within 30 days of going home, Medicare counts it against the hospital that discharged them. Each year it works out which hospitals had more of these readmissions than expected and cuts their payments for the whole of the next year, by up to 3%. "
@@ -319,6 +388,7 @@ d = Dash()
 d.md("One hospital against the rest", "Pick a hospital to see its readmission penalty each year, which conditions it is penalised on, and how it scores on 34 of the quality measures Medicare publishes: readmissions, deaths, safety, the emergency department, the patient survey and spending.\n\n"
      "**Choose a hospital at the top.** Start typing its name. Names are as Medicare lists them, with the town and state added. The penalty tiles are blank for a hospital outside the readmissions programme, such as a critical access, children's or Maryland hospital.\n\n" + LINKS, 4)
 d.row(5, ("hospital-penalty-headline", "Penalty this year", 9), ("hospital-star-rating", "Overall star rating", 7), ("hospital-years-penalised", "Years penalised", 7), ("hospital-details", "About this hospital", 13))
+d.row(4, ("hospital-quality-programmes", "In Medicare's three quality programmes", 36))
 d.heading("How has it been penalised?")
 d.row(9, ("hospital-penalty-by-year", "Penalty against its peers, each fiscal year", 36))
 d.row(9, ("hospital-ratio-by-condition", "Against its peer group on each condition", 14), ("hospital-ratio-by-year", "Excess readmission ratio on each condition, each fiscal year", 22))
@@ -329,9 +399,26 @@ d.save(D2, "Compare a hospital", "One hospital's readmission penalty each year, 
        [{"label": "Hospital", "operator": "equals", "target": {"fieldId": P + "hospital", "tableName": RP}, "tileTargets": d.targets("hospital"), "values": [DEFAULT_HOSPITAL], "singleValue": True, "required": True}])
 
 d = Dash()
+d.md("Three ways Medicare pays for quality", "Medicare runs three programmes that change what it pays a general hospital according to how good its care is. "
+     "The **Readmissions Reduction Program** cuts payments by up to 3% for too many patients back in hospital within 30 days. "
+     "The **Hospital-Acquired Condition Reduction Program** cuts every payment by 1% for the worst quarter of hospitals on infections caught in hospital and avoidable harm such as bed sores and falls. "
+     "The **Value-Based Purchasing Program** holds back 2% from every hospital and pays it back out by a score out of 100 on outcomes, patient experience, safety and cost.\n\n"
+     "This page sets the three side by side for the newest fiscal year CMS has published for all of them, fiscal year 2026. They are joined on hospital and fiscal year in the semantic layer, "
+     "so any readmission chart can be cut by the other two. **Choose one or more states at the top** to narrow every tile.\n\n" + LINKS, 5)
+d.row(5, ("cut-by-both-programmes-headline", "Cut by both programmes", 12), ("hac-share-cut-headline", "Cut for hospital-acquired conditions", 12), ("average-vbp-score-headline", "Average value-based purchasing score", 12))
+d.heading("Do the programmes pick the same hospitals?")
+d.row(9, ("readmission-and-hac-cuts-overlap", "How the two cuts overlap", 14), ("programmes-by-star-rating", "By overall star rating", 22))
+d.row(9, ("penalties-by-vbp-score", "By value-based purchasing score", 18), ("vbp-score-by-owner", "What the score is made of, by owner", 18))
+d.heading("Who is cut by both?")
+d.row(12, ("cut-by-both-largest-penalties", "Cut by both programmes", 36))
+d.save(D4, "Three quality programmes", "Medicare's readmission, hospital-acquired condition and value-based purchasing programmes side by side for the same hospitals, joined in the semantic layer.",
+       [{"label": "State", "operator": "equals", "target": {"fieldId": P + "state", "tableName": RP}, "tileTargets": d.targets("state"), "values": [], "singleValue": False, "required": False}])
+
+d = Dash()
 d.md("About this project", "Everything here is published by the Centers for Medicare & Medicaid Services (CMS), the US government agency that runs Medicare. Penalties come from the supplemental data file CMS publishes each August with its hospital payment rule. "
-     "Quality measures and hospital details come from the [Provider Data Catalog](https://data.cms.gov/provider-data/topics/hospitals) behind Medicare's Care Compare site, which CMS refreshes about four times a year. The loaders check each source for a new edition and reload it.\n\n"
-     "CMS data is a work of the US federal government and is in the public domain. This project is not endorsed by CMS.\n\n" + LINKS, 4)
+     "Quality measures and hospital details come from the [Provider Data Catalog](https://data.cms.gov/provider-data/topics/hospitals) behind Medicare's Care Compare site, which CMS refreshes about four times a year. The hospital-acquired condition and value-based purchasing scores come from the same catalogue, which holds only the newest fiscal year of each. The loaders check each source for a new edition and reload it.\n\n"
+     "**How the sources join.** Every table carries the hospital's CMS Certification Number. Readmission penalties joins the hospital-acquired condition and value-based purchasing programmes on hospital and fiscal year in the semantic layer, so they can be compared hospital by hospital.\n\n"
+     "CMS data is a work of the US federal government and is in the public domain. This project is not endorsed by CMS.\n\n" + LINKS, 6)
 d.row(10, ("data-sources-and-loads", "Sources, licences and latest loads", 36))
 d.save("about-the-data", "About the data", "Where the data comes from, its licence, which edition is loaded and when it was last loaded.", [])
 print(len(list((OUT / "charts").glob("*.yml"))), "charts")
