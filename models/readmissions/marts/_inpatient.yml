@@ -5,6 +5,8 @@ models:
     description: What Original Medicare paid each general hospital (IPPS) for inpatient stays, one row per hospital and calendar year from 2013, from the CMS Medicare Inpatient Hospitals by Provider file. Counts every Medicare inpatient discharge at the hospital. Joined to readmission penalties on hospital and year, matching calendar year N to fiscal year N.
     config:
       meta:
+        spotlight:
+          categories: [payments]
         label: Medicare inpatient payments
         primary_key: hospital_year_id
         joins:
@@ -135,6 +137,8 @@ models:
     description: Medicare inpatient discharges and payments for each hospital, calendar year and diagnosis related group (DRG) from 2013, from the CMS Medicare Inpatient Hospitals by Provider and Service file. CMS leaves out a hospital's DRGs with 10 or fewer discharges, so these rows add up to less than the hospital's total in Medicare inpatient payments.
     config:
       meta:
+        spotlight:
+          categories: [payments]
         label: Medicare payments by DRG
         primary_key: hospital_year_drg_id
         joins:

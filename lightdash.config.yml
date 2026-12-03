@@ -1,0 +1,21 @@
+# Project-wide Lightdash settings. The categories group the metrics in the Metrics Catalog; each model's YAML
+# picks its categories under config.meta.spotlight. Helper metrics (averages repeated for comparison lines,
+# the long-format CDC and CHR&R tables, the load log) are hidden from the catalog but stay in Explore.
+spotlight:
+  default_visibility: show
+  categories:
+    readmissions:
+      label: Readmission penalties
+      color: red
+    quality:
+      label: Hospital quality
+      color: green
+    payments:
+      label: Medicare payments
+      color: blue
+    county_health:
+      label: County health
+      color: orange
+    county_economy:
+      label: County economy
+      color: violet

@@ -521,10 +521,12 @@ class Dash:
             out[tile["tileSlug"]] = {"fieldId": f"{table_name}_{field}", "tableName": table_name}
         return out
 
-    def save(self, slug, name, desc, filters):
+    def save(self, slug, name, desc, filters, verified=False):
         doc = {"config": {"isAddFilterDisabled": False, "isDateZoomDisabled": True}, "contentType": "dashboard", "description": desc,
                "filters": {"dimensions": filters, "metrics": [], "tableCalculations": []}, "name": name, "ownerEmail": OWNER, "slug": slug, "spaceSlug": SPACE,
                "tabs": [], "tiles": self.tiles, "verification": None, "version": 1}
+        if verified:  # the lead dashboard carries the verified badge; upload applies it
+            doc["verified"] = True
         (OUT / "dashboards" / f"{slug}.yml").write_text(yaml.safe_dump(doc, sort_keys=True, allow_unicode=True, width=100))
 
 
@@ -550,7 +552,7 @@ d.row(9, ("share-penalised-by-condition", "Share of hospitals penalised on each 
 d.heading("Who has the largest penalties?")
 d.row(12, ("largest-penalties", "The 50 largest penalties", 36))
 d.save(D1, "Readmission penalties", "How many US hospitals have their Medicare payments cut for excess readmissions, by how much, where and for which conditions, each fiscal year since 2019.",
-       [{"label": "State", "operator": "equals", "target": {"fieldId": P + "state", "tableName": RP}, "tileTargets": d.targets("state"), "values": [], "singleValue": False, "required": False}])
+       [{"label": "State", "operator": "equals", "target": {"fieldId": P + "state", "tableName": RP}, "tileTargets": d.targets("state"), "values": [], "singleValue": False, "required": False}], verified=True)
 
 d = Dash()
 d.md("One hospital against the rest", "Pick a hospital to see its readmission penalty each year, which conditions it is penalised on, and how it scores on 34 of the quality measures Medicare publishes: readmissions, deaths, safety, the emergency department, the patient survey and spending.\n\n"
