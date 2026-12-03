@@ -230,12 +230,12 @@ models:
         description: County name, ZIP code, ZIP code (independent city) or Not placed.
         data_tests:
           - accepted_values:
-              arguments: {values: ['County name', 'ZIP code', 'ZIP code (independent city)', 'Not placed']}
+              values: ['County name', 'ZIP code', 'ZIP code (independent city)', 'Not placed']
   - name: stg_places
     description: CDC PLACES, one row per county and measure, from the newest release that has them.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          arguments: {combination_of_columns: [fips, measure_id]}
+          combination_of_columns: [fips, measure_id]
   - name: stg_saipe
     description: Census SAIPE poverty and income, one row per county and year.
     columns:
@@ -270,7 +270,7 @@ models:
     description: Medicare-enrolled clinicians per ZIP code and specialty, with the specialty's group.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
-          arguments: {combination_of_columns: [zip5, state, primary_specialty]}
+          combination_of_columns: [zip5, state, primary_specialty]
   - name: stg_county_rankings
     description: County Health Rankings & Roadmaps, one row per county and measure.
     columns:

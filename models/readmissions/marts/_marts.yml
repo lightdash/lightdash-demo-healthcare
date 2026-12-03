@@ -420,7 +420,8 @@ models:
         description: The FIPS code of the county the hospital is in (2020 counties). Joins the county tables.
         data_tests:
           - relationships:
-              arguments: {to: ref('dim_counties'), field: fips}
+              to: ref('dim_counties')
+              field: fips
         config: {meta: {dimension: {label: County FIPS code}}}
       - name: county_fips_2022
         description: The same, but for Connecticut the planning region (the county equivalent from 2022). Joins the county tables whose publishers use the planning regions.
