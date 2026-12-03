@@ -10,9 +10,14 @@ on:
 env:
   DBT_VERSION: "1.9.0"
 
+permissions:
+  contents: read
+
 jobs:
   compile:
     runs-on: ubuntu-latest
+    # Pull requests from forks get no secrets, so only run for branches in this repo.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
       - uses: actions/checkout@v3

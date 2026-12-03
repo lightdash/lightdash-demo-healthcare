@@ -8,10 +8,9 @@ name: Refresh readmissions data
 # who needs to know should watch the repo's Actions or the About the data
 # dashboard, which shows when each source was last loaded.
 
-# Runs every Monday and by hand. It uses the GCP_SERVICE_ACCOUNT_KEY secret (the key of
-# lightdash-demo-hospitals@lightdash-analytics.iam.gserviceaccount.com) and the repo's
-# LIGHTDASH_API_KEY and LIGHTDASH_URL secrets. The Lightdash project it deploys to is set
-# in the Makefile.
+# Runs every Monday and by hand. It uses the repo secrets GCP_SERVICE_ACCOUNT_KEY (a BigQuery
+# service account's JSON key), LIGHTDASH_API_KEY, LIGHTDASH_URL and
+# LIGHTDASH_READMISSIONS_PROJECT_UUID (the Lightdash project it deploys to).
 on:
   schedule:
     - cron: "0 7 * * 1" # Mondays 07:00 UTC
@@ -26,6 +25,10 @@ on:
         type: boolean
         default: false
 
+# The jobs only read the repo. Secrets are used only on main and on hand-started runs, never on pull requests.
+permissions:
+  contents: read
+
 concurrency:
   group: readmissions-refresh
   cancel-in-progress: false
@@ -38,6 +41,7 @@ jobs:
       DBT_TARGET: ci
       LIGHTDASH_API_KEY: ${{ secrets.LIGHTDASH_API_KEY }}
       LIGHTDASH_URL: ${{ secrets.LIGHTDASH_URL }}
+      LIGHTDASH_PROJECT: ${{ secrets.LIGHTDASH_READMISSIONS_PROJECT_UUID }}
       CI: true
     steps:
       - uses: actions/checkout@v6
@@ -59,7 +63,10 @@ jobs:
       - name: Load sources
         id: load
         continue-on-error: true
-        run: make load SOURCE="${{ inputs.source }}" FORCE="${{ inputs.force && '1' || '' }}"
+        env:
+          SOURCE: ${{ inputs.source }}
+          FORCE: ${{ inputs.force && '1' || '' }}
+        run: make load SOURCE="$SOURCE" FORCE="$FORCE"
 
       - name: Build models
         id: build

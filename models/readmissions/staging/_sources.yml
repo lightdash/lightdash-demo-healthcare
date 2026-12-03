@@ -3,7 +3,7 @@ version: 2
 sources:
   - name: raw
     description: Publisher data loaded as it arrives by the loaders in this repo.
-    database: lightdash-analytics
+    database: "{{ env_var('GCP_PROJECT', 'lightdash-analytics') }}"
     schema: lightdash_demo_hospitals_raw
     tables:
       - name: hospital_general_information

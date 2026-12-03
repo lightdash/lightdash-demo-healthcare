@@ -5,9 +5,14 @@ on:
   pull_request:
     types: [closed, merged]
 
+permissions:
+  contents: read
+
 jobs:
   preview:
     runs-on: ubuntu-latest
+    # Previews exist only for branches in this repo; pull requests from forks get no secrets.
+    if: github.event.pull_request.head.repo.full_name == github.repository
 
     steps:
       - uses: actions/checkout@v3

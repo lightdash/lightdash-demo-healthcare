@@ -12,6 +12,8 @@ env:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    # Pull requests from forks get no secrets, so only run for branches in this repo.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     permissions:
       contents: read
       pull-requests: write

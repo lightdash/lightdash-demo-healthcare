@@ -11,7 +11,11 @@ DBT_SELECT := --select path:models/readmissions resource_type:seed
 LD := lightdash
 LIGHTDASH_DIR := lightdash
 # Always name the project, so a deploy never lands in whichever project the CLI last used.
-LIGHTDASH_PROJECT ?= adfffac7-5cb1-48fe-bda1-3520df5a581c
+# Set it to your project UUID: export LIGHTDASH_PROJECT=... (the weekly job sets it from a repo secret).
+LIGHTDASH_PROJECT ?=
+# The Google Cloud project that holds the BigQuery datasets.
+GCP_PROJECT ?= lightdash-analytics
+export GCP_PROJECT
 SOURCE ?=
 FORCE ?=
 
@@ -56,12 +60,16 @@ parse: registry ## Parse the dbt project
 lint: ## Lint Lightdash charts and dashboards
 	@if ls $(LIGHTDASH_DIR)/*/*.yml >/dev/null 2>&1; then $(LD) lint ./$(LIGHTDASH_DIR); else echo "no Lightdash content yet"; fi
 
+.PHONY: require-project
+require-project:
+	@test -n "$(LIGHTDASH_PROJECT)" || { echo "Set LIGHTDASH_PROJECT to the UUID of your Lightdash project (see the README)"; exit 1; }
+
 .PHONY: deploy
-deploy: registry ## Deploy the semantic layer to Lightdash
+deploy: require-project registry ## Deploy the semantic layer to Lightdash
 	$(LD) deploy --project $(LIGHTDASH_PROJECT) --project-dir . --profiles-dir profiles --select tag:lightdash
 
 .PHONY: upload
-upload: ## Upload charts and dashboards to Lightdash
+upload: require-project ## Upload charts and dashboards to Lightdash
 	@if ls $(LIGHTDASH_DIR)/*/*.yml >/dev/null 2>&1; then $(LD) upload --force --allow-custom-dependencies --project $(LIGHTDASH_PROJECT) -p ./$(LIGHTDASH_DIR); else echo "no Lightdash content yet"; fi
 
 .PHONY: validate

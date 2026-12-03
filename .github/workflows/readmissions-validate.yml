@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main]
 
+# Runs on pull requests, forks included, with no secrets and a read-only token.
+permissions:
+  contents: read
+
 jobs:
   validate:
     runs-on: ubuntu-latest

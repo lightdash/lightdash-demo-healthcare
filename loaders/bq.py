@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
-PROJECT = "lightdash-analytics"
+PROJECT = os.environ.get("GCP_PROJECT", "lightdash-analytics")
 RAW_DATASET = "lightdash_demo_hospitals_raw"
 LOCATION = "US"
 LOG_TABLE = "_load_log"
