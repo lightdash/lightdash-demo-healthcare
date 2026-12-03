@@ -1,0 +1,47 @@
+chartConfig:
+  config:
+    label: Hospital star rating, healthiest fifth of counties
+    selectedField: fct_readmission_penalties_average_overall_rating
+    showBigNumberLabel: true
+    showComparison: false
+  type: big_number
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: The same for hospitals in the fifth of counties with the least COPD, heart disease and diabetes.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions: []
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: acaa767c-7942-532e-aa1a-d2387dec665e
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_latest_year
+        values:
+        - true
+      - id: 50802a4b-a8ac-500d-9640-a0237f79ebcc
+        operator: equals
+        target:
+          fieldId: fct_county_health_profile_chronic_illness_quintile
+        values:
+        - 1
+      id: 932a93f7-f5d4-5178-bf89-fcec3a7501e8
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_overall_rating
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: Star rating of hospitals in the healthiest fifth of counties
+slug: healthiest-counties-stars-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_average_overall_rating
+tableName: fct_readmission_penalties
+verification: null
+version: 1

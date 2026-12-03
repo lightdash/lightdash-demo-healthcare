@@ -28,5 +28,27 @@ sources:
         description: Hospital-Acquired Condition Reduction Program scores and payment cuts, one row per hospital, newest fiscal year only. Every column is text.
       - name: value_based_purchasing
         description: Hospital Value-Based Purchasing Total Performance Scores, one row per hospital, newest fiscal year only. Every column is text.
+      - name: census_counties
+        description: One row per county or county equivalent (2020 list, plus Connecticut's 2022 planning regions).
+      - name: census_zcta_counties
+        description: ZIP code areas and the counties they overlap, with the land area shared.
+      - name: census_ct_towns
+        description: Connecticut's towns and the planning region each lies in.
+      - name: cdc_places
+        description: CDC PLACES county estimates, one row per county, measure and type of value (crude or age-adjusted).
+      - name: census_saipe
+        description: Census SAIPE poverty and median household income, one row per year and area (nation, state, county).
+      - name: census_sahie
+        description: Census SAHIE health insurance coverage, one row per year, area and age group.
+      - name: ers_unemployment
+        description: USDA ERS unemployment, median household income and rural-urban codes, long, one row per area and attribute.
+      - name: ers_education
+        description: USDA ERS educational attainment, long, one row per area and attribute.
+      - name: cms_geographic_variation
+        description: CMS Medicare Geographic Variation, one row per year, level and age group. Every column is text.
+      - name: cms_clinicians
+        description: Medicare-enrolled clinicians counted by ZIP code and primary specialty.
+      - name: chr_rankings
+        description: County Health Rankings & Roadmaps measures not covered by the federal sources, long, one row per area and measure.
       - name: _load_log
         description: One row per load attempt.

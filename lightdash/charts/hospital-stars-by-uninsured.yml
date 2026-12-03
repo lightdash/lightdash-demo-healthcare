@@ -1,0 +1,74 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_average_overall_rating
+      m2: fct_county_insurance_average_uninsured_pct
+      x: fct_county_insurance_uninsured_quintile
+    optionValues:
+      barBorderRadius: 4
+      dualAxis: true
+      legendPosition: top
+      m1Color: '#00a37a'
+      m1Name: Average star rating
+      m2Color: '#9c9c9c'
+      m2Name: Uninsured, under 65
+      m2Right: true
+      m2Type: line
+      seriesType: bar
+      showDataLabels: true
+      showLegend: true
+      xAxisType: category
+      xName: County's fifth, fewest (1) to most (5) uninsured
+      yMax: '5'
+      yName: Average overall star rating
+      yRightName: Uninsured (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: 'Hospitals in the readmissions programme, grouped by the share of people under 65 without
+  health insurance in their county (Census SAHIE, newest year), from the fifth of counties with the fewest
+  uninsured (1) to the most (5). The gap is smaller than for illness: about two tenths of a star.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_county_insurance_uninsured_quintile
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: adb18fd7-9a14-5351-a89d-7b6f5f501d8f
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_latest_year
+        values:
+        - true
+      - id: 31e52ea1-c930-5e85-b5f7-6f154761a4ab
+        operator: notNull
+        target:
+          fieldId: fct_county_insurance_uninsured_quintile
+        values: []
+      id: 8e829132-5c5a-5a77-8e76-52ec9a8a2df0
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_overall_rating
+  - fct_county_insurance_average_uninsured_pct
+  sorts:
+  - descending: false
+    fieldId: fct_county_insurance_uninsured_quintile
+  tableCalculations: []
+  timezone: project_timezone
+name: Hospital star ratings, by how many people in the county have no health insurance
+slug: hospital-stars-by-uninsured
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_county_insurance_uninsured_quintile
+  - fct_readmission_penalties_average_overall_rating
+  - fct_county_insurance_average_uninsured_pct
+tableName: fct_readmission_penalties
+verification: null
+version: 1

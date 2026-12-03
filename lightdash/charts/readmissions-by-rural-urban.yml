@@ -1,0 +1,65 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_county_medicare_average_readmission_rate_pct
+      x: dim_counties_rural_urban_label
+    optionValues:
+      barBorderRadius: 4
+      m1Color: '#d64545'
+      m1Name: Readmitted within 30 days
+      orientation: horizontal
+      seriesType: bar
+      showDataLabels: true
+      showLegend: false
+      xAxisType: category
+      xName: ' '
+      yName: Readmitted within 30 days (%)
+      yRange: tight
+  type: data_app_viz
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: The share of Medicare hospital stays followed by another within 30 days, averaged across
+  counties of each kind by the USDA Rural-Urban Continuum Code. Readmissions are highest in the big metro
+  areas, perhaps because patients there live near several hospitals and specialists. Counties too small
+  for CMS to publish a rate are left out.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - dim_counties_rural_urban_label
+  exploreName: dim_counties
+  filters:
+    dimensions:
+      and:
+      - id: b496fb9a-6471-5bbe-8e86-cad5521e4535
+        operator: notNull
+        target:
+          fieldId: dim_counties_rural_urban_label
+        values: []
+      - id: c766a323-a69a-5443-b637-f4b591e9347c
+        operator: notNull
+        target:
+          fieldId: fct_county_medicare_readmission_rate_pct
+        values: []
+      id: c3622098-9893-558a-9bc2-cb12ef5b4080
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_county_medicare_average_readmission_rate_pct
+  sorts:
+  - descending: true
+    fieldId: dim_counties_rural_urban_label
+  tableCalculations: []
+  timezone: project_timezone
+name: Readmission rate, from big cities to the most rural counties
+slug: readmissions-by-rural-urban
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - dim_counties_rural_urban_label
+  - fct_county_medicare_average_readmission_rate_pct
+tableName: dim_counties
+verification: null
+version: 1

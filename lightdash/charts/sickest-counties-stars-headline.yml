@@ -1,0 +1,49 @@
+chartConfig:
+  config:
+    label: Hospital star rating, sickest fifth of counties
+    selectedField: fct_readmission_penalties_average_overall_rating
+    showBigNumberLabel: true
+    showComparison: false
+  type: big_number
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: The average CMS overall star rating, out of 5, of the hospitals in the readmissions programme
+  that stand in the fifth of counties with the most COPD, heart disease and diabetes. Hospitals CMS has
+  not rated are left out.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions: []
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: e34b058d-8ac1-54a2-9d56-b3f457650a3f
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_latest_year
+        values:
+        - true
+      - id: 87222bbf-626c-5f60-abd3-74a8cc3ff03d
+        operator: equals
+        target:
+          fieldId: fct_county_health_profile_chronic_illness_quintile
+        values:
+        - 5
+      id: 565cb504-a09d-5d0d-a176-e43ce8aa9870
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_average_overall_rating
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: Star rating of hospitals in the sickest fifth of counties
+slug: sickest-counties-stars-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_average_overall_rating
+tableName: fct_readmission_penalties
+verification: null
+version: 1

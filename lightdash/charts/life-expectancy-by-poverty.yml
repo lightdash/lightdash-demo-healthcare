@@ -1,0 +1,71 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_county_outcomes_average_life_expectancy
+      m2: fct_county_outcomes_average_preventable_stays_per_100k
+      x: fct_county_poverty_poverty_quintile
+    optionValues:
+      barBorderRadius: 4
+      dualAxis: true
+      legendPosition: top
+      m1Color: '#1f6f8b'
+      m1Name: Life expectancy
+      m2Color: '#f2a600'
+      m2Name: Preventable stays per 100k
+      m2Right: true
+      m2Type: line
+      seriesType: bar
+      showDataLabels: true
+      showLegend: true
+      xAxisType: category
+      xName: Fifth of counties, least (1) to most (5) poverty
+      yName: Life expectancy (years)
+      yRange: tight
+      yRightName: Preventable stays per 100,000
+  type: data_app_viz
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: 'Counties grouped by the share of people below the poverty line (Census SAIPE, newest year),
+  from the fifth with the least poverty (1) to the most (5). The bars are life expectancy at birth; the
+  line is preventable hospital stays per 100,000 people on Medicare. People in the poorest fifth live
+  about seven years less and have over 40% more preventable stays. Life expectancy, preventable hospital
+  stays and primary care physicians: University of Wisconsin Population Health Institute. County Health
+  Rankings & Roadmaps. www.countyhealthrankings.org.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_county_poverty_poverty_quintile
+  exploreName: dim_counties
+  filters:
+    dimensions:
+      and:
+      - id: a7c40c03-520a-5374-9db1-9b72aedb2b2b
+        operator: notNull
+        target:
+          fieldId: fct_county_poverty_poverty_quintile
+        values: []
+      id: 966d37dd-2478-5606-9a6e-d0e1ed695e53
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_county_outcomes_average_life_expectancy
+  - fct_county_outcomes_average_preventable_stays_per_100k
+  sorts:
+  - descending: false
+    fieldId: fct_county_poverty_poverty_quintile
+  tableCalculations: []
+  timezone: project_timezone
+name: Life expectancy and preventable stays, by county poverty
+slug: life-expectancy-by-poverty
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_county_poverty_poverty_quintile
+  - fct_county_outcomes_average_life_expectancy
+  - fct_county_outcomes_average_preventable_stays_per_100k
+tableName: dim_counties
+verification: null
+version: 1

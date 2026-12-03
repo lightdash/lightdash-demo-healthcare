@@ -1,0 +1,45 @@
+chartConfig:
+  config:
+    label: Readmitted within 30 days, sickest fifth of counties
+    selectedField: fct_county_medicare_average_readmission_rate_pct
+    showBigNumberLabel: true
+    showComparison: false
+  type: big_number
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: Of Medicare hospital stays by people living in the fifth of counties with the most COPD,
+  heart disease and diabetes, the share followed by another stay within 30 days. Counties are split into
+  five equal groups by the share of their adults with COPD, heart disease and diabetes, age-adjusted,
+  from CDC PLACES. Readmission rates are for each county's Original Medicare patients in the newest year,
+  from CMS Medicare Geographic Variation, averaged across counties.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions: []
+  exploreName: dim_counties
+  filters:
+    dimensions:
+      and:
+      - id: 980311f9-c078-5443-9423-b092a6f2c164
+        operator: equals
+        target:
+          fieldId: fct_county_health_profile_chronic_illness_quintile
+        values:
+        - 5
+      id: 31e3ee6e-a1ea-5692-a5ed-2bee6f77159d
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_county_medicare_average_readmission_rate_pct
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: Readmission rate in the sickest fifth of counties
+slug: sickest-counties-readmission-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_county_medicare_average_readmission_rate_pct
+tableName: dim_counties
+verification: null
+version: 1

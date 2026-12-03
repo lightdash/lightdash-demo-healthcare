@@ -1,0 +1,98 @@
+chartConfig:
+  config:
+    columns:
+      dim_counties_county:
+        name: County
+        visible: true
+      fct_county_health_profile_copd_pct:
+        name: COPD
+        visible: true
+      fct_county_health_profile_diabetes_pct:
+        name: Diabetes
+        visible: true
+      fct_county_health_profile_heart_disease_pct:
+        name: Heart disease
+        visible: true
+      fct_county_outcomes_life_expectancy:
+        name: Life expectancy
+        visible: true
+      fct_county_poverty_poverty_pct:
+        name: Poverty
+        visible: true
+      fct_readmission_penalties_hospital:
+        name: Hospital
+        visible: true
+      fct_readmission_penalties_overall_rating:
+        name: Star rating
+        visible: true
+      fct_readmission_penalties_penalty_pct:
+        name: Readmission penalty
+        visible: true
+    hideRowNumbers: true
+    showColumnCalculation: false
+    showResultsTotal: false
+    showTableNames: false
+  type: table
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: 'The 50 hospitals in the readmissions programme whose counties have the most adults with
+  COPD, with their county''s age-adjusted shares of COPD, heart disease and diabetes (CDC PLACES), life
+  expectancy (CHR&R), poverty rate (Census SAIPE), and the hospital''s star rating and readmission penalty
+  this fiscal year. Life expectancy, preventable hospital stays and primary care physicians: University
+  of Wisconsin Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_hospital
+  - dim_counties_county
+  - fct_county_health_profile_copd_pct
+  - fct_county_health_profile_heart_disease_pct
+  - fct_county_health_profile_diabetes_pct
+  - fct_county_outcomes_life_expectancy
+  - fct_county_poverty_poverty_pct
+  - fct_readmission_penalties_overall_rating
+  - fct_readmission_penalties_penalty_pct
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: da10be9e-120a-51ed-a0f1-0963402be6cf
+        operator: equals
+        target:
+          fieldId: fct_readmission_penalties_is_latest_year
+        values:
+        - true
+      - id: a874d15d-7696-5d02-be0e-7853337cbcea
+        operator: notNull
+        target:
+          fieldId: fct_county_health_profile_chronic_illness_quintile
+        values: []
+      id: 03194463-ddfd-59f0-8cd6-638360f21dbf
+  limit: 50
+  metricOverrides: {}
+  metrics: []
+  sorts:
+  - descending: true
+    fieldId: fct_county_health_profile_copd_pct
+  - descending: false
+    fieldId: fct_readmission_penalties_hospital
+  tableCalculations: []
+  timezone: project_timezone
+name: Hospitals in the sickest counties
+slug: sickest-counties-hospitals
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_hospital
+  - dim_counties_county
+  - fct_county_health_profile_copd_pct
+  - fct_county_health_profile_heart_disease_pct
+  - fct_county_health_profile_diabetes_pct
+  - fct_county_outcomes_life_expectancy
+  - fct_county_poverty_poverty_pct
+  - fct_readmission_penalties_overall_rating
+  - fct_readmission_penalties_penalty_pct
+tableName: fct_readmission_penalties
+verification: null
+version: 1

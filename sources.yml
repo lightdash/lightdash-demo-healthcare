@@ -120,3 +120,100 @@ sources:
     tables: [value_based_purchasing]
     module: loaders.sources.cms_value_based_purchasing
     stage: 1
+
+  # ---- County health context: where each hospital's patients live ----
+  - id: census_counties
+    name: County list, ZIP code to county and Connecticut town relationship files
+    publisher: U.S. Census Bureau
+    url: https://www.census.gov/geographies/reference-files.html
+    cadence: rarely
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: U.S. Census Bureau, 2020 national county list, 2020 ZCTA to county relationship file and 2024 Gazetteer files."
+    tables: [census_counties, census_zcta_counties, census_ct_towns]
+    module: loaders.sources.census_counties
+    stage: 1
+
+  - id: cdc_places
+    name: "PLACES: Local Data for Better Health, county data"
+    publisher: Centers for Disease Control and Prevention (CDC)
+    url: https://www.cdc.gov/places/
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Disease Control and Prevention, PLACES: Local Data for Better Health, county data."
+    tables: [cdc_places]
+    module: loaders.sources.cdc_places
+    stage: 1
+
+  - id: census_saipe
+    name: Small Area Income and Poverty Estimates (SAIPE)
+    publisher: U.S. Census Bureau
+    url: https://www.census.gov/programs-surveys/saipe.html
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: U.S. Census Bureau, Small Area Income and Poverty Estimates, 2014 onwards."
+    tables: [census_saipe]
+    module: loaders.sources.census_saipe
+    stage: 1
+
+  - id: census_sahie
+    name: Small Area Health Insurance Estimates (SAHIE)
+    publisher: U.S. Census Bureau
+    url: https://www.census.gov/programs-surveys/sahie.html
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: U.S. Census Bureau, Small Area Health Insurance Estimates, 2014 onwards."
+    tables: [census_sahie]
+    module: loaders.sources.census_sahie
+    stage: 1
+
+  - id: usda_ers_county
+    name: County-level data sets (unemployment, income, education, rural-urban codes)
+    publisher: USDA Economic Research Service, from the Bureau of Labor Statistics and the Census Bureau
+    url: https://www.ers.usda.gov/data-products/county-level-data-sets
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: USDA Economic Research Service, County-level Data Sets, from Bureau of Labor Statistics Local Area Unemployment Statistics and the Census Bureau's American Community Survey."
+    tables: [ers_unemployment, ers_education]
+    module: loaders.sources.usda_ers_county
+    stage: 1
+
+  - id: cms_geographic_variation
+    name: Medicare Geographic Variation, by national, state and county
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/summary-statistics-on-use-and-payments/medicare-geographic-comparisons/medicare-geographic-variation-by-national-state-county
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Medicare Geographic Variation Public Use File (Original Medicare)."
+    tables: [cms_geographic_variation]
+    module: loaders.sources.cms_geographic_variation
+    stage: 1
+
+  - id: cms_clinicians
+    name: Doctors and Clinicians National Downloadable File
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-data/dataset/mj5m-pzi6
+    cadence: monthly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Provider Data Catalog, Doctors and Clinicians National Downloadable File, counted by ZIP code and specialty."
+    tables: [cms_clinicians]
+    module: loaders.sources.cms_clinicians
+    stage: 1
+
+  - id: chr_rankings
+    name: County Health Rankings & Roadmaps analytic data (measures not covered by the federal sources)
+    publisher: University of Wisconsin Population Health Institute
+    url: https://www.countyhealthrankings.org/health-data/methodology-and-sources/rankings-data-documentation
+    cadence: yearly
+    licence: "Not an open licence: personal or non-profit use only without written consent (https://www.countyhealthrankings.org/terms-use). Included by Josh Elston-Green's decision of 2026-12-03."
+    attribution:
+      - "University of Wisconsin Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org."
+    tables: [chr_rankings]
+    module: loaders.sources.chr_rankings
+    stage: 1

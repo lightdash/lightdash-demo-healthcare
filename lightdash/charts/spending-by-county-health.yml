@@ -1,0 +1,70 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_county_medicare_average_standardised_spending_per_person
+      m2: fct_county_medicare_average_emergency_visits_per_1000
+      x: fct_county_health_profile_chronic_illness_quintile
+    optionValues:
+      barBorderRadius: 4
+      dualAxis: true
+      legendPosition: top
+      m1Color: '#6a4ce2'
+      m1Name: Spending per person (price-adjusted)
+      m2Color: '#f2a600'
+      m2Name: Emergency visits per 1,000
+      m2Right: true
+      m2Type: line
+      seriesType: bar
+      showDataLabels: true
+      showLegend: true
+      xAxisType: category
+      xName: Fifth of counties, healthiest (1) to sickest (5)
+      yName: Spending per person ($)
+      yRightName: Emergency visits per 1,000
+  type: data_app_viz
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: Original Medicare spending per person with local prices taken out (the bars), and emergency
+  department visits per 1,000 people on Medicare (the line), by fifth of counties from healthiest (1)
+  to sickest (5). Medicare spends about $1,900 more a year on each person in the sickest fifth. Counties
+  are split into five equal groups by the share of their adults with COPD, heart disease and diabetes,
+  age-adjusted, from CDC PLACES. Readmission rates are for each county's Original Medicare patients in
+  the newest year, from CMS Medicare Geographic Variation, averaged across counties.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_county_health_profile_chronic_illness_quintile
+  exploreName: dim_counties
+  filters:
+    dimensions:
+      and:
+      - id: b86c1289-bdb9-5aed-a9ec-974bab9686db
+        operator: notNull
+        target:
+          fieldId: fct_county_health_profile_chronic_illness_quintile
+        values: []
+      id: 3d3f07bd-a360-55d6-9b66-ceeb133f387c
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_county_medicare_average_standardised_spending_per_person
+  - fct_county_medicare_average_emergency_visits_per_1000
+  sorts:
+  - descending: false
+    fieldId: fct_county_health_profile_chronic_illness_quintile
+  tableCalculations: []
+  timezone: project_timezone
+name: Medicare spending and emergency visits, by how sick the county is
+slug: spending-by-county-health
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_county_health_profile_chronic_illness_quintile
+  - fct_county_medicare_average_standardised_spending_per_person
+  - fct_county_medicare_average_emergency_visits_per_1000
+tableName: dim_counties
+verification: null
+version: 1

@@ -20,3 +20,9 @@ seeds:
         data_tests:
           - accepted_values:
               values: [Lower, Higher]
+  - name: county_rankings_measures
+    description: The County Health Rankings & Roadmaps measures kept, with a plain label, group, unit, the number to multiply the published value by to reach that unit, and whether higher or lower is better.
+    columns:
+      - name: measure_code
+        description: CHR&R's measure code, such as v001.
+        data_tests: [unique, not_null]

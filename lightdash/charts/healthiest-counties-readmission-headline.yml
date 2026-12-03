@@ -1,0 +1,44 @@
+chartConfig:
+  config:
+    label: Readmitted within 30 days, healthiest fifth of counties
+    selectedField: fct_county_medicare_average_readmission_rate_pct
+    showBigNumberLabel: true
+    showComparison: false
+  type: big_number
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: The same for the fifth of counties with the least COPD, heart disease and diabetes. Counties
+  are split into five equal groups by the share of their adults with COPD, heart disease and diabetes,
+  age-adjusted, from CDC PLACES. Readmission rates are for each county's Original Medicare patients in
+  the newest year, from CMS Medicare Geographic Variation, averaged across counties.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions: []
+  exploreName: dim_counties
+  filters:
+    dimensions:
+      and:
+      - id: bebfd2bf-c0c9-57d2-b5df-de3a068e795b
+        operator: equals
+        target:
+          fieldId: fct_county_health_profile_chronic_illness_quintile
+        values:
+        - 1
+      id: 3d5c955f-d952-5c3b-84bd-18a80175985f
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_county_medicare_average_readmission_rate_pct
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: Readmission rate in the healthiest fifth of counties
+slug: healthiest-counties-readmission-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_county_medicare_average_readmission_rate_pct
+tableName: dim_counties
+verification: null
+version: 1
