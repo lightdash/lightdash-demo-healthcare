@@ -1,0 +1,190 @@
+config:
+  isAddFilterDisabled: false
+  isDateZoomDisabled: true
+contentType: dashboard
+description: Medicare's readmission, hospital-acquired condition and value-based purchasing programmes
+  side by side for the same hospitals, joined in the semantic layer.
+filters:
+  dimensions:
+  - label: State
+    operator: equals
+    required: false
+    singleValue: false
+    target:
+      fieldId: fct_readmission_penalties_state
+      tableName: fct_readmission_penalties
+    tileTargets:
+      average-vbp-score-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      cut-by-both-largest-penalties:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      cut-by-both-programmes-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      hac-share-cut-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      penalties-by-vbp-score:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      programmes-by-star-rating:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      readmission-and-hac-cuts-overlap:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      vbp-score-by-owner:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+    values: []
+  metrics: []
+  tableCalculations: []
+name: Three quality programmes
+ownerEmail: josh@lightdash.com
+slug: quality-programmes
+spaceSlug: us-hospitals
+tabs: []
+tiles:
+- h: 5
+  properties:
+    content: 'Medicare runs three programmes that change what it pays a general hospital according to
+      how good its care is. The **Readmissions Reduction Program** cuts payments by up to 3% for too many
+      patients back in hospital within 30 days. The **Hospital-Acquired Condition Reduction Program**
+      cuts every payment by 1% for the worst quarter of hospitals on infections caught in hospital and
+      avoidable harm such as bed sores and falls. The **Value-Based Purchasing Program** holds back 2%
+      from every hospital and pays it back out by a score out of 100 on outcomes, patient experience,
+      safety and cost.
+
+
+      This page sets the three side by side for the newest fiscal year CMS has published for all of them,
+      fiscal year 2026. They are joined on hospital and fiscal year in the semantic layer, so any readmission
+      chart can be cut by the other two. **Choose one or more states at the top** to narrow every tile.
+
+
+      [Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view)
+      · [Compare a hospital](../compare-a-hospital/view) · [About the data](../about-the-data/view)'
+    hideFrame: false
+    title: Three ways Medicare pays for quality
+  tabSlug: null
+  type: markdown
+  w: 36
+  x: 0
+  y: 0
+- h: 5
+  properties:
+    chartName: Hospitals cut for both readmissions and hospital-acquired conditions
+    chartSlug: cut-by-both-programmes-headline
+    hideTitle: false
+    title: Cut by both programmes
+  tabSlug: null
+  tileSlug: cut-by-both-programmes-headline
+  type: saved_chart
+  w: 12
+  x: 0
+  y: 5
+- h: 5
+  properties:
+    chartName: Share of hospitals cut for hospital-acquired conditions
+    chartSlug: hac-share-cut-headline
+    hideTitle: false
+    title: Cut for hospital-acquired conditions
+  tabSlug: null
+  tileSlug: hac-share-cut-headline
+  type: saved_chart
+  w: 12
+  x: 12
+  y: 5
+- h: 5
+  properties:
+    chartName: Average value-based purchasing score
+    chartSlug: average-vbp-score-headline
+    hideTitle: false
+    title: Average value-based purchasing score
+  tabSlug: null
+  tileSlug: average-vbp-score-headline
+  type: saved_chart
+  w: 12
+  x: 24
+  y: 5
+- h: 1
+  properties:
+    showDivider: false
+    text: Do the programmes pick the same hospitals?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 10
+- h: 9
+  properties:
+    chartName: How the readmission and hospital-acquired condition cuts overlap
+    chartSlug: readmission-and-hac-cuts-overlap
+    hideTitle: false
+    title: How the two cuts overlap
+  tabSlug: null
+  tileSlug: readmission-and-hac-cuts-overlap
+  type: saved_chart
+  w: 14
+  x: 0
+  y: 11
+- h: 9
+  properties:
+    chartName: Penalties under both programmes by overall star rating
+    chartSlug: programmes-by-star-rating
+    hideTitle: false
+    title: By overall star rating
+  tabSlug: null
+  tileSlug: programmes-by-star-rating
+  type: saved_chart
+  w: 22
+  x: 14
+  y: 11
+- h: 9
+  properties:
+    chartName: Penalties by value-based purchasing score
+    chartSlug: penalties-by-vbp-score
+    hideTitle: false
+    title: By value-based purchasing score
+  tabSlug: null
+  tileSlug: penalties-by-vbp-score
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 20
+- h: 9
+  properties:
+    chartName: What the value-based purchasing score is made of, by owner
+    chartSlug: vbp-score-by-owner
+    hideTitle: false
+    title: What the score is made of, by owner
+  tabSlug: null
+  tileSlug: vbp-score-by-owner
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 20
+- h: 1
+  properties:
+    showDivider: false
+    text: Who is cut by both?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 29
+- h: 12
+  properties:
+    chartName: Hospitals cut by both programmes, largest readmission penalties first
+    chartSlug: cut-by-both-largest-penalties
+    hideTitle: false
+    title: Cut by both programmes
+  tabSlug: null
+  tileSlug: cut-by-both-largest-penalties
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 30
+verification: null
+version: 1

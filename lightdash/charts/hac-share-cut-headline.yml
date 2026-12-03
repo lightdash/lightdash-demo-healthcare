@@ -1,0 +1,45 @@
+chartConfig:
+  config:
+    label: Cut for hospital-acquired conditions, fiscal year 2026
+    selectedField: fct_hac_program_hac_share_penalised
+    showBigNumberLabel: true
+    showComparison: false
+  type: big_number
+contentType: chart
+dashboardSlug: quality-programmes
+description: Hospitals whose Medicare payments were cut by 1% for infections and avoidable harm, as a
+  share of the hospitals CMS scored. The programme cuts the worst-scoring quarter by design, so this sits
+  near 25%. Readmission penalties, hospital-acquired conditions and value-based purchasing are joined
+  on hospital and fiscal year in the semantic layer. The year is the newest one CMS has published for
+  all three, fiscal year 2026, and only hospitals in the readmissions programme are counted.
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions: []
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: 376417f8-f197-5e06-bdbb-e0881ac8c4a1
+        operator: equals
+        target:
+          fieldId: fct_hac_program_is_latest_year
+        values:
+        - true
+      id: 59d1aa44-b0f3-5fba-9cf8-d6f992901f27
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_hac_program_hac_share_penalised
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: Share of hospitals cut for hospital-acquired conditions
+slug: hac-share-cut-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_hac_program_hac_share_penalised
+tableName: fct_readmission_penalties
+verification: null
+version: 1

@@ -81,8 +81,8 @@ tiles:
       **Choose one or more states at the top** to narrow every tile.
 
 
-      [Readmission penalties](../readmission-penalties/view) · [Compare a hospital](../compare-a-hospital/view)
-      · [About the data](../about-the-data/view)'
+      [Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view)
+      · [Compare a hospital](../compare-a-hospital/view) · [About the data](../about-the-data/view)'
     hideFrame: false
     title: Who pays for readmissions
   tabSlug: null

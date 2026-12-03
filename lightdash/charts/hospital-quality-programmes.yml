@@ -1,0 +1,74 @@
+chartConfig:
+  config:
+    columns:
+      fct_hac_program_penalty_label:
+        name: Hospital-acquired condition cut
+        visible: true
+      fct_hac_program_total_hac_score:
+        name: Hospital-acquired condition score
+        visible: true
+      fct_readmission_penalties_fiscal_year_label:
+        name: Fiscal year
+        visible: true
+      fct_readmission_penalties_penalty_pct:
+        name: Readmission penalty
+        visible: true
+      fct_value_based_purchasing_score_quarter:
+        name: Among all hospitals
+        visible: true
+      fct_value_based_purchasing_total_performance_score:
+        name: Value-based purchasing score (of 100)
+        visible: true
+    hideRowNumbers: true
+    showColumnCalculation: false
+    showResultsTotal: false
+    showTableNames: false
+  type: table
+contentType: chart
+dashboardSlug: compare-a-hospital
+description: 'For the newest fiscal year CMS has published for all three programmes: the chosen hospital''s
+  readmission penalty, whether its payments were also cut by 1% for hospital-acquired conditions (infections
+  and avoidable harm), its combined score for those (0 is average, higher is worse), and its value-based
+  purchasing score out of 100 (higher is better). Blank when the hospital is not in a programme, such
+  as a critical access or Maryland hospital.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_fiscal_year_label
+  - fct_readmission_penalties_penalty_pct
+  - fct_hac_program_penalty_label
+  - fct_hac_program_total_hac_score
+  - fct_value_based_purchasing_total_performance_score
+  - fct_value_based_purchasing_score_quarter
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: ef17c88e-5aa2-5569-8031-0b2ed6c41716
+        operator: equals
+        target:
+          fieldId: fct_hac_program_is_latest_year
+        values:
+        - true
+      id: e00c8871-9a7c-51c8-a5ea-b167fccc3187
+  limit: 5
+  metricOverrides: {}
+  metrics: []
+  sorts: []
+  tableCalculations: []
+  timezone: project_timezone
+name: This hospital in Medicare's three quality programmes
+slug: hospital-quality-programmes
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_fiscal_year_label
+  - fct_readmission_penalties_penalty_pct
+  - fct_hac_program_penalty_label
+  - fct_hac_program_total_hac_score
+  - fct_value_based_purchasing_total_performance_score
+  - fct_value_based_purchasing_score_quarter
+tableName: fct_readmission_penalties
+verification: null
+version: 1

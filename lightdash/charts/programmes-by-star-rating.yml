@@ -1,0 +1,80 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_readmission_penalties_share_penalised
+      m2: fct_hac_program_hac_share_penalised
+      x: fct_readmission_penalties_overall_rating
+    optionValues:
+      barBorderRadius: 4
+      legendPosition: top
+      m1Color: '#d64545'
+      m1Name: Penalised for readmissions
+      m2Color: '#6a4ce2'
+      m2Name: Cut for hospital-acquired conditions
+      seriesType: bar
+      showDataLabels: true
+      showLegend: true
+      xAxisType: category
+      xName: Overall star rating
+      yMax: '100'
+      yName: Share of hospitals (%)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: quality-programmes
+description: 'The share of hospitals penalised for readmissions and the share cut for hospital-acquired
+  conditions, by the overall star rating CMS gives the hospital. The programmes and the stars agree: 51%
+  of one-star hospitals are cut for hospital-acquired conditions against 6% of five-star hospitals, and
+  nearly every one-star hospital is penalised for readmissions. Hospitals CMS has not rated are left out.
+  Readmission penalties, hospital-acquired conditions and value-based purchasing are joined on hospital
+  and fiscal year in the semantic layer. The year is the newest one CMS has published for all three, fiscal
+  year 2026, and only hospitals in the readmissions programme are counted.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_readmission_penalties_overall_rating
+  exploreName: fct_readmission_penalties
+  filters:
+    dimensions:
+      and:
+      - id: e79b304a-bf4e-5e89-b749-1c54ebf4456d
+        operator: equals
+        target:
+          fieldId: fct_hac_program_is_latest_year
+        values:
+        - true
+      - id: ef9d6f33-5326-5ce5-8de0-c0f8491923d0
+        operator: notEquals
+        target:
+          fieldId: fct_hac_program_penalty_label
+        values:
+        - Not scored
+      - id: c8ea9c70-2aea-5a12-b5aa-f132ee7d204c
+        operator: notNull
+        target:
+          fieldId: fct_readmission_penalties_overall_rating
+        values: []
+      id: aad8e992-faf8-54d0-89f0-2a95d273e24e
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_readmission_penalties_share_penalised
+  - fct_hac_program_hac_share_penalised
+  sorts:
+  - descending: false
+    fieldId: fct_readmission_penalties_overall_rating
+  tableCalculations: []
+  timezone: project_timezone
+name: Penalties under both programmes by overall star rating
+slug: programmes-by-star-rating
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_readmission_penalties_overall_rating
+  - fct_readmission_penalties_share_penalised
+  - fct_hac_program_hac_share_penalised
+tableName: fct_readmission_penalties
+verification: null
+version: 1

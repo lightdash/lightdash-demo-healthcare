@@ -52,10 +52,12 @@ joined as (
 )
 
 select
+    concat(joined.facility_id, '-', cast(joined.fiscal_year as string)) as hospital_year_id,
     joined.*,
     date(fiscal_year, 1, 1) as fiscal_year_date,
     concat('FY ', cast(fiscal_year as string)) as fiscal_year_label,
     penalty_pct > 0 as is_penalised,
+    if(penalty_pct > 0, 'Penalised', 'Not penalised') as penalty_label,
     case
         when penalty_pct = 0 then '1. No penalty'
         when penalty_pct < 0.25 then '2. Under 0.25%'

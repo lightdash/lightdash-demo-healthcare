@@ -66,8 +66,10 @@ make upload                                  # upload charts and dashboards
 | `cms_timely_care` | Emergency department waits, sepsis care and other process measures |
 | `cms_patient_survey` | Patient survey (HCAHPS) answers |
 | `cms_spending_per_patient` | Medicare spending per patient against the national median |
+| `cms_hac_program` | Hospital-Acquired Condition Reduction Program: safety and infection scores and the 1% cut, newest fiscal year |
+| `cms_value_based_purchasing` | Hospital Value-Based Purchasing Total Performance Score and its four parts, newest fiscal year |
 
-The last seven come from the CMS Provider Data Catalog and share one loader, `loaders/sources/cms_provider_data.py`. Their raw tables keep every column as text, because CMS writes "Not Available" and footnote codes into number columns.
+The last nine come from the CMS Provider Data Catalog and share one loader, `loaders/sources/cms_provider_data.py`. Their raw tables keep every column as text, because CMS writes "Not Available" and footnote codes into number columns.
 
 ## Readmissions: models
 
@@ -78,14 +80,18 @@ These live in `models/readmissions`.
 | `fct_readmission_penalties` | Hospital and fiscal year, 2019 on |
 | `fct_readmission_conditions` | Hospital, fiscal year and condition |
 | `fct_hospital_measures` | Hospital and quality measure, for the 34 measures in `seeds/measure_catalogue.csv` |
+| `fct_hac_program` | Hospital and fiscal year, from the first load (CMS publishes only the newest year) |
+| `fct_value_based_purchasing` | Hospital and fiscal year, from the first load |
 | `dim_hospitals` | Hospital |
 | `data_sources` | Raw table, with licence and last load |
+
+Readmission penalties joins the other two programmes in the semantic layer on `hospital_year_id` (hospital number and fiscal year), one-to-one, so any readmission chart can be cut by the hospital-acquired condition cut or the value-based purchasing score. `docs/data-roadmap.md` lists the open datasets that could join next.
 
 To show another Care Compare measure, add a row to `measure_catalogue.csv` with a plain name, a group, a unit and whether lower or higher is better.
 
 ## Readmissions: content
 
-Three dashboards in the "US Hospitals" space: Readmission penalties, Compare a hospital, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each. Leave the `vite` pin in `customizable-cartesian-chart` alone: Lightdash builds chart types with its own pin and checks the lock file against it, so a lock file made for another version does not build.
+Four dashboards in the "US Hospitals" space: Readmission penalties, Three quality programmes, Compare a hospital, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each. Leave the `vite` pin in `customizable-cartesian-chart` alone: Lightdash builds chart types with its own pin and checks the lock file against it, so a lock file made for another version does not build.
 
 ## Readmissions: data notes
 
@@ -96,6 +102,8 @@ Three dashboards in the "US Hospitals" space: Readmission penalties, Compare a h
 - The overall star rating on every penalty year's row is today's rating, not the rating at the time.
 - Averages in `fct_hospital_measures` count every hospital once, whatever its size. They are not the national rates CMS quotes.
 - In the current Care Compare release CMS gives its "better, worse or no different" verdict only for the safety measures.
+- The HAC and value-based purchasing files on the Provider Data Catalog hold only the newest fiscal year (2026 when added), so their history builds up one year at a time from the first load. Past years are in the archived Provider Data releases.
+- About 120 hospitals scored for hospital-acquired conditions are not in the readmissions programme, most of them in Maryland. The joined charts start from readmission penalties, so they leave those hospitals out.
 - Maryland hospitals, critical access hospitals, and children's, psychiatric and veterans' hospitals are not in the readmissions programme, so they have quality measures but no penalty.
 - data.cms.gov answers 403 to a request with a browser User-Agent, and sends files compressed, so the download check compares bytes received, not bytes written.
 

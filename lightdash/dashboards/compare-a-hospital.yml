@@ -26,6 +26,9 @@ filters:
       hospital-penalty-headline:
         fieldId: fct_readmission_penalties_hospital
         tableName: fct_readmission_penalties
+      hospital-quality-programmes:
+        fieldId: fct_readmission_penalties_hospital
+        tableName: fct_readmission_penalties
       hospital-rank-by-measure:
         fieldId: fct_hospital_measures_hospital
         tableName: fct_hospital_measures
@@ -63,8 +66,8 @@ tiles:
       such as a critical access, children''s or Maryland hospital.
 
 
-      [Readmission penalties](../readmission-penalties/view) · [Compare a hospital](../compare-a-hospital/view)
-      · [About the data](../about-the-data/view)'
+      [Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view)
+      · [Compare a hospital](../compare-a-hospital/view) · [About the data](../about-the-data/view)'
     hideFrame: false
     title: One hospital against the rest
   tabSlug: null
@@ -120,6 +123,18 @@ tiles:
   w: 13
   x: 23
   y: 4
+- h: 4
+  properties:
+    chartName: This hospital in Medicare's three quality programmes
+    chartSlug: hospital-quality-programmes
+    hideTitle: false
+    title: In Medicare's three quality programmes
+  tabSlug: null
+  tileSlug: hospital-quality-programmes
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 9
 - h: 1
   properties:
     showDivider: false
@@ -128,7 +143,7 @@ tiles:
   type: heading
   w: 36
   x: 0
-  y: 9
+  y: 13
 - h: 9
   properties:
     chartName: This hospital's penalty against its peers, each fiscal year since 2019
@@ -140,7 +155,7 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 10
+  y: 14
 - h: 9
   properties:
     chartName: This hospital against its peer group on each condition, latest fiscal year
@@ -152,7 +167,7 @@ tiles:
   type: saved_chart
   w: 14
   x: 0
-  y: 19
+  y: 23
 - h: 9
   properties:
     chartName: This hospital's excess readmission ratio on each condition, each fiscal year since 2019
@@ -164,7 +179,7 @@ tiles:
   type: saved_chart
   w: 22
   x: 14
-  y: 19
+  y: 23
 - h: 1
   properties:
     showDivider: false
@@ -173,7 +188,7 @@ tiles:
   type: heading
   w: 36
   x: 0
-  y: 28
+  y: 32
 - h: 18
   properties:
     chartName: Where this hospital ranks on each quality measure
@@ -185,7 +200,7 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 29
+  y: 33
 - h: 14
   properties:
     chartName: This hospital's score on each quality measure
@@ -197,6 +212,6 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 47
+  y: 51
 verification: null
 version: 1

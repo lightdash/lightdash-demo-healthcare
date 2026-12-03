@@ -6,10 +6,26 @@ models:
     config:
       meta:
         label: Readmission penalties
+        primary_key: hospital_year_id
+        # Medicare's other two quality programmes, joined on hospital and fiscal year. Both hold only the newest
+        # fiscal year CMS has published for them, so their fields are blank on the other years.
+        joins:
+          - join: fct_hac_program
+            label: Hospital-acquired conditions
+            sql_on: ${fct_readmission_penalties.hospital_year_id} = ${fct_hac_program.hospital_year_id}
+            relationship: one-to-one
+          - join: fct_value_based_purchasing
+            label: Value-based purchasing
+            sql_on: ${fct_readmission_penalties.hospital_year_id} = ${fct_value_based_purchasing.hospital_year_id}
+            relationship: one-to-one
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [fiscal_year, facility_id]
     columns:
+      - name: hospital_year_id
+        description: Hospital number and fiscal year, the table's key. Joins the other quality programmes.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
       - name: fiscal_year
         description: Federal fiscal year the penalty applies to. FY 2027 runs from October 2026 to September 2027.
         data_tests: [not_null]
@@ -90,6 +106,9 @@ models:
                 description: Penalised hospitals as a percentage of the hospitals in the programme.
                 sql: 100 * safe_divide(${penalised_hospitals}, ${hospitals})
                 format: '0.0"%"'
+      - name: penalty_label
+        description: '"Penalised" when the hospital''s payments were cut for readmissions in the fiscal year, otherwise "Not penalised".'
+        config: {meta: {dimension: {label: Readmission penalty}}}
       - name: penalty_band
         description: The size of the cut, in five bands from no penalty to between 1% and 3%.
         config: {meta: {dimension: {label: Penalty size}}}
@@ -527,6 +546,178 @@ models:
                 type: count
                 label: Hospitals with a score
                 format: '#,##0'
+
+  - name: fct_hac_program
+    description: Medicare's Hospital-Acquired Condition Reduction Program, one row per hospital and fiscal year. CMS scores each general hospital on patient safety (falls, bed sores, blood clots and other harm, combined into one measure called PSI 90) and five infections caught in hospital. The worst-scoring quarter of hospitals has every Medicare payment cut by 1% for the year. CMS publishes only the newest fiscal year, so history builds up from the first load. Joined to readmission penalties on hospital and fiscal year.
+    config:
+      meta:
+        label: Hospital-acquired conditions
+        primary_key: hospital_year_id
+    columns:
+      - name: hospital_year_id
+        description: Hospital number and fiscal year, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [not_null]
+        config: {meta: {dimension: {label: Hospital number}}}
+      - name: fiscal_year
+        description: Federal fiscal year the cut applies to.
+        config: {meta: {dimension: {label: Fiscal year number, format: '0'}}}
+      - name: fiscal_year_label
+        description: The fiscal year as text, such as FY 2026.
+        config: {meta: {dimension: {label: Fiscal year label}}}
+      - name: is_latest_year
+        description: True for the newest fiscal year loaded.
+        config: {meta: {dimension: {label: Is the latest fiscal year}}}
+      - name: psi_90
+        description: Patient Safety and Adverse Events Composite (PSI 90), a weighted rate of ten kinds of avoidable harm such as bed sores, falls that break a hip, blood clots and collapsed lungs after a procedure. Lower is better.
+        config:
+          meta:
+            dimension: {label: Patient safety composite (PSI 90), format: '0.000'}
+            metrics:
+              average_psi_90:
+                type: average
+                label: Average patient safety composite (PSI 90)
+                format: '0.000'
+      - name: clabsi_sir
+        description: Central line bloodstream infections, as a standardised infection ratio. 1 is the number expected for a hospital like this one; below 1 is better.
+        config: {meta: {dimension: {label: Central line infections (ratio), format: '0.000'}}}
+      - name: cauti_sir
+        description: Urinary tract infections from a catheter, as a standardised infection ratio. Below 1 is better.
+        config: {meta: {dimension: {label: Catheter infections (ratio), format: '0.000'}}}
+      - name: ssi_sir
+        description: Surgical site infections after colon surgery and hysterectomy, as a standardised infection ratio. Below 1 is better.
+        config: {meta: {dimension: {label: Surgical site infections (ratio), format: '0.000'}}}
+      - name: cdi_sir
+        description: C. difficile gut infections caught in hospital, as a standardised infection ratio. Below 1 is better.
+        config: {meta: {dimension: {label: C. difficile infections (ratio), format: '0.000'}}}
+      - name: mrsa_sir
+        description: MRSA bloodstream infections caught in hospital, as a standardised infection ratio. Below 1 is better.
+        config: {meta: {dimension: {label: MRSA infections (ratio), format: '0.000'}}}
+      - name: total_hac_score
+        description: The hospital's combined score across the six measures, as a standard score where 0 is the average hospital. Higher is worse. The worst quarter of hospitals is cut.
+        config:
+          meta:
+            dimension: {label: Total HAC score, format: '0.000'}
+            metrics:
+              average_total_hac_score:
+                type: average
+                label: Average total HAC score
+                description: The average combined score. 0 is the average hospital and higher is worse.
+                format: '0.000'
+      - name: is_penalised
+        description: True when the hospital's Medicare payments are cut by 1% under this programme. Empty when CMS could not score it.
+        config:
+          meta:
+            dimension: {label: Cut for hospital-acquired conditions}
+            metrics:
+              hac_hospitals_scored:
+                type: count
+                label: Hospitals scored for hospital-acquired conditions
+                format: '#,##0'
+              hac_penalised_hospitals:
+                type: count
+                label: Hospitals cut for hospital-acquired conditions
+                format: '#,##0'
+                filters:
+                  - is_penalised: true
+              hac_share_penalised:
+                type: number
+                label: Share cut for hospital-acquired conditions
+                description: Hospitals cut by 1% as a percentage of the hospitals CMS scored.
+                sql: 100 * safe_divide(${hac_penalised_hospitals}, ${hac_hospitals_scored})
+                format: '0.0"%"'
+      - name: penalty_label
+        description: '"Cut by 1%", "No cut" or "Not scored".'
+        config: {meta: {dimension: {label: Hospital-acquired condition cut}}}
+      - name: penalty_pct
+        description: The cut to the hospital's Medicare payments under this programme, 1 or 0 percent.
+        config: {meta: {dimension: {label: Hospital-acquired condition cut (%), format: '0"%"'}}}
+
+  - name: fct_value_based_purchasing
+    description: Medicare's Hospital Value-Based Purchasing Program, one row per hospital and fiscal year. Medicare holds back 2% of each general hospital's payments and pays it back out according to a Total Performance Score out of 100, so high scorers gain and low scorers lose. The score adds up four equally weighted parts, each out of 25. CMS publishes only the newest fiscal year, so history builds up from the first load. Joined to readmission penalties on hospital and fiscal year.
+    config:
+      meta:
+        label: Value-based purchasing
+        primary_key: hospital_year_id
+    columns:
+      - name: hospital_year_id
+        description: Hospital number and fiscal year, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [not_null]
+        config: {meta: {dimension: {label: Hospital number}}}
+      - name: fiscal_year
+        description: Federal fiscal year the payment adjustment applies to.
+        config: {meta: {dimension: {label: Fiscal year number, format: '0'}}}
+      - name: fiscal_year_label
+        description: The fiscal year as text, such as FY 2026.
+        config: {meta: {dimension: {label: Fiscal year label}}}
+      - name: is_latest_year
+        description: True for the newest fiscal year loaded.
+        config: {meta: {dimension: {label: Is the latest fiscal year}}}
+      - name: clinical_outcomes_score
+        description: The clinical outcomes part of the score, out of 25. Built from death rates after heart attack, heart failure, pneumonia and heart bypass, and complications after hip and knee replacement.
+        config:
+          meta:
+            dimension: {label: Clinical outcomes score, format: '0.0'}
+            metrics:
+              average_clinical_outcomes_score:
+                type: average
+                label: Clinical outcomes
+                format: '0.0'
+      - name: patient_experience_score
+        description: The patient experience part of the score, out of 25, from the national patient survey (HCAHPS).
+        config:
+          meta:
+            dimension: {label: Patient experience score, format: '0.0'}
+            metrics:
+              average_patient_experience_score:
+                type: average
+                label: Patient experience
+                format: '0.0'
+      - name: safety_score
+        description: The safety part of the score, out of 25, from infections caught in hospital.
+        config:
+          meta:
+            dimension: {label: Safety score, format: '0.0'}
+            metrics:
+              average_safety_score:
+                type: average
+                label: Safety
+                format: '0.0'
+      - name: efficiency_score
+        description: The efficiency and cost part of the score, out of 25, from Medicare spending per patient around a hospital stay.
+        config:
+          meta:
+            dimension: {label: Efficiency and cost score, format: '0.0'}
+            metrics:
+              average_efficiency_score:
+                type: average
+                label: Efficiency and cost
+                format: '0.0'
+      - name: total_performance_score
+        description: The Total Performance Score out of 100, the sum of the four parts. Higher is better.
+        config:
+          meta:
+            dimension: {label: Total Performance Score, format: '0.0'}
+            metrics:
+              average_total_performance_score:
+                type: average
+                label: Average Total Performance Score
+                description: The average score out of 100 across the hospitals in view. Higher is better.
+                format: '0.0'
+              vbp_hospitals_scored:
+                type: count
+                label: Hospitals scored for value-based purchasing
+                format: '#,##0'
+      - name: score_quarter
+        description: Which quarter of that year's hospitals the score falls in, from the lowest to the highest.
+        config: {meta: {dimension: {label: Total Performance Score quarter}}}
 
   - name: data_sources
     description: Where each table comes from, its licence and attribution, and when it was last loaded.
