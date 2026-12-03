@@ -4,6 +4,9 @@ Lightdash has no pinning in content as code: pinning is a toggle on the API. Thi
 dashboards are pinned and toggles only the ones in `PINS` that are not, so it is safe to run after every upload.
 Uses LIGHTDASH_URL, LIGHTDASH_API_KEY (a service account `ldsvc_` token or a personal `ldpat_` token) and the
 project UUID given as the first argument.
+
+Only dashboards are pinned: the home page's Pinned list leaves out charts saved inside a dashboard, and every chart
+here is, so a pinned chart would not show.
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ import os
 import sys
 import urllib.request
 
-PINS = {"dashboards": ["readmission-penalties"], "charts": ["share-penalised-by-year", "estimated-penalties-by-year"]}
+PINS = {"dashboards": ["readmission-penalties"], "charts": []}
 
 
 def call(method: str, path: str) -> dict:
