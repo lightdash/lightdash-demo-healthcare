@@ -9,8 +9,11 @@ name: Refresh readmissions data
 # dashboard, which shows when each source was last loaded.
 
 # Runs every Monday and by hand. It uses the GCP_SERVICE_ACCOUNT_KEY secret (the key of
-# lightdash-demo-hospitals@lightdash-analytics.iam.gserviceaccount.com) and the repo's
-# LIGHTDASH_API_KEY and LIGHTDASH_URL secrets. The Lightdash project it deploys to is set
+# lightdash-demo-hospitals@lightdash-analytics.iam.gserviceaccount.com), or Workload Identity
+# Federation once GCP_WORKLOAD_IDENTITY_PROVIDER is set, and the repo's LIGHTDASH_SERVICE_ACCOUNT_TOKEN
+# (this project's own Lightdash service account) and LIGHTDASH_URL secrets. LIGHTDASH_API_KEY is left
+# for the preview, compile and validate workflows, whose LIGHTDASH_PROJECT is a project the service
+# account cannot see. The Lightdash project it deploys to is set
 # in the Makefile.
 on:
   schedule:
@@ -26,6 +29,11 @@ on:
         type: boolean
         default: false
 
+# Read the code, and mint a short-lived Google token when Workload Identity Federation is set up.
+permissions:
+  contents: read
+  id-token: write
+
 concurrency:
   group: readmissions-refresh
   cancel-in-progress: false
@@ -36,20 +44,29 @@ jobs:
     timeout-minutes: 120
     env:
       DBT_TARGET: ci
-      LIGHTDASH_API_KEY: ${{ secrets.LIGHTDASH_API_KEY }}
+      LIGHTDASH_API_KEY: ${{ secrets.LIGHTDASH_SERVICE_ACCOUNT_TOKEN }}
       LIGHTDASH_URL: ${{ secrets.LIGHTDASH_URL }}
       CI: true
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
         with:
           node-version: "24"
 
-      - name: Authenticate to Google Cloud
-        uses: google-github-actions/auth@v3
+      # Keyless once showcase.py has set the Workload Identity Federation variables; the key secret is the fallback.
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER != ''
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.GCP_SERVICE_ACCOUNT }}
+
+      - name: Authenticate to Google Cloud (service account key)
+        if: vars.GCP_WORKLOAD_IDENTITY_PROVIDER == ''
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
         with:
           credentials_json: ${{ secrets.GCP_SERVICE_ACCOUNT_KEY }}
 
@@ -59,7 +76,12 @@ jobs:
       - name: Load sources
         id: load
         continue-on-error: true
-        run: make load SOURCE="${{ inputs.source }}" FORCE="${{ inputs.force && '1' || '' }}"
+        env:
+          SOURCE_INPUT: ${{ inputs.source }}
+          FORCE_INPUT: ${{ inputs.force && '1' || '' }}
+        run: |
+          if [[ ! "$SOURCE_INPUT" =~ ^[a-z0-9_-]*$ ]]; then echo "invalid source id" >&2; exit 1; fi
+          make load SOURCE="$SOURCE_INPUT" FORCE="$FORCE_INPUT"
 
       - name: Build models
         id: build

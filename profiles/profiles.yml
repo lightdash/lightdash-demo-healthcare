@@ -12,8 +12,9 @@ lightdash_demo_healthcare:
       maximum_bytes_billed: 200000000000
     ci:
       type: bigquery
-      method: service-account
-      keyfile: "{{ env_var('GOOGLE_APPLICATION_CREDENTIALS', '') }}"
+      # Application default credentials: GOOGLE_APPLICATION_CREDENTIALS names the service account key locally, and
+      # the short-lived Workload Identity Federation credentials (or the key fallback) in CI.
+      method: oauth
       project: lightdash-analytics
       dataset: lightdash_demo_hospitals
       location: US

@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [ "main", "master" ]
 
+permissions:
+  contents: read
+
 env:
   DBT_VERSION: "1.9.0"
 
@@ -15,30 +18,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - uses: actions/checkout@v3
-      - uses: actions/setup-node@v3.4.1
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: "3.10"
 
-      - name: Copy Google credentials file
+      # The DBT_PROFILES secret's profile reads a service account keyfile at /tmp/googlecredentials.json, so this
+      # workflow still writes the GOOGLE_APPLICATION_CREDENTIALS key secret to that file (owner-only, outside the
+      # checkout). Moving it to Workload Identity Federation means changing that profile to `method: oauth`.
+      - name: Write Google credentials file
         env:
           GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_APPLICATION_CREDENTIALS }}
-        if: "${{ env.GOOGLE_CREDENTIALS != '' }}"
-        id: create-json
-        uses: jsdaniell/create-json@1.1.2
-        with:
-          name: "googlecredentials.json"
-          json: ${{ env.GOOGLE_CREDENTIALS }}
-
-      - name: Move credentials to /tmp
-        run: mv googlecredentials.json /tmp || true
+        run: |
+          if [ -n "$GOOGLE_CREDENTIALS" ]; then
+            (umask 077 && printf '%s' "$GOOGLE_CREDENTIALS" > /tmp/googlecredentials.json)
+          fi
 
       - name: Locate dbt_project.yml
         run: echo "PROJECT_DIR=$(find . -name "dbt_project.yml"  | sed  's/dbt_project.yml//g')" >> $GITHUB_ENV
 
       - name: Get lightdash version
-        uses: sergeysova/jq-action@v2
+        uses: sergeysova/jq-action@a3f0d4ff59cc1dddf023fc0b325dd75b10deec58 # v2.3.0
         id: version
         env:
           LIGHTDASH_URL: ${{ secrets.LIGHTDASH_URL }}
@@ -56,7 +57,9 @@ jobs:
           dbt deps --project-dir "$PROJECT_DIR"
 
       - name: Install lightdash CLI
-        run: npm install -g "@lightdash/cli@${{ steps.version.outputs.value }}" || npm install -g @lightdash/cli@latest
+        env:
+          LIGHTDASH_VERSION: ${{ steps.version.outputs.value }}
+        run: npm install -g "@lightdash/cli@${LIGHTDASH_VERSION}" || npm install -g @lightdash/cli@latest
 
       - name: Lightdash CLI compile
         env:
