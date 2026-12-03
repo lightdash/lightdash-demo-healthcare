@@ -99,6 +99,8 @@ jobs:
       # It goes through the demo's admin copy: demo.lightdash.com itself refuses every write.
       - name: Deploy semantic layer to the public demo
         if: env.DEMO_LIGHTDASH_API_KEY != ''
+        # A demo-side failure must not fail the analytics refresh; scripts/check_demo.py in demo-thyme catches demo breakage.
+        continue-on-error: true
         env:
           LIGHTDASH_API_KEY: ${{ secrets.DEMO_LIGHTDASH_API_KEY }}
           LIGHTDASH_URL: ${{ secrets.DEMO_LIGHTDASH_URL }}
@@ -107,6 +109,8 @@ jobs:
 
       - name: Upload charts and dashboards to the public demo
         if: env.DEMO_LIGHTDASH_API_KEY != ''
+        # A demo-side failure must not fail the analytics refresh; scripts/check_demo.py in demo-thyme catches demo breakage.
+        continue-on-error: true
         env:
           LIGHTDASH_API_KEY: ${{ secrets.DEMO_LIGHTDASH_API_KEY }}
           LIGHTDASH_URL: ${{ secrets.DEMO_LIGHTDASH_URL }}
