@@ -95,10 +95,10 @@ def penalty_headline(slug, name, metric, label, cmp_label, desc, color, **extra)
 
 penalty_headline("share-penalised-headline", "Share of hospitals penalised, latest fiscal year", "share_penalised", "Hospitals penalised", "points on the year before",
                  "Hospitals whose Medicare payments are cut for excess readmissions, as a share of the hospitals in the programme, in the newest fiscal year CMS has published. The comparison is with the year before. The line runs from fiscal year 2019.", RED, comparisonDecimals=1)
-penalty_headline("average-penalty-headline", "Average penalty, latest fiscal year", "average_penalty", "Average penalty", "points on the year before",
-                 "The average cut to base Medicare inpatient payments across every hospital in the programme, counting hospitals with no penalty as zero. The most the law allows is 3%.", INK)
-penalty_headline("average-penalty-among-penalised-headline", "Average penalty among penalised hospitals, latest fiscal year", "average_penalty_among_penalised", "Average among penalised hospitals", "points on the year before",
-                 "The average cut across only the hospitals that were penalised.", AMBER)
+penalty_headline("average-penalty-headline", "Average penalty, latest fiscal year", "average_penalty", "Average penalty", "on the year before",
+                 "The average cut to base Medicare inpatient payments across every hospital in the programme, counting hospitals with no penalty as zero. The most the law allows is 3%.", INK, fmt="percentage", comparisonDecimals=1)
+penalty_headline("average-penalty-among-penalised-headline", "Average penalty among penalised hospitals, latest fiscal year", "average_penalty_among_penalised", "Average among penalised hospitals", "on the year before",
+                 "The average cut across only the hospitals that were penalised.", AMBER, fmt="percentage", comparisonDecimals=1)
 penalty_headline("penalised-hospitals-headline", "Hospitals penalised, latest fiscal year", "penalised_hospitals", "Penalised hospitals", "on the year before",
                  "How many hospitals are penalised in the newest fiscal year.", PURPLE, comparisonDecimals=0)
 

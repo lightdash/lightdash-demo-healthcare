@@ -7,9 +7,9 @@ chartConfig:
       value: fct_readmission_penalties_average_penalty_among_penalised
     optionValues:
       colorSparklineByTrend: false
-      comparisonDecimals: 2
-      comparisonFormat: raw
-      comparisonLabel: points on the year before
+      comparisonDecimals: 1
+      comparisonFormat: percentage
+      comparisonLabel: on the year before
       comparisonSource: previousPeriod
       flipColors: true
       label: Average among penalised hospitals, fiscal year {fct_readmission_penalties_fiscal_year_date_year}
