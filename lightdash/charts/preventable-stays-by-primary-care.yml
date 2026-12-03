@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: customizable-cartesian-chart
-    dataAppVizVersion: 1
     fieldMapping:
       m1: fct_county_outcomes_average_preventable_stays_per_100k
       m2: fct_county_outcomes_average_primary_care_physicians_per_100k

@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: customizable-cartesian-chart
-    dataAppVizVersion: 1
     fieldMapping:
       m1: fct_readmission_penalties_hospitals
       splitBy: fct_hac_program_penalty_label

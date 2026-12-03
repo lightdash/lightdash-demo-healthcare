@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: big-number-with-sparkline-trend
-    dataAppVizVersion: 1
     fieldMapping:
       time: fct_inpatient_hospital_years_year_date_year
       value: fct_inpatient_hospital_years_total_medicare_payments

@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: customizable-cartesian-chart
-    dataAppVizVersion: 1
     fieldMapping:
       m1: fct_value_based_purchasing_average_clinical_outcomes_score
       m2: fct_value_based_purchasing_average_patient_experience_score

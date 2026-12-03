@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: customizable-cartesian-chart
-    dataAppVizVersion: 1
     fieldMapping:
       m1: fct_county_medicare_average_readmission_rate_pct
       m2: fct_county_outcomes_average_life_expectancy

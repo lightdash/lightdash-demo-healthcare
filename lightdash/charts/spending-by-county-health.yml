@@ -1,7 +1,6 @@
 chartConfig:
   config:
     dataAppVizSlug: customizable-cartesian-chart
-    dataAppVizVersion: 1
     fieldMapping:
       m1: fct_county_medicare_average_standardised_spending_per_person
       m2: fct_county_medicare_average_emergency_visits_per_1000
