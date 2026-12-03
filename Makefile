@@ -68,8 +68,16 @@ lint: ## Lint Lightdash charts and dashboards
 	@if ls $(LIGHTDASH_DIR)/*/*.yml >/dev/null 2>&1; then $(LD) lint ./$(LIGHTDASH_DIR); else echo "no Lightdash content yet"; fi
 
 .PHONY: deploy
-deploy: registry ## Deploy the semantic layer to Lightdash
+.PHONY: deploy-once
+deploy-once: registry
 	@$(LD_AUTH) $(LD) deploy --project $(LIGHTDASH_PROJECT) --project-dir . --profiles-dir profiles --select tag:lightdash
+
+# A deploy that cannot read the warehouse column types types every column as text and still succeeds, which
+# breaks date and boolean filters. Check the deployed types and deploy once more if they were lost.
+deploy: ## Deploy the semantic layer to Lightdash
+	@$(MAKE) --no-print-directory -f $(firstword $(MAKEFILE_LIST)) deploy-once
+	@$(LD_AUTH) python3 $(LIGHTDASH_DIR)/check_deploy_types.py "$(LIGHTDASH_PROJECT)" || { echo "the deploy lost the warehouse column types; deploying again" >&2; \
+	  $(MAKE) --no-print-directory -f $(firstword $(MAKEFILE_LIST)) deploy-once && python3 $(LIGHTDASH_DIR)/check_deploy_types.py "$(LIGHTDASH_PROJECT)"; }
 
 .PHONY: upload
 upload: ## Upload charts and dashboards to Lightdash

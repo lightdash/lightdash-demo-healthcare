@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  LIGHTDASH_CLI_VERSION: "3.240.5"
+  LIGHTDASH_CLI_VERSION: "3.507.1"
 
 jobs:
   analytics:

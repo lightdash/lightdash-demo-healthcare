@@ -117,7 +117,8 @@ def main(project: str) -> int:
 
 if __name__ == "__main__":
     if sys.argv[1] == "--homepage-names":
-        print("\n".join(homepage_names()))
+        for name in homepage_names():
+            print(name)
         sys.exit(0)
     if sys.argv[1] == "--uploadable":
         print(" ".join(uploadable(sys.argv[2])))
