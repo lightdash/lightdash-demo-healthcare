@@ -120,7 +120,7 @@ Six dashboards in the "US Hospitals" space: Readmission penalties, Three quality
 
 Around the dashboards:
 - **Readmission penalties is the verified lead dashboard.** `build_content.py` sets `verified: true` on it, and the upload applies the badge.
-- **`make upload` pins it to the project home page,** with two key charts, through `lightdash/pin_home.py`. Pinning isn't part of content as code, so the script calls the API and only pins what isn't pinned already.
+- **`make upload` pins it to the project home page**, through `lightdash/pin_home.py`. Pinning isn't part of content as code, so the script calls the API and only pins what isn't pinned already.
 - **The US Hospitals analyst** (Ask AI) is defined in `lightdash/ai-agents/us-hospitals-analyst.yml` and uploaded with the content. Its instructions cover the data, the joins and the caveats.
 - **The Metrics Catalog groups metrics into five categories,** set in `lightdash.config.yml` and picked per model under `config.meta.spotlight`. Helper metrics and the long-format tables are hidden from the catalog but stay in Explore.
 
