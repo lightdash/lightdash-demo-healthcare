@@ -12,7 +12,9 @@ config:
             content: |-
               # Which US hospitals does Medicare penalise, and why?
 
-              Every general hospital's readmission penalty since 2019, joined to Medicare's other quality programmes, what Medicare pays it, and the health and wealth of its county. All public data from CMS, the CDC and the Census Bureau.
+              **In fiscal year 2027 Medicare is cutting payments to 2,334 of the 2,912 hospitals in its readmissions programme: four in five.**
+
+              Every penalty since 2019, joined to Medicare's other quality programmes, what Medicare pays each hospital, and the health and wealth of its county. All public data from CMS, the CDC and the Census Bureau.
     - id: hero
       blocks:
         - id: ask
@@ -43,7 +45,7 @@ config:
           config:
             title: Start with the story
             source: manual
-            layout: card
+            layout: list
             items:
               - contentType: dashboard
                 slug: readmission-penalties
@@ -53,8 +55,6 @@ config:
                 slug: what-penalties-cost
               - contentType: dashboard
                 slug: where-patients-come-from
-    - id: sources-row
-      blocks:
         - id: sources
           type: resources
           config:
@@ -67,10 +67,6 @@ config:
                 description: Every hospital's cut, since 2019.
                 url: https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/hospital-readmissions-reduction-program-hrrp
               - kind: link
-                title: CMS value-based purchasing
-                description: Bonuses and cuts for quality.
-                url: https://data.cms.gov/provider-data/dataset/ypbt-wvdk
-              - kind: link
                 title: CMS Medicare inpatient
                 description: What Medicare pays each hospital.
                 url: https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider-and-service
@@ -82,10 +78,6 @@ config:
                 title: County Health Rankings
                 description: Life expectancy and access to care.
                 url: https://www.countyhealthrankings.org/health-data/methodology-and-sources/rankings-data-documentation
-              - kind: link
-                title: Census poverty and insurance
-                description: Income and uninsured by county.
-                url: https://www.census.gov/programs-surveys/saipe.html
     - id: talk
       blocks:
         - id: own-data
