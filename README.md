@@ -118,6 +118,12 @@ To show another Care Compare measure, add a row to `measure_catalogue.csv` with 
 
 Six dashboards in the "US Hospitals" space: Readmission penalties, Three quality programmes, Compare a hospital, Where patients come from, What penalties cost, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each. Leave the `vite` pin in `customizable-cartesian-chart` alone: Lightdash builds chart types with its own pin and checks the lock file against it, so a lock file made for another version does not build.
 
+Around the dashboards:
+- **Readmission penalties is the verified lead dashboard.** `build_content.py` sets `verified: true` on it, and the upload applies the badge.
+- **`make upload` pins it to the project home page,** with two key charts, through `lightdash/pin_home.py`. Pinning isn't part of content as code, so the script calls the API and only pins what isn't pinned already.
+- **The US Hospitals analyst** (Ask AI) is defined in `lightdash/ai-agents/us-hospitals-analyst.yml` and uploaded with the content. Its instructions cover the data, the joins and the caveats.
+- **The Metrics Catalog groups metrics into five categories,** set in `lightdash.config.yml` and picked per model under `config.meta.spotlight`. Helper metrics and the long-format tables are hidden from the catalog but stay in Explore.
+
 ## Readmissions: data notes
 
 - The penalty is worked out as one minus the payment adjustment factor. The workbooks have a "payment reduction percentage" column from 2022, but its unit changes from year to year, so it is not used.

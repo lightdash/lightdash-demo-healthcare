@@ -5,6 +5,8 @@ models:
     description: The cut to each hospital's Medicare payments for excess readmissions, one row per hospital and federal fiscal year from 2019, from the CMS Hospital Readmissions Reduction Program. About 3,000 general hospitals are in the programme each year. Maryland hospitals, critical access hospitals, and children's, psychiatric and veterans' hospitals are not.
     config:
       meta:
+        spotlight:
+          categories: [readmissions]
         label: Readmission penalties
         primary_key: hospital_year_id
         # Medicare's other two quality programmes, joined on hospital and fiscal year. Both hold only the newest
@@ -203,6 +205,7 @@ models:
             dimension: {hidden: true}
             metrics:
               national_average_penalty:
+                spotlight: {visibility: hide}
                 type: average
                 label: National average penalty
                 description: The average penalty across every hospital in the programme, whatever hospital is in view.
@@ -214,6 +217,7 @@ models:
             dimension: {hidden: true}
             metrics:
               state_average_penalty:
+                spotlight: {visibility: hide}
                 type: average
                 label: State average penalty
                 description: The average penalty across the hospitals in the same state, whatever hospital is in view.
@@ -225,6 +229,7 @@ models:
             dimension: {hidden: true}
             metrics:
               peer_group_average_penalty:
+                spotlight: {visibility: hide}
                 type: average
                 label: Peer group average penalty
                 description: The average penalty across the hospitals with a similar share of low-income patients, whatever hospital is in view.
@@ -234,6 +239,8 @@ models:
     description: What is behind each readmission penalty, one row per hospital, fiscal year and condition. CMS measures six conditions. For each, the excess readmission ratio is the hospital's predicted readmission rate over the rate expected of an average hospital with the same patients, so above 1 means more readmissions than expected. A hospital is penalised on a condition when its ratio is above the median of its peer group and it had at least 25 cases.
     config:
       meta:
+        spotlight:
+          categories: [readmissions]
         label: Readmission penalties by condition
     data_tests:
       - dbt_utils.unique_combination_of_columns:
@@ -389,6 +396,8 @@ models:
     description: Every hospital on CMS Care Compare, one row each, with its owner, type, overall star rating and where it stands in the newest year of the readmissions programme.
     config:
       meta:
+        spotlight:
+          categories: [readmissions, quality]
         label: Hospitals
         primary_key: facility_id
     columns:
@@ -501,6 +510,8 @@ models:
     description: How each hospital scores on 34 of the quality measures CMS publishes on Care Compare, one row per hospital and measure, next to the average hospital in the country and in its state. Covers readmissions, deaths, safety, the emergency department, timely care, the patient survey and Medicare spending. A hospital has a row only for the measures CMS could score it on.
     config:
       meta:
+        spotlight:
+          categories: [quality]
         label: Hospital quality measures
     data_tests:
       - dbt_utils.unique_combination_of_columns:
@@ -576,6 +587,7 @@ models:
             dimension: {hidden: true}
             metrics:
               national_average_score:
+                spotlight: {visibility: hide}
                 type: average
                 label: Average hospital, nationally
                 description: The average score across every hospital measured, whatever hospital is in view.
@@ -587,6 +599,7 @@ models:
             dimension: {hidden: true}
             metrics:
               state_average_score:
+                spotlight: {visibility: hide}
                 type: average
                 label: Average hospital in the state
                 description: The average score across the hospitals measured in the same state, whatever hospital is in view.
@@ -620,6 +633,8 @@ models:
     description: Medicare's Hospital-Acquired Condition Reduction Program, one row per hospital and fiscal year. CMS scores each general hospital on patient safety (falls, bed sores, blood clots and other harm, combined into one measure called PSI 90) and five infections caught in hospital. The worst-scoring quarter of hospitals has every Medicare payment cut by 1% for the year. CMS publishes only the newest fiscal year, so history builds up from the first load. Joined to readmission penalties on hospital and fiscal year.
     config:
       meta:
+        spotlight:
+          categories: [quality]
         label: Hospital-acquired conditions
         primary_key: hospital_year_id
     columns:
@@ -709,6 +724,8 @@ models:
     description: Medicare's Hospital Value-Based Purchasing Program, one row per hospital and fiscal year. Medicare holds back 2% of each general hospital's payments and pays it back out according to a Total Performance Score out of 100, so high scorers gain and low scorers lose. The score adds up four equally weighted parts, each out of 25. CMS publishes only the newest fiscal year, so history builds up from the first load. Joined to readmission penalties on hospital and fiscal year.
     config:
       meta:
+        spotlight:
+          categories: [quality]
         label: Value-based purchasing
         primary_key: hospital_year_id
     columns:
@@ -792,6 +809,8 @@ models:
     description: Where each table comes from, its licence and attribution, and when it was last loaded.
     config:
       meta:
+        spotlight:
+          visibility: hide
         label: Data sources
     data_tests:
       - dbt_utils.unique_combination_of_columns:
@@ -860,6 +879,8 @@ models:
     description: Every US county and county equivalent, one row each, with its population, how rural it is and its adults' education. The hub the county tables join through. Connecticut appears twice, as its eight counties (2020) and its nine planning regions (2022 onwards), because publishers switched at different times; filter on Current county or region to count it once.
     config:
       meta:
+        spotlight:
+          categories: [county_economy]
         label: Counties
         primary_key: fips
         joins:
@@ -974,6 +995,8 @@ models:
     description: CDC PLACES model-based estimates of the share of adults with each of about 40 health conditions, behaviours, screenings and social needs, one row per county and measure, from the newest release that has the county. Age-adjusted shares are the ones to compare counties by.
     config:
       meta:
+        spotlight:
+          visibility: hide
         label: County health measures (CDC PLACES)
         primary_key: county_measure_id
         joins:
@@ -1050,6 +1073,8 @@ models:
     description: CDC PLACES, one row per county, with the age-adjusted share of adults for 20 measures that matter to hospitals side by side, and the county's fifth for the chronic conditions behind readmissions. Joins hospitals to the health of their county.
     config:
       meta:
+        spotlight:
+          categories: [county_health]
         label: County health (CDC PLACES)
         primary_key: fips
     columns:
@@ -1297,6 +1322,8 @@ models:
     description: "Census SAIPE poverty and median household income, one row per county and year from 2014."
     config:
       meta:
+        spotlight:
+          categories: [county_economy]
         label: "County poverty and income"
         primary_key: county_year_id
     data_tests:
@@ -1372,6 +1399,8 @@ models:
     description: "Census SAHIE, the share of people under 65 (the ages Medicare does not cover) without health insurance, one row per county and year from 2014."
     config:
       meta:
+        spotlight:
+          categories: [county_economy]
         label: "County health insurance"
         primary_key: county_year_id
     data_tests:
@@ -1422,6 +1451,8 @@ models:
     description: "BLS Local Area Unemployment Statistics yearly averages, through USDA ERS, one row per county and year from 2000. ERS publishes a year about six months after it ends."
     config:
       meta:
+        spotlight:
+          categories: [county_economy]
         label: "County unemployment"
         primary_key: county_year_id
     data_tests:
@@ -1469,6 +1500,8 @@ models:
     description: "CMS Medicare Geographic Variation, Original Medicare spending and hospital use of the county's Medicare population, one row per county and year from 2014. Figures CMS suppresses for small numbers are empty."
     config:
       meta:
+        spotlight:
+          categories: [payments, county_health]
         label: "County Medicare use and spending"
         primary_key: county_year_id
     data_tests:
@@ -1599,6 +1632,8 @@ models:
     description: Medicare-enrolled clinicians practising in each county, from the CMS Doctors and Clinicians file, by group of specialty and per 100,000 people. A ZIP code is placed in the county holding most of its land, and a clinician with addresses in two counties counts in both. Dentists barely enrol in Medicare, so they come from County Health Rankings instead.
     config:
       meta:
+        spotlight:
+          categories: [county_health]
         label: County clinicians
         primary_key: fips
     columns:
@@ -1700,6 +1735,8 @@ models:
     description: "County Health Rankings & Roadmaps measures the federal sources here do not cover (deaths, life expectancy, preventable hospital stays, providers per head, housing, environment and community), one row per county and measure, in the unit people read. Licence: personal or non-profit use only without CHR&R's written consent; included by decision of 2026-12-03 (https://www.countyhealthrankings.org/terms-use). Cite as: University of Wisconsin Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org."
     config:
       meta:
+        spotlight:
+          visibility: hide
         label: County Health Rankings measures
         primary_key: county_measure_id
         joins:
@@ -1767,6 +1804,8 @@ models:
     description: "County Health Rankings & Roadmaps, one row per county, with life expectancy, premature and overdose deaths, preventable hospital stays and providers per head side by side, for joining to hospitals. Licence: personal or non-profit use only without CHR&R's written consent; included by decision of 2026-12-03 (https://www.countyhealthrankings.org/terms-use). Cite as: University of Wisconsin Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org."
     config:
       meta:
+        spotlight:
+          categories: [county_health]
         label: County deaths and access to care (CHR&R)
         primary_key: fips
     columns:
