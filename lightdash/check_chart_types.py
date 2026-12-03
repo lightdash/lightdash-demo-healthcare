@@ -6,6 +6,7 @@ fails, so an upload can "succeed" while the chart type stays broken. Run after `
 Usage: python3 check_chart_types.py <project uuid>               wait for every build
        python3 check_chart_types.py --uploadable <project uuid>  print the slugs an upload may change
        python3 check_chart_types.py --homepage-names             print each homepage's name, one per line
+       python3 check_chart_types.py --thumbnails <project uuid>  set each data app's thumbnail from apps/<app>/thumbnail.png
 (LIGHTDASH_URL and LIGHTDASH_API_KEY in the environment)
 
 Chart types installed from Lightdash's chart registry (official ones, with a registrySlug) cannot be overwritten by
@@ -61,6 +62,34 @@ def homepage_names() -> list[str]:
         if match:
             names.append(match.group(1).strip("\"'"))
     return names
+
+
+def thumbnails(project: str) -> int:
+    """Upload apps/<app>/thumbnail.png as each app's thumbnail (Lightdash no longer captures them; managing an app's
+    thumbnail needs the same rights as editing the app, so this runs with the Admin token)."""
+    folder = HERE / "apps"
+    failed = 0
+    for png in sorted(folder.glob("*/thumbnail.png")) if folder.exists() else []:
+        manifest = png.parent / "lightdash-app.yml"
+        match = re.search(r"^slug:\s*(\S+)", manifest.read_text(), re.M) if manifest.exists() else None
+        slug = match.group(1) if match else png.parent.name
+        app = chart_type(project, slug)
+        if not app:
+            print(f"skip  {slug}: not in the project yet")
+            continue
+        image = png.read_bytes()
+        request = urllib.request.Request(
+            f"{os.environ['LIGHTDASH_URL']}/api/v1/ee/projects/{project}/apps/{app['appUuid']}/thumbnail",
+            data=image, method="POST",
+            headers={"Authorization": authorization(os.environ["LIGHTDASH_API_KEY"]), "Content-Type": "image/png",
+                     "Content-Length": str(len(image))})
+        try:
+            with urllib.request.urlopen(request, timeout=60):
+                print(f"ok    {slug} thumbnail ({len(image) // 1024} KB)")
+        except urllib.error.HTTPError as error:
+            failed += 1
+            print(f"FAIL  {slug} thumbnail: {error.code} {error.read()[:300]!r}")
+    return 1 if failed else 0
 
 
 def uploadable(project: str) -> list[str]:
@@ -120,6 +149,8 @@ if __name__ == "__main__":
         for name in homepage_names():
             print(name)
         sys.exit(0)
+    if sys.argv[1] == "--thumbnails":
+        sys.exit(thumbnails(sys.argv[2]))
     if sys.argv[1] == "--uploadable":
         print(" ".join(uploadable(sys.argv[2])))
         sys.exit(0)
