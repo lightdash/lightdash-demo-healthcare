@@ -13,9 +13,9 @@ slug: about-the-data
 spaceSlug: us-hospitals
 tabs: []
 tiles:
-- h: 6
+- h: 10
   properties:
-    content: 'Everything here is published by the Centers for Medicare & Medicaid Services (CMS), the
+    content: 'The hospital data is published by the Centers for Medicare & Medicaid Services (CMS), the
       US government agency that runs Medicare. Penalties come from the supplemental data file CMS publishes
       each August with its hospital payment rule. Quality measures and hospital details come from the
       [Provider Data Catalog](https://data.cms.gov/provider-data/topics/hospitals) behind Medicare''s
@@ -29,12 +29,31 @@ tiles:
       and fiscal year in the semantic layer, so they can be compared hospital by hospital.
 
 
+      **County context.** Hospitals are placed in a county by the county name CMS lists, or by their ZIP
+      code where the name does not match, and joined in the semantic layer to county tables from CDC PLACES
+      (adult health), Census SAIPE (poverty and income) and SAHIE (health insurance), USDA ERS (unemployment
+      from the Bureau of Labor Statistics, how rural each county is, and education), CMS Medicare Geographic
+      Variation (Medicare use and spending), the CMS Doctors and Clinicians file (clinicians per head)
+      and the Census county, ZIP code and Connecticut town lists. All of these are US government works
+      in the public domain. Connecticut swapped its eight counties for nine planning regions in 2022;
+      each county table joins on the boundaries its publisher uses.
+
+
+      **County Health Rankings & Roadmaps** supplies life expectancy, deaths, preventable hospital stays,
+      doctors, dentists and mental health providers per head, and social and environmental measures. It
+      is not openly licensed: its [terms](https://www.countyhealthrankings.org/terms-use) allow personal
+      and non-profit use only without written consent, and it is included here by decision of 3 December
+      2026. Cite it as: University of Wisconsin Population Health Institute. County Health Rankings &
+      Roadmaps. www.countyhealthrankings.org.
+
+
       CMS data is a work of the US federal government and is in the public domain. This project is not
-      endorsed by CMS.
+      endorsed by CMS, CDC, the Census Bureau, USDA or CHR&R.
 
 
       [Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view)
-      · [Compare a hospital](../compare-a-hospital/view) · [About the data](../about-the-data/view)'
+      · [Compare a hospital](../compare-a-hospital/view) · [Where patients come from](../where-patients-come-from/view)
+      · [About the data](../about-the-data/view)'
     hideFrame: false
     title: About this project
   tabSlug: null
@@ -53,6 +72,6 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 6
+  y: 10
 verification: null
 version: 1

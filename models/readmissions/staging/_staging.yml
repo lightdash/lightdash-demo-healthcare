@@ -202,3 +202,92 @@ models:
         description: Weighted efficiency and cost reduction domain score, out of 25.
       - name: total_performance_score
         description: Total Performance Score, out of 100.
+  - name: stg_counties
+    description: Every county and county equivalent (2020 list, plus Connecticut's planning regions), with a name key for matching CMS's county names.
+    columns:
+      - name: fips
+        description: Five-digit county FIPS code.
+        data_tests: [unique, not_null]
+  - name: stg_zcta_counties
+    description: Each ZIP code area and the county holding most of its land.
+    columns:
+      - name: zcta
+        description: Five-digit ZIP code tabulation area.
+        data_tests: [unique, not_null]
+  - name: stg_ct_towns
+    description: Connecticut's 169 towns and the planning region each lies in.
+    columns:
+      - name: town_key
+        description: Town name in capitals.
+        data_tests: [unique, not_null]
+  - name: stg_hospital_counties
+    description: The county each Care Compare hospital is in, by CMS's county name, or its ZIP code where the name does not match.
+    columns:
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [unique, not_null]
+      - name: county_match_method
+        description: County name, ZIP code, ZIP code (independent city) or Not placed.
+        data_tests:
+          - accepted_values:
+              values: ['County name', 'ZIP code', 'ZIP code (independent city)', 'Not placed']
+  - name: stg_places
+    description: CDC PLACES, one row per county and measure, from the newest release that has them.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [fips, measure_id]
+    columns:
+      - name: fips
+        description: Five-digit county FIPS code.
+      - name: measure_id
+        description: CDC's short code for the measure.
+      - name: age_adjusted_pct
+        description: Age-adjusted share of adults, in percent.
+  - name: stg_saipe
+    description: Census SAIPE poverty and income, one row per county and year.
+    columns:
+      - name: county_year_id
+        description: County FIPS code and year.
+        data_tests: [unique, not_null]
+  - name: stg_sahie
+    description: Census SAHIE health insurance for people under 65, one row per county and year.
+    columns:
+      - name: county_year_id
+        description: County FIPS code and year.
+        data_tests: [unique, not_null]
+  - name: stg_ers_unemployment
+    description: BLS unemployment through USDA ERS, one row per county and year.
+    columns:
+      - name: county_year_id
+        description: County FIPS code and year.
+        data_tests: [unique, not_null]
+  - name: stg_ers_county_profile
+    description: USDA ERS rural-urban code and adult education, one row per county.
+    columns:
+      - name: fips
+        description: Five-digit county FIPS code.
+        data_tests: [unique, not_null]
+  - name: stg_geographic_variation
+    description: CMS Medicare Geographic Variation for Original Medicare, one row per county and year.
+    columns:
+      - name: county_year_id
+        description: County FIPS code and year.
+        data_tests: [unique, not_null]
+  - name: stg_clinicians
+    description: Medicare-enrolled clinicians per ZIP code and specialty, with the specialty's group.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [zip5, state, primary_specialty]
+    columns:
+      - name: zip5
+        description: Five-digit ZIP code of the practice address.
+      - name: specialty_group
+        description: The group the primary specialty falls in.
+      - name: clinicians
+        description: Distinct clinicians with a practice address in the ZIP code.
+  - name: stg_county_rankings
+    description: County Health Rankings & Roadmaps, one row per county and measure.
+    columns:
+      - name: county_measure_id
+        description: County FIPS code and measure code.
+        data_tests: [unique, not_null]

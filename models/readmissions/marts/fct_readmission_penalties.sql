@@ -40,6 +40,8 @@ joined as (
         {{ ownership_group('hospitals.hospital_ownership') }} as ownership_group,
         hospitals.overall_rating,
         hospitals.facility_id is not null as is_listed,
+        counties.county_fips,
+        counties.county_fips_2022,
         years.payment_adjustment_factor,
         round((1 - years.payment_adjustment_factor) * 100, 2) as penalty_pct,
         years.dual_proportion * 100 as low_income_patient_pct,
@@ -49,6 +51,7 @@ joined as (
     left join hospitals using (facility_id)
     left join state_codes on state_codes.state_code = substr(years.facility_id, 1, 2)
     left join conditions using (fiscal_year, facility_id)
+    left join {{ ref('stg_hospital_counties') }} as counties using (facility_id)
 )
 
 select

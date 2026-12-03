@@ -30,6 +30,9 @@ select
     initcap(hospitals.city) as city,
     hospitals.state,
     initcap(hospitals.county) as county,
+    counties.county_fips,
+    counties.county_fips_2022,
+    counties.county_match_method,
     hospitals.zip_code,
     hospitals.hospital_type,
     hospitals.hospital_ownership,
@@ -44,3 +47,4 @@ select
     coalesce(penalties.years_in_programme, 0) as years_in_programme
 from hospitals
 left join penalties using (facility_id)
+left join {{ ref('stg_hospital_counties') }} as counties using (facility_id)

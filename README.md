@@ -71,6 +71,21 @@ make upload                                  # upload charts and dashboards
 
 The last nine come from the CMS Provider Data Catalog and share one loader, `loaders/sources/cms_provider_data.py`. Their raw tables keep every column as text, because CMS writes "Not Available" and footnote codes into number columns.
 
+County context, joined to hospitals on county FIPS code:
+
+| Source | What it holds | Licence |
+|---|---|---|
+| `census_counties` | The 2020 county list, Connecticut's 2022 planning regions, ZIP code areas to counties, and Connecticut towns to planning regions | Public domain (Census Bureau) |
+| `cdc_places` | CDC PLACES, the two newest county releases: about 40 adult health measures (COPD, heart disease, diabetes, smoking, depression, food insecurity and more), crude and age-adjusted | Public domain (CDC) |
+| `census_saipe` | Small Area Income and Poverty Estimates, each year from 2014 | Public domain (Census Bureau) |
+| `census_sahie` | Small Area Health Insurance Estimates for people under 65, each year from 2014 | Public domain (Census Bureau) |
+| `usda_ers_county` | USDA ERS county files: unemployment (from the Bureau of Labor Statistics' Local Area Unemployment Statistics) each year from 2000, median household income, Rural-Urban Continuum Codes and adult education | Public domain (USDA) |
+| `cms_geographic_variation` | Medicare Geographic Variation by county: Original Medicare spending, hospital stays, readmissions and emergency visits, each year from 2014 | Public domain (CMS) |
+| `cms_clinicians` | Medicare-enrolled clinicians counted by ZIP code and specialty, from the Doctors and Clinicians national file (streamed, about 900 MB) | Public domain (CMS) |
+| `chr_rankings` | County Health Rankings & Roadmaps analytic file, only the measures the federal sources above do not cover: life expectancy, premature, overdose and other deaths, preventable hospital stays, physicians, dentists and mental health providers per head, housing, environment and community | **Not open.** Its [terms](https://www.countyhealthrankings.org/terms-use) allow personal and non-profit use only without written consent. Josh decided on 2026-12-03 to include it. Cite as: University of Wisconsin Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org. |
+
+The Census Bureau's API now asks for a key, so the Census loaders read the keyless bulk files on www2.census.gov. The Bureau of Labor Statistics refuses scripted downloads, so unemployment comes through USDA ERS, which republishes it.
+
 ## Readmissions: models
 
 These live in `models/readmissions`.
@@ -82,16 +97,23 @@ These live in `models/readmissions`.
 | `fct_hospital_measures` | Hospital and quality measure, for the 34 measures in `seeds/measure_catalogue.csv` |
 | `fct_hac_program` | Hospital and fiscal year, from the first load (CMS publishes only the newest year) |
 | `fct_value_based_purchasing` | Hospital and fiscal year, from the first load |
-| `dim_hospitals` | Hospital |
+| `dim_hospitals` | Hospital, with its county FIPS code |
+| `dim_counties` | County (the hub the county tables join through) |
+| `fct_county_health`, `fct_county_health_profile` | County and CDC PLACES measure; county, with 20 measures side by side |
+| `fct_county_poverty`, `fct_county_insurance`, `fct_county_unemployment`, `fct_county_medicare` | County and year |
+| `fct_county_clinicians` | County, with clinicians by group of specialty and per 100,000 people |
+| `fct_county_rankings`, `fct_county_outcomes` | County and CHR&R measure; county, with deaths and access to care side by side |
 | `data_sources` | Raw table, with licence and last load |
 
-Readmission penalties joins the other two programmes in the semantic layer on `hospital_year_id` (hospital number and fiscal year), one-to-one, so any readmission chart can be cut by the hospital-acquired condition cut or the value-based purchasing score. `docs/data-roadmap.md` lists the open datasets that could join next.
+Readmission penalties joins the other two programmes in the semantic layer on `hospital_year_id` (hospital number and fiscal year), one-to-one, so any readmission chart can be cut by the hospital-acquired condition cut or the value-based purchasing score. It also joins the county tables, many-to-one, on the hospital's county FIPS code; the yearly ones join on their newest year only. `dim_counties` joins the same county tables one-to-one, for county-level charts.
+
+Hospitals are placed in a county by `stg_hospital_counties`: the county name CMS lists is matched to the Census list within the state (5,371 of 5,435 hospitals); where it does not match, as with misspellings, the county holding most of the hospital's ZIP code is used (24); and hospitals in independent cities such as Baltimore, St. Louis and Richmond, which CMS often lists under the surrounding county, are placed in the city (40). Every hospital is placed. The test `tests/dbt/hospital_county_match_rate.sql` fails if fewer than 99.5% are placed, or fewer than 97% by name. `docs/data-roadmap.md` lists the open datasets that could join next.
 
 To show another Care Compare measure, add a row to `measure_catalogue.csv` with a plain name, a group, a unit and whether lower or higher is better.
 
 ## Readmissions: content
 
-Four dashboards in the "US Hospitals" space: Readmission penalties, Three quality programmes, Compare a hospital, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each. Leave the `vite` pin in `customizable-cartesian-chart` alone: Lightdash builds chart types with its own pin and checks the lock file against it, so a lock file made for another version does not build.
+Five dashboards in the "US Hospitals" space: Readmission penalties, Three quality programmes, Compare a hospital, Where patients come from, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each. Leave the `vite` pin in `customizable-cartesian-chart` alone: Lightdash builds chart types with its own pin and checks the lock file against it, so a lock file made for another version does not build.
 
 ## Readmissions: data notes
 
@@ -105,6 +127,11 @@ Four dashboards in the "US Hospitals" space: Readmission penalties, Three qualit
 - The HAC and value-based purchasing files on the Provider Data Catalog hold only the newest fiscal year (2026 when added), so their history builds up one year at a time from the first load. Past years are in the archived Provider Data releases.
 - About 120 hospitals scored for hospital-acquired conditions are not in the readmissions programme, most of them in Maryland. The joined charts start from readmission penalties, so they leave those hospitals out.
 - Maryland hospitals, critical access hospitals, and children's, psychiatric and veterans' hospitals are not in the readmissions programme, so they have quality measures but no penalty.
+- Connecticut replaced its eight counties with nine planning regions in 2022. CDC PLACES, SAIPE, SAHIE and Medicare Geographic Variation use the regions; USDA ERS and most CHR&R deaths and access measures still use the old counties. Hospitals carry both codes (`county_fips` and `county_fips_2022`, the latter found from the hospital's town) and each county table joins on the one its publisher uses. `dim_counties` lists both, so Connecticut appears twice there.
+- CDC PLACES leaves out a state that collected too few survey answers in a year: Kentucky and Pennsylvania are missing from most measures in the 2025 release, so they come from the 2024 release (survey year 2022). `survey_year` says which.
+- The ERS unemployment file runs a year behind SAIPE and SAHIE. CHR&R's figures cover earlier years than its release year (life expectancy is 2020 to 2022, for example).
+- `fct_county_clinicians` counts a clinician in every ZIP code they list a practice address in, and only clinicians enrolled in Medicare. Its primary care rate agrees only loosely with CHR&R's (which comes from the AMA Masterfile), so the dashboard uses CHR&R's.
+- Medicare Geographic Variation suppresses figures for small counties, and its county preventable stay (PQI) columns are all empty, so preventable stays come from CHR&R.
 - data.cms.gov answers 403 to a request with a browser User-Agent, and sends files compressed, so the download check compares bytes received, not bytes written.
 
 ## Not there yet

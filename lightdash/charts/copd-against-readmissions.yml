@@ -1,0 +1,65 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_county_medicare_average_readmission_rate_pct
+      x: fct_county_health_profile_copd_pct
+    optionValues:
+      m1Color: '#1f6f8b'
+      m1Name: Readmitted within 30 days
+      seriesType: scatter
+      showLegend: false
+      symbolSize: 5
+      xAxisType: value
+      xName: Adults with COPD, age-adjusted (%)
+      yName: Readmitted within 30 days (%)
+      yRange: tight
+  type: data_app_viz
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: 'Each dot is a county: the share of its adults with COPD (age-adjusted, CDC PLACES) across,
+  and the share of its Medicare hospital stays followed by another within 30 days up. Counties where more
+  people have COPD send more of their Medicare patients back to hospital. Counties too small for CMS to
+  publish a readmission rate are left out.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - dim_counties_county
+  - fct_county_health_profile_copd_pct
+  exploreName: dim_counties
+  filters:
+    dimensions:
+      and:
+      - id: 6c497cb9-e8f3-54b1-8f7d-5fb876387c31
+        operator: notNull
+        target:
+          fieldId: fct_county_medicare_readmission_rate_pct
+        values: []
+      - id: 4a079bfc-0219-5768-a3cc-eba36468fdd1
+        operator: notNull
+        target:
+          fieldId: fct_county_health_profile_copd_pct
+        values: []
+      id: e4e5496c-f815-5052-a655-2d1bb2316c62
+  limit: 5000
+  metricOverrides: {}
+  metrics:
+  - fct_county_medicare_average_readmission_rate_pct
+  sorts:
+  - descending: false
+    fieldId: fct_county_health_profile_copd_pct
+  tableCalculations: []
+  timezone: project_timezone
+name: COPD against readmissions, every county
+slug: copd-against-readmissions
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - dim_counties_county
+  - fct_county_health_profile_copd_pct
+  - fct_county_medicare_average_readmission_rate_pct
+tableName: dim_counties
+verification: null
+version: 1

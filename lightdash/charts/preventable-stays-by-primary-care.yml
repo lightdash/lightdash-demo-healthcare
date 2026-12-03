@@ -1,0 +1,70 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_county_outcomes_average_preventable_stays_per_100k
+      m2: fct_county_outcomes_average_primary_care_physicians_per_100k
+      x: fct_county_outcomes_primary_care_quintile
+    optionValues:
+      barBorderRadius: 4
+      dualAxis: true
+      legendPosition: top
+      m1Color: '#f2a600'
+      m1Name: Preventable stays per 100k
+      m2Color: '#1f6f8b'
+      m2Name: Primary care physicians per 100k
+      m2Right: true
+      m2Type: line
+      seriesType: bar
+      showDataLabels: true
+      showLegend: true
+      xAxisType: category
+      xName: Fifth of counties, fewest (1) to most (5) primary care doctors
+      yName: Preventable stays per 100,000 on Medicare
+      yRightName: Physicians per 100,000
+  type: data_app_viz
+contentType: chart
+dashboardSlug: where-patients-come-from
+description: 'Counties grouped by primary care physicians per 100,000 people, from the fifth with the
+  fewest (1) to the most (5). The bars are hospital stays for conditions that good outpatient care usually
+  keeps out of hospital, such as diabetes, COPD and heart failure, per 100,000 people on Medicare; the
+  line is the doctors per head. Counties with the most doctors have about one sixth fewer preventable
+  stays. Life expectancy, preventable hospital stays and primary care physicians: University of Wisconsin
+  Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_county_outcomes_primary_care_quintile
+  exploreName: dim_counties
+  filters:
+    dimensions:
+      and:
+      - id: 9e5c627f-6455-572a-ae41-e4f46c3d4284
+        operator: notNull
+        target:
+          fieldId: fct_county_outcomes_primary_care_quintile
+        values: []
+      id: fa828380-5b37-5616-b80f-2dccbe132044
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_county_outcomes_average_preventable_stays_per_100k
+  - fct_county_outcomes_average_primary_care_physicians_per_100k
+  sorts:
+  - descending: false
+    fieldId: fct_county_outcomes_primary_care_quintile
+  tableCalculations: []
+  timezone: project_timezone
+name: Preventable hospital stays, by how many primary care doctors the county has
+slug: preventable-stays-by-primary-care
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_county_outcomes_primary_care_quintile
+  - fct_county_outcomes_average_preventable_stays_per_100k
+  - fct_county_outcomes_average_primary_care_physicians_per_100k
+tableName: dim_counties
+verification: null
+version: 1

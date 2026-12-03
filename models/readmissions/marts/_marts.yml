@@ -18,6 +18,42 @@ models:
             label: Value-based purchasing
             sql_on: ${fct_readmission_penalties.hospital_year_id} = ${fct_value_based_purchasing.hospital_year_id}
             relationship: one-to-one
+          # The county each hospital is in, and that county's health, wealth and doctors. county_fips uses the 2020
+          # counties, county_fips_2022 Connecticut's planning regions; each county table joins on the code its
+          # publisher uses.
+          - join: dim_counties
+            label: County
+            sql_on: ${fct_readmission_penalties.county_fips} = ${dim_counties.fips}
+            relationship: many-to-one
+          - join: fct_county_health_profile
+            label: County health (CDC PLACES)
+            sql_on: ${fct_readmission_penalties.county_fips_2022} = ${fct_county_health_profile.fips}
+            relationship: many-to-one
+          - join: fct_county_outcomes
+            label: County deaths and access to care (CHR&R)
+            sql_on: ${fct_readmission_penalties.county_fips} = ${fct_county_outcomes.fips}
+            relationship: many-to-one
+          - join: fct_county_clinicians
+            label: County clinicians
+            sql_on: ${fct_readmission_penalties.county_fips} = ${fct_county_clinicians.fips}
+            relationship: many-to-one
+          # The yearly county tables join on their newest year only.
+          - join: fct_county_poverty
+            label: County poverty and income
+            sql_on: ${fct_readmission_penalties.county_fips_2022} = ${fct_county_poverty.fips} and ${fct_county_poverty.is_latest_year}
+            relationship: many-to-one
+          - join: fct_county_insurance
+            label: County health insurance
+            sql_on: ${fct_readmission_penalties.county_fips_2022} = ${fct_county_insurance.fips} and ${fct_county_insurance.is_latest_year}
+            relationship: many-to-one
+          - join: fct_county_unemployment
+            label: County unemployment
+            sql_on: ${fct_readmission_penalties.county_fips} = ${fct_county_unemployment.fips} and ${fct_county_unemployment.is_latest_year}
+            relationship: many-to-one
+          - join: fct_county_medicare
+            label: County Medicare use and spending
+            sql_on: ${fct_readmission_penalties.county_fips_2022} = ${fct_county_medicare.fips} and ${fct_county_medicare.is_latest_year}
+            relationship: many-to-one
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [fiscal_year, facility_id]
@@ -54,10 +90,24 @@ models:
         config: {meta: {dimension: {label: Owner}}}
       - name: overall_rating
         description: The hospital's current CMS overall star rating, 1 to 5. Empty when CMS has not rated it. It is today's rating on every year's row.
-        config: {meta: {dimension: {label: Overall star rating, format: '0'}}}
+        config:
+          meta:
+            dimension: {label: Overall star rating, format: '0'}
+            metrics:
+              average_overall_rating:
+                type: average
+                label: Average overall star rating
+                description: The average star rating of the rated hospitals in view.
+                format: '0.0'
       - name: is_listed
         description: True when the hospital is on Care Compare today.
         config: {meta: {dimension: {label: Still listed}}}
+      - name: county_fips
+        description: The FIPS code of the county the hospital is in (2020 counties). Joins the county tables. Empty for hospitals no longer on Care Compare.
+        config: {meta: {dimension: {label: County FIPS code, hidden: true}}}
+      - name: county_fips_2022
+        description: The same, but for Connecticut the planning region (the county equivalent from 2022).
+        config: {meta: {dimension: {label: County FIPS code (2022), hidden: true}}}
       - name: payment_adjustment_factor
         description: What CMS multiplies the hospital's base Medicare inpatient payments by. 1 is no penalty and 0.97 is the largest the law allows.
         config: {meta: {dimension: {label: Payment adjustment factor, format: '0.0000'}}}
@@ -366,6 +416,19 @@ models:
       - name: zip_code
         description: ZIP code.
         config: {meta: {dimension: {label: ZIP code}}}
+      - name: county_fips
+        description: The FIPS code of the county the hospital is in (2020 counties). Joins the county tables.
+        data_tests:
+          - relationships:
+              to: ref('dim_counties')
+              field: fips
+        config: {meta: {dimension: {label: County FIPS code}}}
+      - name: county_fips_2022
+        description: The same, but for Connecticut the planning region (the county equivalent from 2022). Joins the county tables whose publishers use the planning regions.
+        config: {meta: {dimension: {label: County FIPS code (2022), hidden: true}}}
+      - name: county_match_method
+        description: How the county was found. County name when CMS's county name matched the Census list in the hospital's state; ZIP code when it did not and the county holding most of the ZIP code's land was used; ZIP code (independent city) for hospitals in cities such as Baltimore and St. Louis that are counties of their own.
+        config: {meta: {dimension: {label: How the county was found}}}
       - name: hospital_type
         description: CMS's kind of hospital, such as Acute Care Hospitals or Critical Access Hospitals.
         config: {meta: {dimension: {label: Hospital type}}}
@@ -786,3 +849,1030 @@ models:
       - name: last_attempt_failed
         description: True if the most recent load attempt for this source failed, so the data shown is from an earlier load.
         config: {meta: {dimension: {label: Latest load failed}}}
+
+  - name: dim_counties
+    description: Every US county and county equivalent, one row each, with its population, how rural it is and its adults' education. The hub the county tables join through. Connecticut appears twice, as its eight counties (2020) and its nine planning regions (2022 onwards), because publishers switched at different times.
+    config:
+      meta:
+        label: Counties
+        primary_key: fips
+        joins:
+          - join: fct_county_health_profile
+            label: "County health (CDC PLACES)"
+            sql_on: ${dim_counties.fips} = ${fct_county_health_profile.fips}
+            relationship: one-to-one
+          - join: fct_county_outcomes
+            label: "County deaths and access to care (CHR&R)"
+            sql_on: ${dim_counties.fips} = ${fct_county_outcomes.fips}
+            relationship: one-to-one
+          - join: fct_county_clinicians
+            label: "County clinicians"
+            sql_on: ${dim_counties.fips} = ${fct_county_clinicians.fips}
+            relationship: one-to-one
+          - join: fct_county_poverty
+            label: "County poverty and income"
+            sql_on: ${dim_counties.fips} = ${fct_county_poverty.fips} and ${fct_county_poverty.is_latest_year}
+            relationship: one-to-one
+          - join: fct_county_insurance
+            label: "County health insurance"
+            sql_on: ${dim_counties.fips} = ${fct_county_insurance.fips} and ${fct_county_insurance.is_latest_year}
+            relationship: one-to-one
+          - join: fct_county_unemployment
+            label: "County unemployment"
+            sql_on: ${dim_counties.fips} = ${fct_county_unemployment.fips} and ${fct_county_unemployment.is_latest_year}
+            relationship: one-to-one
+          - join: fct_county_medicare
+            label: "County Medicare use and spending"
+            sql_on: ${dim_counties.fips} = ${fct_county_medicare.fips} and ${fct_county_medicare.is_latest_year}
+            relationship: one-to-one
+    columns:
+      - name: fips
+        description: The county's five-digit FIPS code, state then county.
+        data_tests: [unique, not_null]
+        config:
+          meta:
+            dimension: {label: County FIPS code}
+            metrics:
+              county_count:
+                type: count_distinct
+                label: Counties
+                format: '#,##0'
+      - name: county
+        description: "County name and state, such as Cook County, IL."
+        config: {meta: {dimension: {label: "County"}}}
+      - name: county_name
+        description: "County name as the Census Bureau writes it."
+        config: {meta: {dimension: {label: "County name"}}}
+      - name: state
+        description: "Two-letter state or territory."
+        config: {meta: {dimension: {label: "State"}}}
+      - name: boundary_vintage
+        description: "2020 for the 2020 county list, 2024 for the Connecticut planning regions added since."
+        config: {meta: {dimension: {label: "Boundaries"}}}
+      - name: population
+        description: "People living in the county, from CDC PLACES (or County Health Rankings where PLACES has none)."
+        config:
+          meta:
+            dimension: {label: "Population", format: '#,##0'}
+            metrics:
+              total_population:
+                type: sum
+                label: "Population"
+                format: '#,##0'
+      - name: rural_urban_code
+        description: "USDA Rural-Urban Continuum Code, 1 (big metro) to 9 (most rural)."
+        config: {meta: {dimension: {label: "Rural-urban code", format: '0'}}}
+      - name: metro_or_rural
+        description: "Metro for codes 1 to 3, Rural for 4 to 9."
+        config: {meta: {dimension: {label: "Metro or rural"}}}
+      - name: rural_urban_label
+        description: "The Rural-Urban Continuum Code in words."
+        config: {meta: {dimension: {label: "How urban"}}}
+      - name: bachelors_or_higher_pct
+        description: "Share of adults 25 and over with a bachelor's degree or higher, 2019-23 (USDA ERS from the American Community Survey)."
+        config:
+          meta:
+            dimension: {label: "Adults with a degree", format: '0.0"%"'}
+            metrics:
+              average_bachelors_or_higher_pct:
+                type: average
+                label: "Average adults with a degree"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: no_high_school_diploma_pct
+        description: "Share of adults 25 and over without a high school diploma, 2019-23."
+        config:
+          meta:
+            dimension: {label: "Adults without a high school diploma", format: '0.0"%"'}
+            metrics:
+              average_no_high_school_diploma_pct:
+                type: average
+                label: "Average adults without a high school diploma"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: hospitals
+        description: "Hospitals on Care Compare in the county (2020 counties only)."
+        config:
+          meta:
+            dimension: {label: "Hospitals in the county", format: '#,##0'}
+            metrics:
+              total_hospitals:
+                type: sum
+                label: "Hospitals in the county"
+                format: '#,##0'
+
+  - name: fct_county_health
+    description: CDC PLACES model-based estimates of the share of adults with each of about 40 health conditions, behaviours, screenings and social needs, one row per county and measure, from the newest release that has the county. Age-adjusted shares are the ones to compare counties by.
+    config:
+      meta:
+        label: County health measures (CDC PLACES)
+        primary_key: county_measure_id
+        joins:
+          - join: dim_counties
+            label: County
+            sql_on: ${fct_county_health.fips} = ${dim_counties.fips}
+            relationship: many-to-one
+    columns:
+      - name: county_measure_id
+        description: County FIPS code and measure, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: fips
+        description: "The county (Connecticut by planning region)."
+        config: {meta: {dimension: {label: "County FIPS code"}}}
+      - name: measure_id
+        description: "CDC's short code, such as COPD or DIABETES."
+        config: {meta: {dimension: {label: "Measure code"}}}
+      - name: measure
+        description: "CDC's name for the measure."
+        config: {meta: {dimension: {label: "Measure"}}}
+      - name: category
+        description: "Health outcomes, Health risk behaviors, Prevention, Health status, Disability or Health-related social needs."
+        config: {meta: {dimension: {label: "Category"}}}
+      - name: survey_year
+        description: "The year of the survey answers behind the estimate."
+        config: {meta: {dimension: {label: "Survey year", format: '0'}}}
+      - name: crude_pct
+        description: "The share of the county's adults, in percent."
+        config:
+          meta:
+            dimension: {label: "Share of adults", format: '0.0"%"'}
+            metrics:
+              average_crude_pct:
+                type: average
+                label: "Average share of adults"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: age_adjusted_pct
+        description: "The share as if the county had the US age mix, in percent. Compare counties by this."
+        config:
+          meta:
+            dimension: {label: "Share of adults (age-adjusted)", format: '0.0"%"'}
+            metrics:
+              average_age_adjusted_pct:
+                type: average
+                label: "Average share of adults (age-adjusted)"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: age_adjusted_low_ci
+        description: "Lower end of the 95% confidence interval."
+        config: {meta: {dimension: {label: "Low estimate", format: '0.0', hidden: true}}}
+      - name: age_adjusted_high_ci
+        description: "Upper end of the 95% confidence interval."
+        config: {meta: {dimension: {label: "High estimate", format: '0.0', hidden: true}}}
+      - name: adult_population
+        description: "Adults 18 and over in the county."
+        config: {meta: {dimension: {label: "Adults", format: '#,##0'}}}
+      - name: adults_with_it
+        description: "Estimated adults in the county with the condition (crude share times adults)."
+        config:
+          meta:
+            dimension: {label: "Adults with it", format: '#,##0'}
+            metrics:
+              total_adults_with_it:
+                type: sum
+                label: "Adults with it"
+                format: '#,##0'
+      - name: age_adjusted_quintile
+        description: "The county's fifth of US counties by age-adjusted share, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Age-adjusted share fifth", format: '0'}}}
+
+  - name: fct_county_health_profile
+    description: CDC PLACES, one row per county, with the age-adjusted share of adults for 20 measures that matter to hospitals side by side, and the county's fifth for the chronic conditions behind readmissions. Joins hospitals to the health of their county.
+    config:
+      meta:
+        label: County health (CDC PLACES)
+        primary_key: fips
+    columns:
+      - name: fips
+        description: The county's FIPS code (Connecticut by planning region).
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {label: County FIPS code, hidden: true}}}
+      - name: copd_pct
+        description: "Age-adjusted share of the county's adults: cOPD, in percent."
+        config:
+          meta:
+            dimension: {label: "COPD", format: '0.0"%"'}
+            metrics:
+              average_copd_pct:
+                type: average
+                label: "Average cOPD"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: heart_disease_pct
+        description: "Age-adjusted share of the county's adults: heart disease, in percent."
+        config:
+          meta:
+            dimension: {label: "Heart disease", format: '0.0"%"'}
+            metrics:
+              average_heart_disease_pct:
+                type: average
+                label: "Average heart disease"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: diabetes_pct
+        description: "Age-adjusted share of the county's adults: diabetes, in percent."
+        config:
+          meta:
+            dimension: {label: "Diabetes", format: '0.0"%"'}
+            metrics:
+              average_diabetes_pct:
+                type: average
+                label: "Average diabetes"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: stroke_pct
+        description: "Age-adjusted share of the county's adults: stroke, in percent."
+        config:
+          meta:
+            dimension: {label: "Stroke", format: '0.0"%"'}
+            metrics:
+              average_stroke_pct:
+                type: average
+                label: "Average stroke"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: high_blood_pressure_pct
+        description: "Age-adjusted share of the county's adults: high blood pressure, in percent."
+        config:
+          meta:
+            dimension: {label: "High blood pressure", format: '0.0"%"'}
+            metrics:
+              average_high_blood_pressure_pct:
+                type: average
+                label: "Average high blood pressure"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: asthma_pct
+        description: "Age-adjusted share of the county's adults: asthma, in percent."
+        config:
+          meta:
+            dimension: {label: "Asthma", format: '0.0"%"'}
+            metrics:
+              average_asthma_pct:
+                type: average
+                label: "Average asthma"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: obesity_pct
+        description: "Age-adjusted share of the county's adults: obesity, in percent."
+        config:
+          meta:
+            dimension: {label: "Obesity", format: '0.0"%"'}
+            metrics:
+              average_obesity_pct:
+                type: average
+                label: "Average obesity"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: smoking_pct
+        description: "Age-adjusted share of the county's adults: smoking, in percent."
+        config:
+          meta:
+            dimension: {label: "Smoking", format: '0.0"%"'}
+            metrics:
+              average_smoking_pct:
+                type: average
+                label: "Average smoking"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: depression_pct
+        description: "Age-adjusted share of the county's adults: depression, in percent."
+        config:
+          meta:
+            dimension: {label: "Depression", format: '0.0"%"'}
+            metrics:
+              average_depression_pct:
+                type: average
+                label: "Average depression"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: inactivity_pct
+        description: "Age-adjusted share of the county's adults: no leisure-time exercise, in percent."
+        config:
+          meta:
+            dimension: {label: "No leisure-time exercise", format: '0.0"%"'}
+            metrics:
+              average_inactivity_pct:
+                type: average
+                label: "Average no leisure-time exercise"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: uninsured_18_64_pct
+        description: "Age-adjusted share of the county's adults: no health insurance (18 to 64), in percent."
+        config:
+          meta:
+            dimension: {label: "No health insurance (18 to 64)", format: '0.0"%"'}
+            metrics:
+              average_uninsured_18_64_pct:
+                type: average
+                label: "Average no health insurance (18 to 64)"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: routine_checkup_pct
+        description: "Age-adjusted share of the county's adults: checkup in the last year, in percent."
+        config:
+          meta:
+            dimension: {label: "Checkup in the last year", format: '0.0"%"'}
+            metrics:
+              average_routine_checkup_pct:
+                type: average
+                label: "Average checkup in the last year"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: fair_or_poor_health_pct
+        description: "Age-adjusted share of the county's adults: fair or poor health, in percent."
+        config:
+          meta:
+            dimension: {label: "Fair or poor health", format: '0.0"%"'}
+            metrics:
+              average_fair_or_poor_health_pct:
+                type: average
+                label: "Average fair or poor health"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: mental_distress_pct
+        description: "Age-adjusted share of the county's adults: frequent mental distress, in percent."
+        config:
+          meta:
+            dimension: {label: "Frequent mental distress", format: '0.0"%"'}
+            metrics:
+              average_mental_distress_pct:
+                type: average
+                label: "Average frequent mental distress"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: binge_drinking_pct
+        description: "Age-adjusted share of the county's adults: binge drinking, in percent."
+        config:
+          meta:
+            dimension: {label: "Binge drinking", format: '0.0"%"'}
+            metrics:
+              average_binge_drinking_pct:
+                type: average
+                label: "Average binge drinking"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: food_insecurity_pct
+        description: "Age-adjusted share of the county's adults: food insecurity, in percent."
+        config:
+          meta:
+            dimension: {label: "Food insecurity", format: '0.0"%"'}
+            metrics:
+              average_food_insecurity_pct:
+                type: average
+                label: "Average food insecurity"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: housing_insecurity_pct
+        description: "Age-adjusted share of the county's adults: housing insecurity, in percent."
+        config:
+          meta:
+            dimension: {label: "Housing insecurity", format: '0.0"%"'}
+            metrics:
+              average_housing_insecurity_pct:
+                type: average
+                label: "Average housing insecurity"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: no_reliable_transport_pct
+        description: "Age-adjusted share of the county's adults: no reliable transport, in percent."
+        config:
+          meta:
+            dimension: {label: "No reliable transport", format: '0.0"%"'}
+            metrics:
+              average_no_reliable_transport_pct:
+                type: average
+                label: "Average no reliable transport"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: loneliness_pct
+        description: "Age-adjusted share of the county's adults: loneliness, in percent."
+        config:
+          meta:
+            dimension: {label: "Loneliness", format: '0.0"%"'}
+            metrics:
+              average_loneliness_pct:
+                type: average
+                label: "Average loneliness"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: disability_pct
+        description: "Age-adjusted share of the county's adults: any disability, in percent."
+        config:
+          meta:
+            dimension: {label: "Any disability", format: '0.0"%"'}
+            metrics:
+              average_disability_pct:
+                type: average
+                label: "Average any disability"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: survey_year
+        description: "The year of the survey answers behind most of the figures. 2022 for Kentucky and Pennsylvania, which are missing from the newest release."
+        config: {meta: {dimension: {label: "Survey year", format: '0'}}}
+      - name: copd_quintile
+        description: "The county's fifth of US counties by copd, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "COPD fifth", format: '0'}}}
+      - name: heart_disease_quintile
+        description: "The county's fifth of US counties by heart disease, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Heart disease fifth", format: '0'}}}
+      - name: diabetes_quintile
+        description: "The county's fifth of US counties by diabetes, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Diabetes fifth", format: '0'}}}
+      - name: chronic_illness_quintile
+        description: "The county's fifth of US counties by COPD, heart disease and diabetes together, 1 (healthiest) to 5 (sickest)."
+        config: {meta: {dimension: {label: "Chronic illness fifth", format: '0'}}}
+
+  - name: fct_county_poverty
+    description: "Census SAIPE poverty and median household income, one row per county and year from 2014."
+    config:
+      meta:
+        label: "County poverty and income"
+        primary_key: county_year_id
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [fips, year]
+    columns:
+      - name: county_year_id
+        description: County FIPS code and year, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: fips
+        description: "The county."
+        config: {meta: {dimension: {label: "County FIPS code", hidden: true}}}
+      - name: year
+        description: "The calendar year the estimate is for."
+        config: {meta: {dimension: {label: "Year number", format: '0'}}}
+      - name: year_date
+        description: The year held as 1 January, for a time axis.
+        config: {meta: {dimension: {label: Year, type: date, time_intervals: [YEAR]}}}
+      - name: is_latest_year
+        description: "True for the newest year published. The hospital and county joins use only this year."
+        config: {meta: {dimension: {label: "Newest year"}}}
+      - name: state
+        description: "Two-letter state."
+        config: {meta: {dimension: {label: "State"}}}
+      - name: area_name
+        description: "As SAIPE writes it."
+        config: {meta: {dimension: {label: "County name"}}}
+      - name: people_in_poverty
+        description: "Estimated people below the poverty line."
+        config: {meta: {dimension: {label: "People in poverty", format: '#,##0'}}}
+      - name: poverty_pct
+        description: "Share of people below the poverty line, in percent."
+        config:
+          meta:
+            dimension: {label: "Poverty rate", format: '0.0"%"'}
+            metrics:
+              average_poverty_pct:
+                type: average
+                label: "Average poverty rate"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: children_in_poverty
+        description: "Estimated children under 18 below the poverty line."
+        config: {meta: {dimension: {label: "Children in poverty", format: '#,##0'}}}
+      - name: child_poverty_pct
+        description: "Share of children under 18 below the poverty line, in percent."
+        config:
+          meta:
+            dimension: {label: "Child poverty rate", format: '0.0"%"'}
+            metrics:
+              average_child_poverty_pct:
+                type: average
+                label: "Average child poverty rate"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: median_household_income
+        description: "Median household income, in dollars."
+        config:
+          meta:
+            dimension: {label: "Median household income", format: '$#,##0'}
+            metrics:
+              average_median_household_income:
+                type: average
+                label: "Average median household income"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '$#,##0'
+      - name: poverty_quintile
+        description: "The county's fifth of US counties by poverty rate, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Poverty rate fifth", format: '0'}}}
+
+  - name: fct_county_insurance
+    description: "Census SAHIE, the share of people under 65 (the ages Medicare does not cover) without health insurance, one row per county and year from 2014."
+    config:
+      meta:
+        label: "County health insurance"
+        primary_key: county_year_id
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [fips, year]
+    columns:
+      - name: county_year_id
+        description: County FIPS code and year, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: fips
+        description: "The county."
+        config: {meta: {dimension: {label: "County FIPS code", hidden: true}}}
+      - name: year
+        description: "The calendar year the estimate is for."
+        config: {meta: {dimension: {label: "Year number", format: '0'}}}
+      - name: year_date
+        description: The year held as 1 January, for a time axis.
+        config: {meta: {dimension: {label: Year, type: date, time_intervals: [YEAR]}}}
+      - name: is_latest_year
+        description: "True for the newest year published. The hospital and county joins use only this year."
+        config: {meta: {dimension: {label: "Newest year"}}}
+      - name: people_under_65
+        description: "The population the estimate covers."
+        config: {meta: {dimension: {label: "People under 65", format: '#,##0'}}}
+      - name: uninsured
+        description: "Estimated people under 65 without health insurance."
+        config: {meta: {dimension: {label: "People without insurance", format: '#,##0'}}}
+      - name: uninsured_pct
+        description: "Share of people under 65 without health insurance, in percent."
+        config:
+          meta:
+            dimension: {label: "Uninsured rate", format: '0.0"%"'}
+            metrics:
+              average_uninsured_pct:
+                type: average
+                label: "Average uninsured rate"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: uninsured_pct_moe
+        description: "90% margin of error, in percentage points."
+        config: {meta: {dimension: {label: "Uninsured rate margin of error", format: '0.0', hidden: true}}}
+      - name: uninsured_quintile
+        description: "The county's fifth of US counties by uninsured rate, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Uninsured rate fifth", format: '0'}}}
+
+  - name: fct_county_unemployment
+    description: "BLS Local Area Unemployment Statistics yearly averages, through USDA ERS, one row per county and year from 2000. ERS publishes a year about six months after it ends."
+    config:
+      meta:
+        label: "County unemployment"
+        primary_key: county_year_id
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [fips, year]
+    columns:
+      - name: county_year_id
+        description: County FIPS code and year, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: fips
+        description: "The county."
+        config: {meta: {dimension: {label: "County FIPS code", hidden: true}}}
+      - name: year
+        description: "The calendar year the estimate is for."
+        config: {meta: {dimension: {label: "Year number", format: '0'}}}
+      - name: year_date
+        description: The year held as 1 January, for a time axis.
+        config: {meta: {dimension: {label: Year, type: date, time_intervals: [YEAR]}}}
+      - name: is_latest_year
+        description: "True for the newest year published. The hospital and county joins use only this year."
+        config: {meta: {dimension: {label: "Newest year"}}}
+      - name: labour_force
+        description: "People working or looking for work."
+        config: {meta: {dimension: {label: "Labour force", format: '#,##0'}}}
+      - name: employed
+        description: "People in work."
+        config: {meta: {dimension: {label: "Employed", format: '#,##0'}}}
+      - name: unemployed
+        description: "People looking for work."
+        config: {meta: {dimension: {label: "Unemployed", format: '#,##0'}}}
+      - name: unemployment_rate_pct
+        description: "Unemployed as a share of the labour force, in percent."
+        config:
+          meta:
+            dimension: {label: "Unemployment rate", format: '0.0"%"'}
+            metrics:
+              average_unemployment_rate_pct:
+                type: average
+                label: "Average unemployment rate"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+
+  - name: fct_county_medicare
+    description: "CMS Medicare Geographic Variation, Original Medicare spending and hospital use of the county's Medicare population, one row per county and year from 2014. Figures CMS suppresses for small numbers are empty."
+    config:
+      meta:
+        label: "County Medicare use and spending"
+        primary_key: county_year_id
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [fips, year]
+    columns:
+      - name: county_year_id
+        description: County FIPS code and year, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: fips
+        description: "The county."
+        config: {meta: {dimension: {label: "County FIPS code", hidden: true}}}
+      - name: year
+        description: "The calendar year the estimate is for."
+        config: {meta: {dimension: {label: "Year number", format: '0'}}}
+      - name: year_date
+        description: The year held as 1 January, for a time axis.
+        config: {meta: {dimension: {label: Year, type: date, time_intervals: [YEAR]}}}
+      - name: is_latest_year
+        description: "True for the newest year published. The hospital and county joins use only this year."
+        config: {meta: {dimension: {label: "Newest year"}}}
+      - name: medicare_people
+        description: "Everyone on Medicare living in the county."
+        config: {meta: {dimension: {label: "People on Medicare", format: '#,##0'}}}
+      - name: original_medicare_people
+        description: "Those on Original (fee-for-service) Medicare, whom the spending and use figures describe."
+        config: {meta: {dimension: {label: "People on Original Medicare", format: '#,##0'}}}
+      - name: medicare_advantage_pct
+        description: "Share of people on Medicare in a Medicare Advantage plan, in percent."
+        config:
+          meta:
+            dimension: {label: "Medicare Advantage share", format: '0.0"%"'}
+            metrics:
+              average_medicare_advantage_pct:
+                type: average
+                label: "Average medicare Advantage share"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: average_age
+        description: "Average age of people on Original Medicare."
+        config: {meta: {dimension: {label: "Average age", format: '0.0'}}}
+      - name: dual_eligible_pct
+        description: "Share also on Medicaid (dual eligible), in percent."
+        config:
+          meta:
+            dimension: {label: "Also on Medicaid", format: '0.0"%"'}
+            metrics:
+              average_dual_eligible_pct:
+                type: average
+                label: "Average also on Medicaid"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: spending_per_person
+        description: "Original Medicare spending per person, in dollars."
+        config:
+          meta:
+            dimension: {label: "Spending per person", format: '$#,##0'}
+            metrics:
+              average_spending_per_person:
+                type: average
+                label: "Average spending per person"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '$#,##0'
+      - name: standardised_spending_per_person
+        description: "Spending per person with local price differences taken out, so counties compare on how much care, not its price."
+        config:
+          meta:
+            dimension: {label: "Spending per person (price-adjusted)", format: '$#,##0'}
+            metrics:
+              average_standardised_spending_per_person:
+                type: average
+                label: "Average spending per person (price-adjusted)"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '$#,##0'
+      - name: standardised_inpatient_spending_per_person
+        description: "Inpatient spending per person, price-adjusted."
+        config:
+          meta:
+            dimension: {label: "Hospital stay spending per person (price-adjusted)", format: '$#,##0'}
+            metrics:
+              average_standardised_inpatient_spending_per_person:
+                type: average
+                label: "Average hospital stay spending per person (price-adjusted)"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '$#,##0'
+      - name: inpatient_stays_per_1000
+        description: "Covered inpatient stays per 1,000 people on Original Medicare."
+        config:
+          meta:
+            dimension: {label: "Hospital stays per 1,000", format: '#,##0'}
+            metrics:
+              average_inpatient_stays_per_1000:
+                type: average
+                label: "Average hospital stays per 1,000"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '#,##0'
+      - name: readmissions
+        description: "Acute hospital stays followed by another within 30 days."
+        config: {meta: {dimension: {label: "Readmissions", format: '#,##0'}}}
+      - name: readmission_rate_pct
+        description: "Share of the county's Medicare hospital stays followed by another within 30 days, in percent."
+        config:
+          meta:
+            dimension: {label: "County readmission rate", format: '0.0"%"'}
+            metrics:
+              average_readmission_rate_pct:
+                type: average
+                label: "Average county readmission rate"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: emergency_visits_per_1000
+        description: "Emergency department visits per 1,000 people on Original Medicare."
+        config:
+          meta:
+            dimension: {label: "Emergency visits per 1,000", format: '#,##0'}
+            metrics:
+              average_emergency_visits_per_1000:
+                type: average
+                label: "Average emergency visits per 1,000"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '#,##0'
+      - name: spending_quintile
+        description: "The county's fifth of US counties by price-adjusted spending, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Price-adjusted spending fifth", format: '0'}}}
+
+  - name: fct_county_clinicians
+    description: Medicare-enrolled clinicians practising in each county, from the CMS Doctors and Clinicians file, by group of specialty and per 100,000 people. A ZIP code is placed in the county holding most of its land, and a clinician with addresses in two counties counts in both. Dentists barely enrol in Medicare, so they come from County Health Rankings instead.
+    config:
+      meta:
+        label: County clinicians
+        primary_key: fips
+    columns:
+      - name: fips
+        description: The county's FIPS code (2020 counties).
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {label: County FIPS code, hidden: true}}}
+      - name: population
+        description: "People living in the county."
+        config: {meta: {dimension: {label: "Population", format: '#,##0', hidden: true}}}
+      - name: clinicians
+        description: "Clinicians practising in the county."
+        config:
+          meta:
+            dimension: {label: "Clinicians", format: '#,##0'}
+            metrics:
+              total_clinicians:
+                type: sum
+                label: "Clinicians"
+                format: '#,##0'
+      - name: primary_care_doctors
+        description: "Primary care doctors practising in the county."
+        config:
+          meta:
+            dimension: {label: "Primary care doctors", format: '#,##0'}
+            metrics:
+              total_primary_care_doctors:
+                type: sum
+                label: "Primary care doctors"
+                format: '#,##0'
+      - name: nurse_practitioners_and_physician_assistants
+        description: "Nurse practitioners and physician assistants practising in the county."
+        config:
+          meta:
+            dimension: {label: "Nurse practitioners and physician assistants", format: '#,##0'}
+            metrics:
+              total_nurse_practitioners_and_physician_assistants:
+                type: sum
+                label: "Nurse practitioners and physician assistants"
+                format: '#,##0'
+      - name: mental_health_professionals
+        description: "Mental health professionals practising in the county."
+        config:
+          meta:
+            dimension: {label: "Mental health professionals", format: '#,##0'}
+            metrics:
+              total_mental_health_professionals:
+                type: sum
+                label: "Mental health professionals"
+                format: '#,##0'
+      - name: hospital_and_emergency_doctors
+        description: "Hospital and emergency doctors practising in the county."
+        config:
+          meta:
+            dimension: {label: "Hospital and emergency doctors", format: '#,##0'}
+            metrics:
+              total_hospital_and_emergency_doctors:
+                type: sum
+                label: "Hospital and emergency doctors"
+                format: '#,##0'
+      - name: primary_care_doctors_per_100k
+        description: "Family, internal, general, children's and older people's medicine doctors per 100,000 people."
+        config:
+          meta:
+            dimension: {label: "Primary care doctors per 100k", format: '0'}
+            metrics:
+              average_primary_care_doctors_per_100k:
+                type: average
+                label: "Average primary care doctors per 100k"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0'
+      - name: nurse_practitioners_and_physician_assistants_per_100k
+        description: "Nurse practitioners, physician assistants, clinical nurse specialists and nurse midwives per 100,000 people."
+        config:
+          meta:
+            dimension: {label: "Nurse practitioners and PAs per 100k", format: '0'}
+            metrics:
+              average_nurse_practitioners_and_physician_assistants_per_100k:
+                type: average
+                label: "Average nurse practitioners and PAs per 100k"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0'
+      - name: mental_health_professionals_per_100k
+        description: "Psychiatrists, psychologists, clinical social workers and counsellors per 100,000 people."
+        config:
+          meta:
+            dimension: {label: "Mental health professionals per 100k", format: '0'}
+            metrics:
+              average_mental_health_professionals_per_100k:
+                type: average
+                label: "Average mental health professionals per 100k"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0'
+      - name: primary_care_quintile
+        description: "The county's fifth of US counties by primary care doctors per head, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Primary care doctors per head fifth", format: '0'}}}
+
+  - name: fct_county_rankings
+    description: "County Health Rankings & Roadmaps measures the federal sources here do not cover (deaths, life expectancy, preventable hospital stays, providers per head, housing, environment and community), one row per county and measure, in the unit people read. Licence: personal or non-profit use only without CHR&R's written consent; included by decision of 2026-12-03 (https://www.countyhealthrankings.org/terms-use). Cite as: University of Wisconsin Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org."
+    config:
+      meta:
+        label: County Health Rankings measures
+        primary_key: county_measure_id
+        joins:
+          - join: dim_counties
+            label: County
+            sql_on: ${fct_county_rankings.fips} = ${dim_counties.fips}
+            relationship: many-to-one
+    columns:
+      - name: county_measure_id
+        description: County FIPS code and measure code, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: fips
+        description: "The county."
+        config: {meta: {dimension: {label: "County FIPS code"}}}
+      - name: release_year
+        description: "The CHR&R release. Each measure covers earlier years; see CHR&R for which."
+        config: {meta: {dimension: {label: "Release year", format: '0'}}}
+      - name: measure_code
+        description: "CHR&R's code, such as v001."
+        config: {meta: {dimension: {label: "Measure code"}}}
+      - name: measure
+        description: "The measure, with its unit where it helps."
+        config: {meta: {dimension: {label: "Measure"}}}
+      - name: measure_group
+        description: "Deaths, Access to care, Health, Environment, Housing and transport, Income and family, Education, Community or People."
+        config: {meta: {dimension: {label: "Measure group"}}}
+      - name: unit
+        description: "What the value counts."
+        config: {meta: {dimension: {label: "Unit"}}}
+      - name: better_when
+        description: "Whether a higher or a lower value is better. Empty for the demographic measures."
+        config: {meta: {dimension: {label: "Better when"}}}
+      - name: sort_order
+        description: "Order to list the measures in."
+        config: {meta: {dimension: {label: "Sort order", format: '0', hidden: true}}}
+      - name: value
+        description: "The measure's value, in its unit (percentages as 0 to 100)."
+        config:
+          meta:
+            dimension: {label: "Value", format: '#,##0.0'}
+            metrics:
+              average_value:
+                type: average
+                label: "Average value"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '#,##0.0'
+      - name: ci_low
+        description: "Lower end of the 95% confidence interval, where CHR&R gives one."
+        config: {meta: {dimension: {label: "Low estimate", format: '#,##0.0', hidden: true}}}
+      - name: ci_high
+        description: "Upper end of the 95% confidence interval."
+        config: {meta: {dimension: {label: "High estimate", format: '#,##0.0', hidden: true}}}
+      - name: numerator
+        description: "What CHR&R counted."
+        config: {meta: {dimension: {label: "Numerator", format: '#,##0', hidden: true}}}
+      - name: denominator
+        description: "What CHR&R divided by."
+        config: {meta: {dimension: {label: "Denominator", format: '#,##0', hidden: true}}}
+      - name: flag
+        description: "CHR&R note on the value, such as unreliable."
+        config: {meta: {dimension: {label: "Flag", hidden: true}}}
+
+  - name: fct_county_outcomes
+    description: "County Health Rankings & Roadmaps, one row per county, with life expectancy, premature and overdose deaths, preventable hospital stays and providers per head side by side, for joining to hospitals. Licence: personal or non-profit use only without CHR&R's written consent; included by decision of 2026-12-03 (https://www.countyhealthrankings.org/terms-use). Cite as: University of Wisconsin Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org."
+    config:
+      meta:
+        label: County deaths and access to care (CHR&R)
+        primary_key: fips
+    columns:
+      - name: fips
+        description: The county's FIPS code (2020 counties).
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {label: County FIPS code, hidden: true}}}
+      - name: release_year
+        description: "The CHR&R release."
+        config: {meta: {dimension: {label: "Release year", format: '0'}}}
+      - name: life_expectancy
+        description: "Average years a baby born now would live at the county's death rates (2020 to 2022)."
+        config:
+          meta:
+            dimension: {label: "Life expectancy", format: '0.0'}
+            metrics:
+              average_life_expectancy:
+                type: average
+                label: "Average life expectancy"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0'
+      - name: premature_death_ypll
+        description: "Years of life lost to deaths before 75, per 100,000 people (2020 to 2022)."
+        config:
+          meta:
+            dimension: {label: "Years of life lost per 100k", format: '#,##0'}
+            metrics:
+              average_premature_death_ypll:
+                type: average
+                label: "Average years of life lost per 100k"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '#,##0'
+      - name: premature_deaths_per_100k
+        description: "Age-adjusted deaths before 75 per 100,000 people."
+        config:
+          meta:
+            dimension: {label: "Premature deaths per 100k", format: '0'}
+            metrics:
+              average_premature_deaths_per_100k:
+                type: average
+                label: "Average premature deaths per 100k"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0'
+      - name: overdose_deaths_per_100k
+        description: "Drug overdose deaths per 100,000 people."
+        config:
+          meta:
+            dimension: {label: "Overdose deaths per 100k", format: '0.0'}
+            metrics:
+              average_overdose_deaths_per_100k:
+                type: average
+                label: "Average overdose deaths per 100k"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0'
+      - name: preventable_stays_per_100k
+        description: "Hospital stays for conditions good outpatient care usually prevents (such as diabetes, COPD and heart failure), per 100,000 people on Medicare (CMS Mapping Medicare Disparities, 2022)."
+        config:
+          meta:
+            dimension: {label: "Preventable hospital stays per 100k", format: '#,##0'}
+            metrics:
+              average_preventable_stays_per_100k:
+                type: average
+                label: "Average preventable hospital stays per 100k"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '#,##0'
+      - name: primary_care_physicians_per_100k
+        description: "Primary care physicians per 100,000 people, from the AMA Masterfile via CHR&R."
+        config:
+          meta:
+            dimension: {label: "Primary care physicians per 100k (CHR&R)", format: '0'}
+            metrics:
+              average_primary_care_physicians_per_100k:
+                type: average
+                label: "Average primary care physicians per 100k (CHR&R)"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0'
+      - name: dentists_per_100k
+        description: "Dentists per 100,000 people."
+        config:
+          meta:
+            dimension: {label: "Dentists per 100k", format: '0'}
+            metrics:
+              average_dentists_per_100k:
+                type: average
+                label: "Average dentists per 100k"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0'
+      - name: mental_health_providers_per_100k
+        description: "Mental health providers per 100,000 people, from the CMS National Provider Identifier registry via CHR&R."
+        config:
+          meta:
+            dimension: {label: "Mental health providers per 100k (CHR&R)", format: '0'}
+            metrics:
+              average_mental_health_providers_per_100k:
+                type: average
+                label: "Average mental health providers per 100k (CHR&R)"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0'
+      - name: flu_vaccinated_pct
+        description: "Share of people on Medicare who had a flu jab, in percent."
+        config:
+          meta:
+            dimension: {label: "Flu vaccination rate", format: '0.0"%"'}
+            metrics:
+              average_flu_vaccinated_pct:
+                type: average
+                label: "Average flu vaccination rate"
+                description: The simple average across the counties (or hospitals) in view.
+                format: '0.0"%"'
+      - name: life_expectancy_quintile
+        description: "The county's fifth of US counties by life expectancy, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Life expectancy fifth", format: '0'}}}
+      - name: preventable_stays_quintile
+        description: "The county's fifth of US counties by preventable hospital stays, 1 (lowest) to 5 (highest)."
+        config: {meta: {dimension: {label: "Preventable hospital stays fifth", format: '0'}}}
+      - name: primary_care_quintile
+        description: "The county's fifth of US counties by primary care physicians per head (CHR&R), 1 (fewest) to 5 (most)."
+        config: {meta: {dimension: {label: "Primary care physicians fifth", format: '0'}}}

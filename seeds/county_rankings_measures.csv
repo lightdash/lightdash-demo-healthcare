@@ -1,0 +1,66 @@
+measure_code,label,measure_group,unit,multiplier,better_when,sort_order
+v001,Premature death (years of life lost before 75 per 100k),Deaths,years per 100k people,1,Lower,1
+v127,Premature deaths (age-adjusted per 100k under 75),Deaths,deaths per 100k people,1,Lower,2
+v147,Life expectancy,Deaths,years,1,Higher,3
+v128,Child mortality,Deaths,deaths per 100k children,1,Lower,4
+v129,Infant mortality,Deaths,deaths per 1k live births,1,Lower,5
+v138,Drug overdose deaths,Deaths,deaths per 100k people,1,Lower,6
+v161,Suicides,Deaths,deaths per 100k people,1,Lower,7
+v148,Firearm fatalities,Deaths,deaths per 100k people,1,Lower,8
+v015,Homicides,Deaths,deaths per 100k people,1,Lower,9
+v135,Injury deaths,Deaths,deaths per 100k people,1,Lower,10
+v039,Motor vehicle crash deaths,Deaths,deaths per 100k people,1,Lower,11
+v134,Alcohol-impaired driving deaths,Deaths,% of driving deaths,100,Lower,12
+v005,Preventable hospital stays,Access to care,stays per 100k Medicare enrollees,1,Lower,13
+v004,Primary care physicians,Access to care,per 100k people,100000,Higher,14
+v131,Other primary care providers,Access to care,per 100k people,100000,Higher,15
+v088,Dentists,Access to care,per 100k people,100000,Higher,16
+v062,Mental health providers,Access to care,per 100k people,100000,Higher,17
+v155,Flu vaccinations,Access to care,% of Medicare enrollees,100,Higher,18
+v037,Low birth weight,Health,% of live births,100,Lower,19
+v014,Teen births,Health,births per 1k women aged 15 to 19,1,Lower,20
+v045,Sexually transmitted infections,Health,chlamydia cases per 100k people,1,Lower,21
+v061,HIV prevalence,Health,per 100k people,1,Lower,22
+v133,Food environment index,Health,0 (worst) to 10 (best),1,Higher,23
+v083,Limited access to healthy foods,Health,% of people,100,Lower,24
+v132,Access to exercise opportunities,Health,% of people,100,Higher,25
+v179,Access to parks,Health,% of people,100,Higher,26
+v125,Air pollution: particulate matter,Environment,micrograms per cubic metre,1,Lower,27
+v124,Drinking water violations,Environment,1 if any violation,1,Lower,28
+v182,Adverse climate events,Environment,events,1,Lower,29
+v136,Severe housing problems,Housing and transport,% of households,100,Lower,30
+v154,Severe housing cost burden,Housing and transport,% of households,100,Lower,31
+v153,Homeownership,Housing and transport,% of households,100,Higher,32
+v166,Broadband access,Housing and transport,% of households,100,Higher,33
+v067,Driving alone to work,Housing and transport,% of workers,100,Lower,34
+v137,Long commute driving alone,Housing and transport,% of solo drivers,100,Lower,35
+v156,Traffic volume,Housing and transport,vehicles per metre of road,1,Lower,36
+v044,Income inequality,Income and family,ratio of household income at 80th to 20th percentile,1,Lower,37
+v151,Gender pay gap,Income and family,women's earnings per dollar men earn,1,Higher,38
+v082,Children in single-parent households,Income and family,% of children,100,Lower,39
+v065,Children eligible for free or reduced price lunch,Income and family,% of children,100,Lower,40
+v171,Child care cost burden,Income and family,% of household income,100,Lower,41
+v172,Child care centres,Income and family,per 1k children under 5,1,Higher,42
+v149,Disconnected youth,Income and family,% of 16 to 19 year olds,100,Lower,43
+v021,High school graduation,Education,% of students,100,Higher,44
+v159,Reading scores,Education,grade level,1,Higher,45
+v160,Math scores,Education,grade level,1,Higher,46
+v169,School funding adequacy,Education,dollars per student,1,Higher,47
+v167,School segregation,Education,index (0 to 1),1,Lower,48
+v181,Library access,Education,visits per person,1,Higher,49
+v140,Social associations,Community,per 10k people,1,Higher,50
+v177,Voter turnout,Community,% of citizens of voting age,100,Higher,51
+v178,Census participation,Community,% of households,100,Higher,52
+v141,Residential segregation (Black and White),Community,index (0 to 100),1,Lower,53
+v051,Population,People,people,1,,54
+v052,% below 18 years of age,People,% of people,100,,55
+v053,% 65 and older,People,% of people,100,,56
+v057,% female,People,% of people,100,,57
+v054,% non-Hispanic Black,People,% of people,100,,58
+v055,% American Indian or Alaska Native,People,% of people,100,,59
+v081,% Asian,People,% of people,100,,60
+v080,% Native Hawaiian or Other Pacific Islander,People,% of people,100,,61
+v056,% Hispanic,People,% of people,100,,62
+v126,% non-Hispanic White,People,% of people,100,,63
+v059,% not proficient in English,People,% of people,100,,64
+v058,% rural,People,% of people,100,,65

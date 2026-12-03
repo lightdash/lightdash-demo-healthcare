@@ -1,0 +1,299 @@
+config:
+  isAddFilterDisabled: false
+  isDateZoomDisabled: true
+contentType: dashboard
+description: Every hospital joined to its county's health, poverty, insurance, Medicare use and doctors,
+  to show how much of a hospital's record is down to where its patients live.
+filters:
+  dimensions:
+  - label: State
+    operator: equals
+    required: false
+    singleValue: false
+    target:
+      fieldId: dim_counties_state
+      tableName: dim_counties
+    tileTargets:
+      copd-against-readmissions:
+        fieldId: dim_counties_state
+        tableName: dim_counties
+      healthiest-counties-hospitals:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      healthiest-counties-readmission-headline:
+        fieldId: dim_counties_state
+        tableName: dim_counties
+      healthiest-counties-stars-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      hospital-stars-by-county-health:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      hospital-stars-by-uninsured:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      life-expectancy-by-poverty:
+        fieldId: dim_counties_state
+        tableName: dim_counties
+      preventable-stays-by-primary-care:
+        fieldId: dim_counties_state
+        tableName: dim_counties
+      readmissions-and-life-expectancy-by-county-health:
+        fieldId: dim_counties_state
+        tableName: dim_counties
+      readmissions-by-rural-urban:
+        fieldId: dim_counties_state
+        tableName: dim_counties
+      sickest-counties-hospitals:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      sickest-counties-readmission-headline:
+        fieldId: dim_counties_state
+        tableName: dim_counties
+      sickest-counties-stars-headline:
+        fieldId: fct_readmission_penalties_state
+        tableName: fct_readmission_penalties
+      spending-by-county-health:
+        fieldId: dim_counties_state
+        tableName: dim_counties
+    values: []
+  metrics: []
+  tableCalculations: []
+name: Where patients come from
+ownerEmail: josh@lightdash.com
+slug: where-patients-come-from
+spaceSlug: us-hospitals
+tabs: []
+tiles:
+- h: 5
+  properties:
+    content: 'A hospital can only be as healthy as the county around it. This page joins every hospital
+      to the county it stands in, by county FIPS code in the semantic layer, and sets Medicare''s verdicts
+      beside how sick, poor, insured and well doctored that county is. **People in the sickest fifth of
+      counties are readmitted more often, die about eight years sooner, and their hospitals get almost
+      a star less, yet those hospitals are penalised no more often for readmissions**, because Medicare''s
+      penalty allows for how ill and how poor a hospital''s patients are and the star rating does not.
+
+
+      County figures come from CDC PLACES (adult health), Census SAIPE and SAHIE (poverty and insurance),
+      CMS Medicare Geographic Variation (Medicare readmissions and spending) and County Health Rankings
+      & Roadmaps (life expectancy, preventable stays and doctors per head). **Choose one or more states
+      at the top** to narrow every tile.
+
+
+      [Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view)
+      · [Compare a hospital](../compare-a-hospital/view) · [Where patients come from](../where-patients-come-from/view)
+      · [About the data](../about-the-data/view)'
+    hideFrame: false
+    title: Where patients come from
+  tabSlug: null
+  type: markdown
+  w: 36
+  x: 0
+  y: 0
+- h: 5
+  properties:
+    chartName: Readmission rate in the sickest fifth of counties
+    chartSlug: sickest-counties-readmission-headline
+    hideTitle: false
+    title: Readmitted, sickest fifth of counties
+  tabSlug: null
+  tileSlug: sickest-counties-readmission-headline
+  type: saved_chart
+  w: 9
+  x: 0
+  y: 5
+- h: 5
+  properties:
+    chartName: Readmission rate in the healthiest fifth of counties
+    chartSlug: healthiest-counties-readmission-headline
+    hideTitle: false
+    title: Readmitted, healthiest fifth of counties
+  tabSlug: null
+  tileSlug: healthiest-counties-readmission-headline
+  type: saved_chart
+  w: 9
+  x: 9
+  y: 5
+- h: 5
+  properties:
+    chartName: Star rating of hospitals in the sickest fifth of counties
+    chartSlug: sickest-counties-stars-headline
+    hideTitle: false
+    title: Hospital stars, sickest fifth
+  tabSlug: null
+  tileSlug: sickest-counties-stars-headline
+  type: saved_chart
+  w: 9
+  x: 18
+  y: 5
+- h: 5
+  properties:
+    chartName: Star rating of hospitals in the healthiest fifth of counties
+    chartSlug: healthiest-counties-stars-headline
+    hideTitle: false
+    title: Hospital stars, healthiest fifth
+  tabSlug: null
+  tileSlug: healthiest-counties-stars-headline
+  type: saved_chart
+  w: 9
+  x: 27
+  y: 5
+- h: 1
+  properties:
+    showDivider: false
+    text: Sicker counties, more readmissions
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 10
+- h: 9
+  properties:
+    chartName: Readmissions and life expectancy, by how sick the county is
+    chartSlug: readmissions-and-life-expectancy-by-county-health
+    hideTitle: false
+    title: Readmissions and life expectancy, by how sick the county is
+  tabSlug: null
+  tileSlug: readmissions-and-life-expectancy-by-county-health
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 11
+- h: 9
+  properties:
+    chartName: COPD against readmissions, every county
+    chartSlug: copd-against-readmissions
+    hideTitle: false
+    title: COPD against readmissions, every county
+  tabSlug: null
+  tileSlug: copd-against-readmissions
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 11
+- h: 9
+  properties:
+    chartName: Medicare spending and emergency visits, by how sick the county is
+    chartSlug: spending-by-county-health
+    hideTitle: false
+    title: Medicare spending and emergency visits, by how sick the county is
+  tabSlug: null
+  tileSlug: spending-by-county-health
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 20
+- h: 9
+  properties:
+    chartName: Readmission rate, from big cities to the most rural counties
+    chartSlug: readmissions-by-rural-urban
+    hideTitle: false
+    title: Readmissions, city to countryside
+  tabSlug: null
+  tileSlug: readmissions-by-rural-urban
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 20
+- h: 1
+  properties:
+    showDivider: false
+    text: Do the hospitals carry the blame?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 29
+- h: 9
+  properties:
+    chartName: Hospital star ratings and penalties, by how sick their county is
+    chartSlug: hospital-stars-by-county-health
+    hideTitle: false
+    title: Star ratings and penalties, by how sick the county is
+  tabSlug: null
+  tileSlug: hospital-stars-by-county-health
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 30
+- h: 9
+  properties:
+    chartName: Hospital star ratings, by how many people in the county have no health insurance
+    chartSlug: hospital-stars-by-uninsured
+    hideTitle: false
+    title: Star ratings, by how many are uninsured
+  tabSlug: null
+  tileSlug: hospital-stars-by-uninsured
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 30
+- h: 1
+  properties:
+    showDivider: false
+    text: Doctors and money
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 39
+- h: 9
+  properties:
+    chartName: Preventable hospital stays, by how many primary care doctors the county has
+    chartSlug: preventable-stays-by-primary-care
+    hideTitle: false
+    title: Preventable stays, by primary care doctors per head
+  tabSlug: null
+  tileSlug: preventable-stays-by-primary-care
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 40
+- h: 9
+  properties:
+    chartName: Life expectancy and preventable stays, by county poverty
+    chartSlug: life-expectancy-by-poverty
+    hideTitle: false
+    title: Life expectancy and preventable stays, by poverty
+  tabSlug: null
+  tileSlug: life-expectancy-by-poverty
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 40
+- h: 1
+  properties:
+    showDivider: false
+    text: The sickest and healthiest counties
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 49
+- h: 12
+  properties:
+    chartName: Hospitals in the sickest counties
+    chartSlug: sickest-counties-hospitals
+    hideTitle: false
+    title: Hospitals in the sickest counties
+  tabSlug: null
+  tileSlug: sickest-counties-hospitals
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 50
+- h: 12
+  properties:
+    chartName: Hospitals in the healthiest counties
+    chartSlug: healthiest-counties-hospitals
+    hideTitle: false
+    title: Hospitals in the healthiest counties
+  tabSlug: null
+  tileSlug: healthiest-counties-hospitals
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 62
+verification: null
+version: 1
