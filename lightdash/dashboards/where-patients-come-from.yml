@@ -65,7 +65,7 @@ slug: where-patients-come-from
 spaceSlug: us-hospitals
 tabs: []
 tiles:
-- h: 5
+- h: 4
   properties:
     content: 'A hospital can only be as healthy as the county around it. This page joins every hospital
       to the county it stands in, by county FIPS code in the semantic layer, and sets Medicare''s verdicts
@@ -102,7 +102,7 @@ tiles:
   type: saved_chart
   w: 9
   x: 0
-  y: 5
+  y: 4
 - h: 5
   properties:
     chartName: Readmission rate in the healthiest fifth of counties
@@ -114,7 +114,7 @@ tiles:
   type: saved_chart
   w: 9
   x: 9
-  y: 5
+  y: 4
 - h: 5
   properties:
     chartName: Star rating of hospitals in the sickest fifth of counties
@@ -126,7 +126,7 @@ tiles:
   type: saved_chart
   w: 9
   x: 18
-  y: 5
+  y: 4
 - h: 5
   properties:
     chartName: Star rating of hospitals in the healthiest fifth of counties
@@ -138,7 +138,7 @@ tiles:
   type: saved_chart
   w: 9
   x: 27
-  y: 5
+  y: 4
 - h: 1
   properties:
     showDivider: false
@@ -147,7 +147,7 @@ tiles:
   type: heading
   w: 36
   x: 0
-  y: 10
+  y: 9
 - h: 9
   properties:
     chartName: Readmissions and life expectancy, by how sick the county is
@@ -159,19 +159,19 @@ tiles:
   type: saved_chart
   w: 18
   x: 0
-  y: 11
+  y: 10
 - h: 9
   properties:
-    chartName: COPD against readmissions, every county
+    chartName: COPD against readmissions, across US counties
     chartSlug: copd-against-readmissions
     hideTitle: false
-    title: COPD against readmissions, every county
+    title: COPD against readmissions
   tabSlug: null
   tileSlug: copd-against-readmissions
   type: saved_chart
   w: 18
   x: 18
-  y: 11
+  y: 10
 - h: 9
   properties:
     chartName: Medicare spending and emergency visits, by how sick the county is
@@ -183,7 +183,7 @@ tiles:
   type: saved_chart
   w: 18
   x: 0
-  y: 20
+  y: 19
 - h: 9
   properties:
     chartName: Readmission rate, from big cities to the most rural counties
@@ -195,7 +195,7 @@ tiles:
   type: saved_chart
   w: 18
   x: 18
-  y: 20
+  y: 19
 - h: 1
   properties:
     showDivider: false
@@ -204,7 +204,7 @@ tiles:
   type: heading
   w: 36
   x: 0
-  y: 29
+  y: 28
 - h: 9
   properties:
     chartName: Hospital star ratings and penalties, by how sick their county is
@@ -216,7 +216,7 @@ tiles:
   type: saved_chart
   w: 18
   x: 0
-  y: 30
+  y: 29
 - h: 9
   properties:
     chartName: Hospital star ratings, by how many people in the county have no health insurance
@@ -228,7 +228,7 @@ tiles:
   type: saved_chart
   w: 18
   x: 18
-  y: 30
+  y: 29
 - h: 1
   properties:
     showDivider: false
@@ -237,7 +237,7 @@ tiles:
   type: heading
   w: 36
   x: 0
-  y: 39
+  y: 38
 - h: 9
   properties:
     chartName: Preventable hospital stays, by how many primary care doctors the county has
@@ -249,7 +249,7 @@ tiles:
   type: saved_chart
   w: 18
   x: 0
-  y: 40
+  y: 39
 - h: 9
   properties:
     chartName: Life expectancy and preventable stays, by county poverty
@@ -261,7 +261,7 @@ tiles:
   type: saved_chart
   w: 18
   x: 18
-  y: 40
+  y: 39
 - h: 1
   properties:
     showDivider: false
@@ -270,7 +270,7 @@ tiles:
   type: heading
   w: 36
   x: 0
-  y: 49
+  y: 48
 - h: 12
   properties:
     chartName: Hospitals in the sickest counties
@@ -282,7 +282,7 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 50
+  y: 49
 - h: 12
   properties:
     chartName: Hospitals in the healthiest counties
@@ -294,6 +294,6 @@ tiles:
   type: saved_chart
   w: 36
   x: 0
-  y: 62
+  y: 61
 verification: null
 version: 1

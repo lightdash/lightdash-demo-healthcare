@@ -21,7 +21,6 @@ chartConfig:
       showLegend: true
       xAxisType: category
       xName: County's fifth, fewest (1) to most (5) uninsured
-      yMax: '5'
       yName: Average overall star rating
       yRightName: Uninsured (%)
   type: data_app_viz
