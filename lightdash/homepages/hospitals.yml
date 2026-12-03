@@ -1,0 +1,105 @@
+contentType: homepage
+version: 1
+name: hospitals
+config:
+  version: 1
+  rows:
+    - id: intro
+      blocks:
+        - id: headline
+          type: markdown
+          config:
+            content: |-
+              # Which US hospitals does Medicare penalise, and why?
+
+              Every general hospital's readmission penalty since 2019, joined to Medicare's other quality programmes, what Medicare pays it, and the health and wealth of its county. All public data from CMS, the CDC and the Census Bureau.
+    - id: hero
+      blocks:
+        - id: ask
+          type: ask-ai-hero
+          config:
+            showGreeting: false
+            showRecommendedActions: false
+            density: compact
+    - id: explore
+      blocks:
+        - id: actions
+          type: quick-actions
+          config:
+            actions:
+              - type: ask-ai
+                primary: true
+              - type: dashboard
+                dashboardSlug: compare-a-hospital
+                label: Look up a hospital
+              - type: browse-dashboards
+              - type: dashboard
+                dashboardSlug: about-the-data
+                label: About the data
+    - id: story
+      blocks:
+        - id: start-here
+          type: collection
+          config:
+            title: Start with the story
+            source: manual
+            layout: card
+            items:
+              - contentType: dashboard
+                slug: readmission-penalties
+              - contentType: dashboard
+                slug: quality-programmes
+              - contentType: dashboard
+                slug: what-penalties-cost
+              - contentType: dashboard
+                slug: where-patients-come-from
+    - id: sources-row
+      blocks:
+        - id: sources
+          type: resources
+          config:
+            title: Where the data comes from
+            layout: list
+            showDescriptions: true
+            items:
+              - kind: link
+                title: CMS readmission penalties
+                description: Every hospital's cut, since 2019.
+                url: https://www.cms.gov/medicare/payment/prospective-payment-systems/acute-inpatient-pps/hospital-readmissions-reduction-program-hrrp
+              - kind: link
+                title: CMS value-based purchasing
+                description: Bonuses and cuts for quality.
+                url: https://data.cms.gov/provider-data/dataset/ypbt-wvdk
+              - kind: link
+                title: CMS Medicare inpatient
+                description: What Medicare pays each hospital.
+                url: https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider-and-service
+              - kind: link
+                title: CDC PLACES
+                description: Chronic disease by county.
+                url: https://www.cdc.gov/places/
+              - kind: link
+                title: County Health Rankings
+                description: Life expectancy and access to care.
+                url: https://www.countyhealthrankings.org/health-data/methodology-and-sources/rankings-data-documentation
+              - kind: link
+                title: Census poverty and insurance
+                description: Income and uninsured by county.
+                url: https://www.census.gov/programs-surveys/saipe.html
+    - id: talk
+      blocks:
+        - id: own-data
+          type: cta
+          config:
+            title: See this on your own data
+            description: This is Lightdash on public data. Your team can have the same semantic layer, dashboards and AI analyst on your own warehouse.
+            buttonLabel: Talk to our team
+            target:
+              type: link
+              url: https://www.lightdash.com/start
+            theme: dark
+            background: theme
+publication:
+  isDefault: true
+  groups: []
+  roles: []
