@@ -43,6 +43,12 @@ metricQuery:
     dimensions:
       and:
       - id: a7c40c03-520a-5374-9db1-9b72aedb2b2b
+        operator: equals
+        target:
+          fieldId: dim_counties_is_current_geography
+        values:
+        - true
+      - id: aabfc86f-365a-5174-abae-e481abf0fcf3
         operator: notNull
         target:
           fieldId: fct_county_poverty_poverty_quintile

@@ -1,0 +1,66 @@
+chartConfig:
+  config:
+    dataAppVizSlug: big-number-with-sparkline-trend
+    dataAppVizVersion: 1
+    fieldMapping:
+      time: fct_inpatient_hospital_years_year_date_year
+      value: fct_inpatient_hospital_years_total_estimated_readmission_penalty
+    optionValues:
+      colorSparklineByTrend: false
+      comparisonDecimals: 2
+      comparisonFormat: percentage
+      comparisonLabel: on the year before
+      comparisonSource: previousPeriod
+      flipColors: true
+      label: Readmission penalties (upper estimate), {fct_inpatient_hospital_years_year_date_year}
+      labelTransform: none
+      showCardBorder: false
+      showCardShadow: false
+      sparklineColor: '#d64545'
+      valueAggregation: latest
+  type: data_app_viz
+contentType: chart
+dashboardSlug: what-penalties-cost
+description: 'Roughly what Medicare kept back from hospitals for excess readmissions in the newest year
+  with both payments and penalties, against the year before. About $3.1bn across 2019 to 2024. The dollar
+  figure is an upper estimate: each hospital''s Medicare inpatient payments in calendar year N times its
+  penalty for fiscal year N. CMS applies the cut only to "base operating diagnosis-related group payments",
+  which leave out the outlier, teaching, low-income and capital payments counted here, and the fiscal
+  year runs October to September. Medicare inpatient payments are from the CMS Medicare Inpatient Hospitals
+  files: Original Medicare stays at general (IPPS) hospitals, by calendar year, joined to the readmission
+  penalties on hospital and year in the semantic layer.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_inpatient_hospital_years_year_date_year
+  exploreName: fct_inpatient_hospital_years
+  filters:
+    dimensions:
+      and:
+      - id: e6fa225b-2aa9-5dc1-9b71-1d4f52329ffa
+        operator: equals
+        target:
+          fieldId: fct_inpatient_hospital_years_in_readmissions_programme
+        values:
+        - true
+      id: 23381774-161a-5c88-87e7-0cc54b5bb5a6
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_inpatient_hospital_years_total_estimated_readmission_penalty
+  sorts:
+  - descending: true
+    fieldId: fct_inpatient_hospital_years_year_date_year
+  tableCalculations: []
+  timezone: project_timezone
+name: Estimated readmission penalties, latest year
+slug: estimated-penalties-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_inpatient_hospital_years_year_date_year
+  - fct_inpatient_hospital_years_total_estimated_readmission_penalty
+tableName: fct_inpatient_hospital_years
+verification: null
+version: 1

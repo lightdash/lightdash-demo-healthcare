@@ -33,11 +33,17 @@ metricQuery:
     dimensions:
       and:
       - id: 6c497cb9-e8f3-54b1-8f7d-5fb876387c31
+        operator: equals
+        target:
+          fieldId: dim_counties_is_current_geography
+        values:
+        - true
+      - id: 4a079bfc-0219-5768-a3cc-eba36468fdd1
         operator: notNull
         target:
           fieldId: fct_county_medicare_readmission_rate_pct
         values: []
-      - id: 4a079bfc-0219-5768-a3cc-eba36468fdd1
+      - id: 8b0b28e7-bac5-52b3-aa53-7c6ef94f8b71
         operator: notNull
         target:
           fieldId: fct_county_health_profile_copd_pct

@@ -42,6 +42,12 @@ metricQuery:
     dimensions:
       and:
       - id: 9e5c627f-6455-572a-ae41-e4f46c3d4284
+        operator: equals
+        target:
+          fieldId: dim_counties_is_current_geography
+        values:
+        - true
+      - id: ae189077-97b7-5d9b-bd11-b58e67581fce
         operator: notNull
         target:
           fieldId: fct_county_outcomes_primary_care_quintile

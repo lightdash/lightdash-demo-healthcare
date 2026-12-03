@@ -1,0 +1,68 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_inpatient_drgs_drg_discharges
+      splitBy: fct_inpatient_drgs_condition_group
+      x: fct_inpatient_drgs_year_date_year
+    optionValues:
+      legendPosition: top
+      lineWidth: 2.5
+      m1Name: Medicare stays
+      seriesType: line
+      showLegend: true
+      showSymbols: true
+      splitColorGroups: Heart failure=heart failure=#d64545; Pneumonia=pneumonia=#1f6f8b; COPD=copd=#f2a600;
+        Heart attack=heart attack=#6a4ce2; Hip or knee replacement=hip=#00a37a; Heart bypass surgery=heart
+        bypass=#8d6e63
+      xAxisType: category
+      xName: Year
+      yName: Medicare stays
+  type: data_app_viz
+contentType: chart
+dashboardSlug: what-penalties-cost
+description: 'Original Medicare hospital stays in the same diagnosis groups. Stays have fallen as more
+  people joined Medicare Advantage, which these files do not cover, as COVID-19 kept people away in 2020,
+  and, for COPD, as more patients were coded to other groups. Medicare inpatient payments are from the
+  CMS Medicare Inpatient Hospitals files: Original Medicare stays at general (IPPS) hospitals, by calendar
+  year, joined to the readmission penalties on hospital and year in the semantic layer.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_inpatient_drgs_year_date_year
+  - fct_inpatient_drgs_condition_group
+  exploreName: fct_inpatient_drgs
+  filters:
+    dimensions:
+      and:
+      - id: 20cfb5f9-a60c-530b-817e-acd4f2df07d3
+        operator: equals
+        target:
+          fieldId: fct_inpatient_drgs_condition_group
+        values:
+        - Heart failure
+        - Pneumonia (simple)
+        - COPD
+      id: 05bb4d60-0b70-5c84-ad0f-004bba69e36f
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_inpatient_drgs_drg_discharges
+  sorts:
+  - descending: false
+    fieldId: fct_inpatient_drgs_year_date_year
+  tableCalculations: []
+  timezone: project_timezone
+name: Medicare stays for heart failure, pneumonia and COPD, since 2013
+slug: stays-by-condition
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_inpatient_drgs_year_date_year
+  - fct_inpatient_drgs_condition_group
+  - fct_inpatient_drgs_drg_discharges
+tableName: fct_inpatient_drgs
+verification: null
+version: 1

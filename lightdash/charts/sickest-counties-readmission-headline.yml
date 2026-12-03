@@ -23,6 +23,12 @@ metricQuery:
       - id: 980311f9-c078-5443-9423-b092a6f2c164
         operator: equals
         target:
+          fieldId: dim_counties_is_current_geography
+        values:
+        - true
+      - id: cfed7a7f-72b0-584e-b4e2-ffd28560633d
+        operator: equals
+        target:
           fieldId: fct_county_health_profile_chronic_illness_quintile
         values:
         - 5

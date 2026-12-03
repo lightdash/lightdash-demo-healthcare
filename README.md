@@ -68,6 +68,7 @@ make upload                                  # upload charts and dashboards
 | `cms_spending_per_patient` | Medicare spending per patient against the national median |
 | `cms_hac_program` | Hospital-Acquired Condition Reduction Program: safety and infection scores and the 1% cut, newest fiscal year |
 | `cms_value_based_purchasing` | Hospital Value-Based Purchasing Total Performance Score and its four parts, newest fiscal year |
+| `cms_medicare_inpatient` | Medicare Inpatient Hospitals, by Provider and Service (`cms_inpatient_by_provider_service`, one row per year, hospital and DRG) and by Provider (`cms_inpatient_by_provider`, one row per year and hospital, all stays): Original Medicare stays at general (IPPS) hospitals, discharges and payments, each calendar year from 2013, from data.cms.gov (one CSV per year, about 40 MB each). Added 2026-12-03 at Josh's decision, beside the Charges half, which is untouched |
 
 The last nine come from the CMS Provider Data Catalog and share one loader, `loaders/sources/cms_provider_data.py`. Their raw tables keep every column as text, because CMS writes "Not Available" and footnote codes into number columns.
 
@@ -97,6 +98,8 @@ These live in `models/readmissions`.
 | `fct_hospital_measures` | Hospital and quality measure, for the 34 measures in `seeds/measure_catalogue.csv` |
 | `fct_hac_program` | Hospital and fiscal year, from the first load (CMS publishes only the newest year) |
 | `fct_value_based_purchasing` | Hospital and fiscal year, from the first load |
+| `fct_inpatient_hospital_years` | Hospital and calendar year, 2013 on: Medicare inpatient payments, and the readmission penalty in dollars (upper estimate) |
+| `fct_inpatient_drgs` | Hospital, calendar year and DRG, 2013 on, with the programme condition each DRG is closest to |
 | `dim_hospitals` | Hospital, with its county FIPS code |
 | `dim_counties` | County (the hub the county tables join through) |
 | `fct_county_health`, `fct_county_health_profile` | County and CDC PLACES measure; county, with 20 measures side by side |
@@ -105,7 +108,7 @@ These live in `models/readmissions`.
 | `fct_county_rankings`, `fct_county_outcomes` | County and CHR&R measure; county, with deaths and access to care side by side |
 | `data_sources` | Raw table, with licence and last load |
 
-Readmission penalties joins the other two programmes in the semantic layer on `hospital_year_id` (hospital number and fiscal year), one-to-one, so any readmission chart can be cut by the hospital-acquired condition cut or the value-based purchasing score. It also joins the county tables, many-to-one, on the hospital's county FIPS code; the yearly ones join on their newest year only. `dim_counties` joins the same county tables one-to-one, for county-level charts.
+Readmission penalties joins the other two programmes, and the Medicare inpatient payments of the calendar year of the same number, in the semantic layer on `hospital_year_id` (hospital number and year), one-to-one, so any readmission chart can be cut by the hospital-acquired condition cut or the value-based purchasing score. It also joins the county tables, many-to-one, on the hospital's county FIPS code; the yearly ones join on their newest year only. `dim_counties` joins the same county tables one-to-one, for county-level charts.
 
 Hospitals are placed in a county by `stg_hospital_counties`: the county name CMS lists is matched to the Census list within the state (5,371 of 5,435 hospitals); where it does not match, as with misspellings, the county holding most of the hospital's ZIP code is used (24); and hospitals in independent cities such as Baltimore, St. Louis and Richmond, which CMS often lists under the surrounding county, are placed in the city (40). Every hospital is placed. The test `tests/dbt/hospital_county_match_rate.sql` fails if fewer than 99.5% are placed, or fewer than 97% by name. `docs/data-roadmap.md` lists the open datasets that could join next.
 
@@ -113,12 +116,13 @@ To show another Care Compare measure, add a row to `measure_catalogue.csv` with 
 
 ## Readmissions: content
 
-Five dashboards in the "US Hospitals" space: Readmission penalties, Three quality programmes, Compare a hospital, Where patients come from, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each. Leave the `vite` pin in `customizable-cartesian-chart` alone: Lightdash builds chart types with its own pin and checks the lock file against it, so a lock file made for another version does not build.
+Six dashboards in the "US Hospitals" space: Readmission penalties, Three quality programmes, Compare a hospital, Where patients come from, What penalties cost, and About the data. The chart and dashboard files in `lightdash/charts` and `lightdash/dashboards` are written by `lightdash/build_content.py` (`uv run python lightdash/build_content.py`), so change the script, not the files. `make upload` needs Node 24. The two custom chart types in `lightdash/chart-types` are uploaded with `lightdash upload --chart-types-only --allow-custom-dependencies`; charts pin version 1 of each. Leave the `vite` pin in `customizable-cartesian-chart` alone: Lightdash builds chart types with its own pin and checks the lock file against it, so a lock file made for another version does not build.
 
 ## Readmissions: data notes
 
 - The penalty is worked out as one minus the payment adjustment factor. The workbooks have a "payment reduction percentage" column from 2022, but its unit changes from year to year, so it is not used.
-- The data has no dollar amounts. A hospital's loss in dollars depends on its Medicare inpatient payments, which CMS does not publish in these files.
+- The penalty files have no dollar amounts. `fct_inpatient_hospital_years` estimates them: the hospital's Medicare inpatient payments in calendar year N times its penalty for fiscal year N. CMS applies the cut only to base operating DRG payments, leaving out outlier, teaching (IME), low-income (DSH) and capital payments that are in the payment files, and its fiscal year runs October to September, so the figure is an upper estimate (about $3.1bn across 2019 to 2024).
+- The inpatient files leave out a hospital's DRGs with 10 or fewer stays, so `fct_inpatient_drgs` adds up to less than `fct_inpatient_hospital_years`, which counts every stay. They cover Original Medicare only, so stays fall as more people join Medicare Advantage.
 - Pneumonia was left out of fiscal year 2023, and the first half of 2020 is missing from the measurement windows that include it, because of COVID-19. Penalties fell that year.
 - Hospitals that have closed or merged are in the earlier penalty years but not on Care Compare today. They show as "Hospital 123456 (no longer listed)", with the state read from the hospital number.
 - The overall star rating on every penalty year's row is today's rating, not the rating at the time.
@@ -127,7 +131,7 @@ Five dashboards in the "US Hospitals" space: Readmission penalties, Three qualit
 - The HAC and value-based purchasing files on the Provider Data Catalog hold only the newest fiscal year (2026 when added), so their history builds up one year at a time from the first load. Past years are in the archived Provider Data releases.
 - About 120 hospitals scored for hospital-acquired conditions are not in the readmissions programme, most of them in Maryland. The joined charts start from readmission penalties, so they leave those hospitals out.
 - Maryland hospitals, critical access hospitals, and children's, psychiatric and veterans' hospitals are not in the readmissions programme, so they have quality measures but no penalty.
-- Connecticut replaced its eight counties with nine planning regions in 2022. CDC PLACES, SAIPE, SAHIE and Medicare Geographic Variation use the regions; USDA ERS and most CHR&R deaths and access measures still use the old counties. Hospitals carry both codes (`county_fips` and `county_fips_2022`, the latter found from the hospital's town) and each county table joins on the one its publisher uses. `dim_counties` lists both, so Connecticut appears twice there.
+- Connecticut replaced its eight counties with nine planning regions in 2022. CDC PLACES, SAIPE, SAHIE and Medicare Geographic Variation use the regions; USDA ERS and most CHR&R deaths and access measures still use the old counties. Hospitals carry both codes (`county_fips` and `county_fips_2022`, the latter found from the hospital's town) and each county table joins on the one its publisher uses. `dim_counties` lists both, so Connecticut appears twice there; `is_current_geography` is false for the old counties, every county-level chart filters on it, and the regions carry Connecticut's hospitals, so Connecticut counts once. Filter on it in any new county chart.
 - CDC PLACES leaves out a state that collected too few survey answers in a year: Kentucky and Pennsylvania are missing from most measures in the 2025 release, so they come from the 2024 release (survey year 2022). `survey_year` says which.
 - The ERS unemployment file runs a year behind SAIPE and SAHIE. CHR&R's figures cover earlier years than its release year (life expectancy is 2020 to 2022, for example).
 - `fct_county_clinicians` counts a clinician in every ZIP code they list a practice address in, and only clinicians enrolled in Medicare. Its primary care rate agrees only loosely with CHR&R's (which comes from the AMA Masterfile), so the dashboard uses CHR&R's.

@@ -1,0 +1,84 @@
+chartConfig:
+  config:
+    columns:
+      fct_inpatient_hospital_years_discharges:
+        name: Medicare stays
+        visible: true
+      fct_inpatient_hospital_years_estimated_readmission_penalty:
+        name: Estimated penalty (upper)
+        visible: true
+      fct_inpatient_hospital_years_hospital:
+        name: Hospital
+        visible: true
+      fct_inpatient_hospital_years_medicare_payments:
+        name: Medicare inpatient payments
+        visible: true
+      fct_readmission_penalties_overall_rating:
+        name: Star rating
+        visible: true
+      fct_readmission_penalties_penalty_pct:
+        name: Readmission penalty
+        visible: true
+    hideRowNumbers: true
+    showColumnCalculation: false
+    showResultsTotal: false
+    showTableNames: false
+  type: table
+contentType: chart
+dashboardSlug: what-penalties-cost
+description: 'The 25 hospitals that lost the most to readmission penalties in the newest calendar year,
+  by the upper estimate. A large hospital with a small penalty can lose more than a small hospital with
+  the largest one: AdventHealth Orlando''s estimate is about $8m in 2024. The dollar figure is an upper
+  estimate: each hospital''s Medicare inpatient payments in calendar year N times its penalty for fiscal
+  year N. CMS applies the cut only to "base operating diagnosis-related group payments", which leave out
+  the outlier, teaching, low-income and capital payments counted here, and the fiscal year runs October
+  to September.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_inpatient_hospital_years_hospital
+  - fct_inpatient_hospital_years_medicare_payments
+  - fct_inpatient_hospital_years_discharges
+  - fct_readmission_penalties_penalty_pct
+  - fct_inpatient_hospital_years_estimated_readmission_penalty
+  - fct_readmission_penalties_overall_rating
+  exploreName: fct_inpatient_hospital_years
+  filters:
+    dimensions:
+      and:
+      - id: 58349ff1-8331-5b7a-96a9-c1a851baf49a
+        operator: equals
+        target:
+          fieldId: fct_inpatient_hospital_years_is_latest_year
+        values:
+        - true
+      - id: ec8b827e-57a4-55bc-bad8-204730bd2d7e
+        operator: greaterThan
+        target:
+          fieldId: fct_inpatient_hospital_years_estimated_readmission_penalty
+        values:
+        - 0
+      id: bf7c6aaa-7124-52c7-a27b-f14dbb131e0c
+  limit: 25
+  metricOverrides: {}
+  metrics: []
+  sorts:
+  - descending: true
+    fieldId: fct_inpatient_hospital_years_estimated_readmission_penalty
+  tableCalculations: []
+  timezone: project_timezone
+name: The largest estimated penalties in dollars, latest year
+slug: largest-estimated-penalties
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_inpatient_hospital_years_hospital
+  - fct_inpatient_hospital_years_medicare_payments
+  - fct_inpatient_hospital_years_discharges
+  - fct_readmission_penalties_penalty_pct
+  - fct_inpatient_hospital_years_estimated_readmission_penalty
+  - fct_readmission_penalties_overall_rating
+tableName: fct_inpatient_hospital_years
+verification: null
+version: 1

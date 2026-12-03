@@ -50,5 +50,9 @@ sources:
         description: Medicare-enrolled clinicians counted by ZIP code and primary specialty.
       - name: chr_rankings
         description: County Health Rankings & Roadmaps measures not covered by the federal sources, long, one row per area and measure.
+      - name: cms_inpatient_by_provider_service
+        description: Medicare inpatient discharges and payments, one row per calendar year, hospital and DRG (DRGs with 10 or fewer discharges left out). Every column is text.
+      - name: cms_inpatient_by_provider
+        description: Medicare inpatient totals, one row per calendar year and hospital, all discharges. Every column is text.
       - name: _load_log
         description: One row per load attempt.

@@ -1,0 +1,77 @@
+chartConfig:
+  config:
+    columns:
+      fct_inpatient_hospital_years_discharges:
+        name: Medicare stays
+        visible: true
+      fct_inpatient_hospital_years_estimated_readmission_penalty:
+        name: Estimated penalty (upper)
+        visible: true
+      fct_inpatient_hospital_years_hospital:
+        name: Hospital
+        visible: true
+      fct_inpatient_hospital_years_medicare_payments:
+        name: Medicare inpatient payments
+        visible: true
+      fct_readmission_penalties_overall_rating:
+        name: Star rating
+        visible: true
+      fct_readmission_penalties_penalty_pct:
+        name: Readmission penalty
+        visible: true
+    hideRowNumbers: true
+    showColumnCalculation: false
+    showResultsTotal: false
+    showTableNames: false
+  type: table
+contentType: chart
+dashboardSlug: what-penalties-cost
+description: 'The 25 general hospitals with the largest Original Medicare inpatient payments in the newest
+  calendar year, with their readmission penalty for the fiscal year of the same number and its estimated
+  dollar value. NewYork-Presbyterian received about $865m in 2024. The dollar figure is an upper estimate:
+  each hospital''s Medicare inpatient payments in calendar year N times its penalty for fiscal year N.
+  CMS applies the cut only to "base operating diagnosis-related group payments", which leave out the outlier,
+  teaching, low-income and capital payments counted here, and the fiscal year runs October to September.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_inpatient_hospital_years_hospital
+  - fct_inpatient_hospital_years_medicare_payments
+  - fct_inpatient_hospital_years_discharges
+  - fct_readmission_penalties_penalty_pct
+  - fct_inpatient_hospital_years_estimated_readmission_penalty
+  - fct_readmission_penalties_overall_rating
+  exploreName: fct_inpatient_hospital_years
+  filters:
+    dimensions:
+      and:
+      - id: aebbf307-68d8-55e2-87c3-36adb269a197
+        operator: equals
+        target:
+          fieldId: fct_inpatient_hospital_years_is_latest_year
+        values:
+        - true
+      id: d97a6083-55f3-559f-814d-500f0115a061
+  limit: 25
+  metricOverrides: {}
+  metrics: []
+  sorts:
+  - descending: true
+    fieldId: fct_inpatient_hospital_years_medicare_payments
+  tableCalculations: []
+  timezone: project_timezone
+name: The hospitals Medicare pays most, and their penalties, latest year
+slug: largest-medicare-hospitals
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_inpatient_hospital_years_hospital
+  - fct_inpatient_hospital_years_medicare_payments
+  - fct_inpatient_hospital_years_discharges
+  - fct_readmission_penalties_penalty_pct
+  - fct_inpatient_hospital_years_estimated_readmission_penalty
+  - fct_readmission_penalties_overall_rating
+tableName: fct_inpatient_hospital_years
+verification: null
+version: 1

@@ -1,0 +1,190 @@
+config:
+  isAddFilterDisabled: false
+  isDateZoomDisabled: true
+contentType: dashboard
+description: Medicare inpatient payments to every general hospital since 2013, joined to the readmission
+  penalties to put a dollar figure on them.
+filters:
+  dimensions:
+  - label: State
+    operator: equals
+    required: false
+    singleValue: false
+    target:
+      fieldId: fct_inpatient_hospital_years_state
+      tableName: fct_inpatient_hospital_years
+    tileTargets:
+      estimated-penalties-by-year:
+        fieldId: fct_inpatient_hospital_years_state
+        tableName: fct_inpatient_hospital_years
+      estimated-penalties-headline:
+        fieldId: fct_inpatient_hospital_years_state
+        tableName: fct_inpatient_hospital_years
+      largest-estimated-penalties:
+        fieldId: fct_inpatient_hospital_years_state
+        tableName: fct_inpatient_hospital_years
+      largest-medicare-hospitals:
+        fieldId: fct_inpatient_hospital_years_state
+        tableName: fct_inpatient_hospital_years
+      medicare-inpatient-payments-headline:
+        fieldId: fct_inpatient_hospital_years_state
+        tableName: fct_inpatient_hospital_years
+      payment-per-discharge-by-condition:
+        fieldId: fct_inpatient_drgs_state
+        tableName: fct_inpatient_drgs
+      penalty-share-headline:
+        fieldId: fct_inpatient_hospital_years_state
+        tableName: fct_inpatient_hospital_years
+      stays-by-condition:
+        fieldId: fct_inpatient_drgs_state
+        tableName: fct_inpatient_drgs
+    values: []
+  metrics: []
+  tableCalculations: []
+name: What penalties cost
+ownerEmail: josh@lightdash.com
+slug: what-penalties-cost
+spaceSlug: us-hospitals
+tabs: []
+tiles:
+- h: 5
+  properties:
+    content: 'Medicare pays general hospitals about $105bn to $115bn a year for Original Medicare inpatient
+      stays. This page puts a dollar figure on the readmission penalties by joining each hospital''s yearly
+      Medicare payments, from the CMS Medicare Inpatient Hospitals files, to its penalty on hospital and
+      year in the semantic layer. **Across 2019 to 2024 the penalties come to roughly $3.1bn**, between
+      a third and a half of one percent of what Medicare paid those hospitals.
+
+
+      The dollar figures are upper estimates: CMS cuts only the base operating part of each payment, which
+      leaves out outlier, teaching, low-income and capital payments, and its fiscal year runs October
+      to September while the payment files run January to December. **Choose one or more states at the
+      top** to narrow every tile.
+
+
+      [Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view)
+      · [Compare a hospital](../compare-a-hospital/view) · [Where patients come from](../where-patients-come-from/view)
+      · [What penalties cost](../what-penalties-cost/view) · [About the data](../about-the-data/view)'
+    hideFrame: false
+    title: What the penalties cost
+  tabSlug: null
+  type: markdown
+  w: 36
+  x: 0
+  y: 0
+- h: 5
+  properties:
+    chartName: Estimated readmission penalties, latest year
+    chartSlug: estimated-penalties-headline
+    hideTitle: false
+    title: Readmission penalties (upper estimate)
+  tabSlug: null
+  tileSlug: estimated-penalties-headline
+  type: saved_chart
+  w: 12
+  x: 0
+  y: 5
+- h: 5
+  properties:
+    chartName: Penalties as a share of Medicare inpatient payments, latest year
+    chartSlug: penalty-share-headline
+    hideTitle: false
+    title: Share of Medicare inpatient payments
+  tabSlug: null
+  tileSlug: penalty-share-headline
+  type: saved_chart
+  w: 12
+  x: 12
+  y: 5
+- h: 5
+  properties:
+    chartName: Medicare inpatient payments to general hospitals, latest year
+    chartSlug: medicare-inpatient-payments-headline
+    hideTitle: false
+    title: Medicare inpatient payments
+  tabSlug: null
+  tileSlug: medicare-inpatient-payments-headline
+  type: saved_chart
+  w: 12
+  x: 24
+  y: 5
+- h: 9
+  properties:
+    chartName: Estimated readmission penalties, each year since 2019
+    chartSlug: estimated-penalties-by-year
+    hideTitle: false
+    title: Estimated penalties, each year
+  tabSlug: null
+  tileSlug: estimated-penalties-by-year
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 10
+- h: 1
+  properties:
+    showDivider: false
+    text: What do the penalised conditions cost?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 19
+- h: 9
+  properties:
+    chartName: What Medicare pays per stay for heart failure, pneumonia and COPD, since 2013
+    chartSlug: payment-per-discharge-by-condition
+    hideTitle: false
+    title: Medicare payment per stay
+  tabSlug: null
+  tileSlug: payment-per-discharge-by-condition
+  type: saved_chart
+  w: 18
+  x: 0
+  y: 20
+- h: 9
+  properties:
+    chartName: Medicare stays for heart failure, pneumonia and COPD, since 2013
+    chartSlug: stays-by-condition
+    hideTitle: false
+    title: Medicare stays
+  tabSlug: null
+  tileSlug: stays-by-condition
+  type: saved_chart
+  w: 18
+  x: 18
+  y: 20
+- h: 1
+  properties:
+    showDivider: false
+    text: Who loses the most?
+  tabSlug: null
+  type: heading
+  w: 36
+  x: 0
+  y: 29
+- h: 12
+  properties:
+    chartName: The largest estimated penalties in dollars, latest year
+    chartSlug: largest-estimated-penalties
+    hideTitle: false
+    title: The largest estimated penalties
+  tabSlug: null
+  tileSlug: largest-estimated-penalties
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 30
+- h: 12
+  properties:
+    chartName: The hospitals Medicare pays most, and their penalties, latest year
+    chartSlug: largest-medicare-hospitals
+    hideTitle: false
+    title: The hospitals Medicare pays most
+  tabSlug: null
+  tileSlug: largest-medicare-hospitals
+  type: saved_chart
+  w: 36
+  x: 0
+  y: 42
+verification: null
+version: 1
