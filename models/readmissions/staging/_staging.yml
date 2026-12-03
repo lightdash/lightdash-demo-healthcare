@@ -236,6 +236,13 @@ models:
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [fips, measure_id]
+    columns:
+      - name: fips
+        description: Five-digit county FIPS code.
+      - name: measure_id
+        description: CDC's short code for the measure.
+      - name: age_adjusted_pct
+        description: Age-adjusted share of adults, in percent.
   - name: stg_saipe
     description: Census SAIPE poverty and income, one row per county and year.
     columns:
@@ -271,6 +278,13 @@ models:
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           combination_of_columns: [zip5, state, primary_specialty]
+    columns:
+      - name: zip5
+        description: Five-digit ZIP code of the practice address.
+      - name: specialty_group
+        description: The group the primary specialty falls in.
+      - name: clinicians
+        description: Distinct clinicians with a practice address in the ZIP code.
   - name: stg_county_rankings
     description: County Health Rankings & Roadmaps, one row per county and measure.
     columns:
