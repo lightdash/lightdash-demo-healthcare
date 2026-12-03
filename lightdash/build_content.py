@@ -26,6 +26,9 @@ def flt(slug, rules):
 
 
 def chart(slug, name, desc, table, dims, metrics, config, dash, rules=(), sorts=(), limit=500):
+    if table == "dim_counties":
+        # Connecticut is in the county hub twice, as its 2020 counties and its 2022 planning regions; count it once.
+        rules = [("dim_counties_is_current_geography", "equals", [True]), *rules]
     doc = {
         "chartConfig": config, "contentType": "chart", "dashboardSlug": dash, "description": desc,
         "metricQuery": {"additionalMetrics": [], "customDimensions": [], "dimensions": dims, "exploreName": table,
@@ -403,6 +406,71 @@ chart("healthiest-counties-hospitals", "Hospitals in the healthiest counties",
       "The 50 hospitals in the readmissions programme whose counties have the fewest adults with COPD, with the same county and hospital figures." + CHRR,
       RP, list(COUNTY_TABLE), [], table(COUNTY_TABLE), D5, rules=[LATEST, HAS_HEALTH], sorts=[(HP + "copd_pct", False), (P + "hospital", False)], limit=50)
 
+# ---------- Dashboard 6: what the penalties cost ----------
+D6 = "what-penalties-cost"
+IH, ID = "fct_inpatient_hospital_years", "fct_inpatient_drgs"
+I, IDG = IH + "_", ID + "_"
+IYEAR, DYEAR = I + "year_date_year", IDG + "year_date_year"
+PROGRAMME_YEARS = (I + "in_readmissions_programme", "equals", [True])
+INPATIENT = (" Medicare inpatient payments are from the CMS Medicare Inpatient Hospitals files: Original Medicare stays at general (IPPS) hospitals, by calendar year,"
+             " joined to the readmission penalties on hospital and year in the semantic layer.")
+UPPER = (" The dollar figure is an upper estimate: each hospital's Medicare inpatient payments in calendar year N times its penalty for fiscal year N."
+         " CMS applies the cut only to \"base operating diagnosis-related group payments\", which leave out the outlier, teaching, low-income and capital payments counted here,"
+         " and the fiscal year runs October to September.")
+PENALISED_CONDITIONS = (IDG + "condition_group", "equals", ["Heart failure", "Pneumonia (simple)", "COPD"])
+
+chart("estimated-penalties-headline", "Estimated readmission penalties, latest year",
+      "Roughly what Medicare kept back from hospitals for excess readmissions in the newest year with both payments and penalties, against the year before. About $3.1bn across 2019 to 2024." + UPPER + INPATIENT,
+      IH, [IYEAR], [I + "total_estimated_readmission_penalty"],
+      headline(I + "total_estimated_readmission_penalty", IYEAR, "Readmission penalties (upper estimate), {" + IYEAR + "}", "on the year before", fmt="percentage", color=RED),
+      D6, rules=[PROGRAMME_YEARS], sorts=[(IYEAR, True)])
+chart("medicare-inpatient-payments-headline", "Medicare inpatient payments to general hospitals, latest year",
+      "What Original Medicare paid general hospitals for inpatient stays in the newest calendar year CMS has published, against the year before. The line runs from 2013." + INPATIENT,
+      IH, [IYEAR], [I + "total_medicare_payments"],
+      headline(I + "total_medicare_payments", IYEAR, "Medicare inpatient payments, {" + IYEAR + "}", "on the year before", fmt="percentage", color=INK, flipColors=False),
+      D6, sorts=[(IYEAR, True)])
+chart("penalty-share-headline", "Penalties as a share of Medicare inpatient payments, latest year",
+      "The estimated penalties over the Medicare inpatient payments of the hospitals in the programme." + UPPER,
+      IH, [IYEAR], [I + "penalised_payment_share"],
+      headline(I + "penalised_payment_share", IYEAR, "Of Medicare inpatient payments, {" + IYEAR + "}", "points on the year before", color=AMBER),
+      D6, rules=[PROGRAMME_YEARS], sorts=[(IYEAR, True)])
+
+chart("estimated-penalties-by-year", "Estimated readmission penalties, each year since 2019",
+      "The bars are the estimated dollars cut from hospitals for excess readmissions; the line is that as a share of the Medicare inpatient payments of the hospitals in the programme. "
+      "The penalties fell by about a third in 2023, when CMS left pneumonia out of the measures and dropped the first half of 2020 from the measurement window because of COVID-19." + UPPER + INPATIENT,
+      IH, [IYEAR], [I + "total_estimated_readmission_penalty", I + "penalised_payment_share"],
+      cart(IYEAR, [I + "total_estimated_readmission_penalty", I + "penalised_payment_share"], seriesType="bar", m2Type="line", dualAxis=True, m2Right=True, showDataLabels=True,
+           showLegend=True, legendPosition="top", m1Color=RED, m2Color=INK, m1Name="Estimated penalties", m2Name="Share of Medicare inpatient payments", xAxisType="category",
+           xName="Year", yName="Estimated penalties ($)", yRightName="Share of payments (%)", barBorderRadius=4),
+      D6, rules=[PROGRAMME_YEARS], sorts=[(IYEAR, False)])
+chart("payment-per-discharge-by-condition", "What Medicare pays per stay for heart failure, pneumonia and COPD, since 2013",
+      "Medicare's average payment per hospital stay in the diagnosis groups closest to three of the conditions the readmissions programme measures (heart failure DRGs 291 to 293, simple pneumonia 193 to 195, COPD 190 to 192), "
+      "across all general hospitals. A heart failure stay cost Medicare about $10,000 in 2024, nearly 40% more than in 2013. "
+      "CMS leaves out a hospital's groups with 10 or fewer stays, and picks the programme's own patients by diagnosis, so these groups are a guide to its conditions, not the same thing." + INPATIENT,
+      ID, [DYEAR, IDG + "condition_group"], [IDG + "drg_medicare_payment_per_discharge"],
+      cart(DYEAR, IDG + "drg_medicare_payment_per_discharge", IDG + "condition_group", seriesType="line", lineWidth=2.5, showSymbols=True, showLegend=True, legendPosition="top",
+           splitColorGroups=CONDITION_COLOURS, xAxisType="category", xName="Year", yName="Medicare payment per stay ($)", m1Name="Medicare payment per stay"),
+      D6, rules=[PENALISED_CONDITIONS], sorts=[(DYEAR, False)], limit=500)
+chart("stays-by-condition", "Medicare stays for heart failure, pneumonia and COPD, since 2013",
+      "Original Medicare hospital stays in the same diagnosis groups. Stays have fallen as more people joined Medicare Advantage, which these files do not cover, as COVID-19 kept people away in 2020, "
+      "and, for COPD, as more patients were coded to other groups." + INPATIENT,
+      ID, [DYEAR, IDG + "condition_group"], [IDG + "drg_discharges"],
+      cart(DYEAR, IDG + "drg_discharges", IDG + "condition_group", seriesType="line", lineWidth=2.5, showSymbols=True, showLegend=True, legendPosition="top",
+           splitColorGroups=CONDITION_COLOURS, xAxisType="category", xName="Year", yName="Medicare stays", m1Name="Medicare stays"),
+      D6, rules=[PENALISED_CONDITIONS], sorts=[(DYEAR, False)], limit=500)
+
+PAY_TABLE = {I + "hospital": "Hospital", I + "medicare_payments": "Medicare inpatient payments", I + "discharges": "Medicare stays", P + "penalty_pct": "Readmission penalty",
+             I + "estimated_readmission_penalty": "Estimated penalty (upper)", P + "overall_rating": "Star rating"}
+chart("largest-medicare-hospitals", "The hospitals Medicare pays most, and their penalties, latest year",
+      "The 25 general hospitals with the largest Original Medicare inpatient payments in the newest calendar year, with their readmission penalty for the fiscal year of the same number and its estimated dollar value. "
+      "NewYork-Presbyterian received about $865m in 2024." + UPPER,
+      IH, list(PAY_TABLE), [], table(PAY_TABLE), D6, rules=[(I + "is_latest_year", "equals", [True])], sorts=[(I + "medicare_payments", True)], limit=25)
+chart("largest-estimated-penalties", "The largest estimated penalties in dollars, latest year",
+      "The 25 hospitals that lost the most to readmission penalties in the newest calendar year, by the upper estimate. A large hospital with a small penalty can lose more than a small hospital with the largest one: "
+      "AdventHealth Orlando's estimate is about $8m in 2024." + UPPER,
+      IH, list(PAY_TABLE), [], table(PAY_TABLE), D6, rules=[(I + "is_latest_year", "equals", [True]), (I + "estimated_readmission_penalty", "greaterThan", [0])],
+      sorts=[(I + "estimated_readmission_penalty", True)], limit=25)
+
 # ---------- Dashboard 3: about the data ----------
 DS = "data_sources_"
 SOURCE_COLUMNS = {DS + "source_name": "Source", DS + "table_name": "Table", DS + "publisher": "Publisher", DS + "licence": "Licence", DS + "edition": "Edition loaded",
@@ -461,7 +529,7 @@ class Dash:
 
 
 LINKS = ("[Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view) · [Compare a hospital](../compare-a-hospital/view) · "
-         "[Where patients come from](../where-patients-come-from/view) · [About the data](../about-the-data/view)")
+         "[Where patients come from](../where-patients-come-from/view) · [What penalties cost](../what-penalties-cost/view) · [About the data](../about-the-data/view)")
 
 d = Dash()
 d.md("Who pays for readmissions", "When a Medicare patient is back in hospital within 30 days of going home, Medicare counts it against the hospital that discharged them. Each year it works out which hospitals had more of these readmissions than expected and cuts their payments for the whole of the next year, by up to 3%. "
@@ -536,13 +604,30 @@ d.save(D5, "Where patients come from", "Every hospital joined to its county's he
        [{"label": "State", "operator": "equals", "target": {"fieldId": DC + "_state", "tableName": DC}, "tileTargets": d.targets("state"), "values": [], "singleValue": False, "required": False}])
 
 d = Dash()
+d.md("What the penalties cost", "Medicare pays general hospitals about $105bn to $115bn a year for Original Medicare inpatient stays. This page puts a dollar figure on the readmission penalties by joining each hospital's yearly Medicare payments, "
+     "from the CMS Medicare Inpatient Hospitals files, to its penalty on hospital and year in the semantic layer. **Across 2019 to 2024 the penalties come to roughly $3.1bn**, between a third and a half of one percent of what Medicare paid those hospitals.\n\n"
+     "The dollar figures are upper estimates: CMS cuts only the base operating part of each payment, which leaves out outlier, teaching, low-income and capital payments, and its fiscal year runs October to September while the payment files run January to December. "
+     "**Choose one or more states at the top** to narrow every tile.\n\n" + LINKS, 5)
+d.row(5, ("estimated-penalties-headline", "Readmission penalties (upper estimate)", 12), ("penalty-share-headline", "Share of Medicare inpatient payments", 12),
+      ("medicare-inpatient-payments-headline", "Medicare inpatient payments", 12))
+d.row(9, ("estimated-penalties-by-year", "Estimated penalties, each year", 36))
+d.heading("What do the penalised conditions cost?")
+d.row(9, ("payment-per-discharge-by-condition", "Medicare payment per stay", 18), ("stays-by-condition", "Medicare stays", 18))
+d.heading("Who loses the most?")
+d.row(12, ("largest-estimated-penalties", "The largest estimated penalties", 36))
+d.row(12, ("largest-medicare-hospitals", "The hospitals Medicare pays most", 36))
+d.save(D6, "What penalties cost", "Medicare inpatient payments to every general hospital since 2013, joined to the readmission penalties to put a dollar figure on them.",
+       [{"label": "State", "operator": "equals", "target": {"fieldId": I + "state", "tableName": IH}, "tileTargets": d.targets("state"), "values": [], "singleValue": False, "required": False}])
+
+d = Dash()
 d.md("About this project", "The hospital data is published by the Centers for Medicare & Medicaid Services (CMS), the US government agency that runs Medicare. Penalties come from the supplemental data file CMS publishes each August with its hospital payment rule. "
      "Quality measures and hospital details come from the [Provider Data Catalog](https://data.cms.gov/provider-data/topics/hospitals) behind Medicare's Care Compare site, which CMS refreshes about four times a year. The hospital-acquired condition and value-based purchasing scores come from the same catalogue, which holds only the newest fiscal year of each. The loaders check each source for a new edition and reload it.\n\n"
      "**How the sources join.** Every table carries the hospital's CMS Certification Number. Readmission penalties joins the hospital-acquired condition and value-based purchasing programmes on hospital and fiscal year in the semantic layer, so they can be compared hospital by hospital.\n\n"
+     "**Medicare payments.** The [Medicare Inpatient Hospitals](https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider-and-service) files give what Original Medicare paid each general hospital for inpatient stays, each calendar year from 2013, in total and by diagnosis related group (DRG). They join the readmission penalties on hospital and year, calendar year N against fiscal year N, to put an upper estimate on each penalty in dollars.\n\n"
      "**County context.** Hospitals are placed in a county by the county name CMS lists, or by their ZIP code where the name does not match, and joined in the semantic layer to county tables from CDC PLACES (adult health), "
      "Census SAIPE (poverty and income) and SAHIE (health insurance), USDA ERS (unemployment from the Bureau of Labor Statistics, how rural each county is, and education), CMS Medicare Geographic Variation (Medicare use and spending), "
      "the CMS Doctors and Clinicians file (clinicians per head) and the Census county, ZIP code and Connecticut town lists. All of these are US government works in the public domain. "
-     "Connecticut swapped its eight counties for nine planning regions in 2022; each county table joins on the boundaries its publisher uses.\n\n"
+     "Connecticut swapped its eight counties for nine planning regions in 2022; each county table joins on the boundaries its publisher uses, and county charts count Connecticut once, through its regions.\n\n"
      "**County Health Rankings & Roadmaps** supplies life expectancy, deaths, preventable hospital stays, doctors, dentists and mental health providers per head, and social and environmental measures. "
      "It is not openly licensed: its [terms](https://www.countyhealthrankings.org/terms-use) allow personal and non-profit use only without written consent, and it is included here by decision of 3 December 2026. "
      "Cite it as: University of Wisconsin Population Health Institute. County Health Rankings & Roadmaps. www.countyhealthrankings.org.\n\n"

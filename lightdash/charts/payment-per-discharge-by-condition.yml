@@ -1,0 +1,71 @@
+chartConfig:
+  config:
+    dataAppVizSlug: customizable-cartesian-chart
+    dataAppVizVersion: 1
+    fieldMapping:
+      m1: fct_inpatient_drgs_drg_medicare_payment_per_discharge
+      splitBy: fct_inpatient_drgs_condition_group
+      x: fct_inpatient_drgs_year_date_year
+    optionValues:
+      legendPosition: top
+      lineWidth: 2.5
+      m1Name: Medicare payment per stay
+      seriesType: line
+      showLegend: true
+      showSymbols: true
+      splitColorGroups: Heart failure=heart failure=#d64545; Pneumonia=pneumonia=#1f6f8b; COPD=copd=#f2a600;
+        Heart attack=heart attack=#6a4ce2; Hip or knee replacement=hip=#00a37a; Heart bypass surgery=heart
+        bypass=#8d6e63
+      xAxisType: category
+      xName: Year
+      yName: Medicare payment per stay ($)
+  type: data_app_viz
+contentType: chart
+dashboardSlug: what-penalties-cost
+description: 'Medicare''s average payment per hospital stay in the diagnosis groups closest to three of
+  the conditions the readmissions programme measures (heart failure DRGs 291 to 293, simple pneumonia
+  193 to 195, COPD 190 to 192), across all general hospitals. A heart failure stay cost Medicare about
+  $10,000 in 2024, nearly 40% more than in 2013. CMS leaves out a hospital''s groups with 10 or fewer
+  stays, and picks the programme''s own patients by diagnosis, so these groups are a guide to its conditions,
+  not the same thing. Medicare inpatient payments are from the CMS Medicare Inpatient Hospitals files:
+  Original Medicare stays at general (IPPS) hospitals, by calendar year, joined to the readmission penalties
+  on hospital and year in the semantic layer.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_inpatient_drgs_year_date_year
+  - fct_inpatient_drgs_condition_group
+  exploreName: fct_inpatient_drgs
+  filters:
+    dimensions:
+      and:
+      - id: 3b281543-afe2-542c-9983-74f4fdf9e730
+        operator: equals
+        target:
+          fieldId: fct_inpatient_drgs_condition_group
+        values:
+        - Heart failure
+        - Pneumonia (simple)
+        - COPD
+      id: 7efa8efc-9307-5efa-aa8c-d199f15dc2bf
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_inpatient_drgs_drg_medicare_payment_per_discharge
+  sorts:
+  - descending: false
+    fieldId: fct_inpatient_drgs_year_date_year
+  tableCalculations: []
+  timezone: project_timezone
+name: What Medicare pays per stay for heart failure, pneumonia and COPD, since 2013
+slug: payment-per-discharge-by-condition
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_inpatient_drgs_year_date_year
+  - fct_inpatient_drgs_condition_group
+  - fct_inpatient_drgs_drg_medicare_payment_per_discharge
+tableName: fct_inpatient_drgs
+verification: null
+version: 1

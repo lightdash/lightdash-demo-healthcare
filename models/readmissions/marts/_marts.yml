@@ -18,6 +18,11 @@ models:
             label: Value-based purchasing
             sql_on: ${fct_readmission_penalties.hospital_year_id} = ${fct_value_based_purchasing.hospital_year_id}
             relationship: one-to-one
+          # What Medicare paid the hospital for inpatient stays in the calendar year of the same number.
+          - join: fct_inpatient_hospital_years
+            label: Medicare inpatient payments
+            sql_on: ${fct_readmission_penalties.hospital_year_id} = ${fct_inpatient_hospital_years.hospital_year_id}
+            relationship: one-to-one
           # The county each hospital is in, and that county's health, wealth and doctors. county_fips uses the 2020
           # counties, county_fips_2022 Connecticut's planning regions; each county table joins on the code its
           # publisher uses.
@@ -385,6 +390,7 @@ models:
     config:
       meta:
         label: Hospitals
+        primary_key: facility_id
     columns:
       - name: facility_id
         description: The hospital's CMS Certification Number.
@@ -851,7 +857,7 @@ models:
         config: {meta: {dimension: {label: Latest load failed}}}
 
   - name: dim_counties
-    description: Every US county and county equivalent, one row each, with its population, how rural it is and its adults' education. The hub the county tables join through. Connecticut appears twice, as its eight counties (2020) and its nine planning regions (2022 onwards), because publishers switched at different times.
+    description: Every US county and county equivalent, one row each, with its population, how rural it is and its adults' education. The hub the county tables join through. Connecticut appears twice, as its eight counties (2020) and its nine planning regions (2022 onwards), because publishers switched at different times; filter on Current county or region to count it once.
     config:
       meta:
         label: Counties
@@ -909,6 +915,9 @@ models:
       - name: boundary_vintage
         description: "2020 for the 2020 county list, 2024 for the Connecticut planning regions added since."
         config: {meta: {dimension: {label: "Boundaries"}}}
+      - name: is_current_geography
+        description: "True for every county except Connecticut's eight 2020 counties, which its nine planning regions replaced. Filter on it to count each place once: without it Connecticut is counted twice wherever a source publishes both sets (County Health Rankings, poverty and income, health insurance). The old counties stay for the sources still published on them, such as unemployment."
+        config: {meta: {dimension: {label: "Current county or region"}}}
       - name: population
         description: "People living in the county, from CDC PLACES (or County Health Rankings where PLACES has none)."
         config:

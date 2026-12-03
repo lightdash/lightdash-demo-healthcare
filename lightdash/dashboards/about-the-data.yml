@@ -29,6 +29,13 @@ tiles:
       and fiscal year in the semantic layer, so they can be compared hospital by hospital.
 
 
+      **Medicare payments.** The [Medicare Inpatient Hospitals](https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider-and-service)
+      files give what Original Medicare paid each general hospital for inpatient stays, each calendar
+      year from 2013, in total and by diagnosis related group (DRG). They join the readmission penalties
+      on hospital and year, calendar year N against fiscal year N, to put an upper estimate on each penalty
+      in dollars.
+
+
       **County context.** Hospitals are placed in a county by the county name CMS lists, or by their ZIP
       code where the name does not match, and joined in the semantic layer to county tables from CDC PLACES
       (adult health), Census SAIPE (poverty and income) and SAHIE (health insurance), USDA ERS (unemployment
@@ -36,7 +43,8 @@ tiles:
       Variation (Medicare use and spending), the CMS Doctors and Clinicians file (clinicians per head)
       and the Census county, ZIP code and Connecticut town lists. All of these are US government works
       in the public domain. Connecticut swapped its eight counties for nine planning regions in 2022;
-      each county table joins on the boundaries its publisher uses.
+      each county table joins on the boundaries its publisher uses, and county charts count Connecticut
+      once, through its regions.
 
 
       **County Health Rankings & Roadmaps** supplies life expectancy, deaths, preventable hospital stays,
@@ -53,7 +61,7 @@ tiles:
 
       [Readmission penalties](../readmission-penalties/view) · [Three quality programmes](../quality-programmes/view)
       · [Compare a hospital](../compare-a-hospital/view) · [Where patients come from](../where-patients-come-from/view)
-      · [About the data](../about-the-data/view)'
+      · [What penalties cost](../what-penalties-cost/view) · [About the data](../about-the-data/view)'
     hideFrame: false
     title: About this project
   tabSlug: null

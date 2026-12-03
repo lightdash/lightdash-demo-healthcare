@@ -42,6 +42,12 @@ metricQuery:
     dimensions:
       and:
       - id: b86c1289-bdb9-5aed-a9ec-974bab9686db
+        operator: equals
+        target:
+          fieldId: dim_counties_is_current_geography
+        values:
+        - true
+      - id: f500e557-f44f-5f18-ac3a-41faf47a91b9
         operator: notNull
         target:
           fieldId: fct_county_health_profile_chronic_illness_quintile

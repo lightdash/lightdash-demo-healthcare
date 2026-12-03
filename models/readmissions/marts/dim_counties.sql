@@ -1,6 +1,10 @@
 -- One row per US county or county equivalent, the hub every county table joins through.
 -- Connecticut appears twice over: its eight counties (2020) and its nine planning regions (2022 onwards), because
--- publishers switched at different times. boundary_vintage says which a row is.
+-- publishers switched at different times. boundary_vintage says which a row is. is_current_geography picks one set
+-- for county-level analysis: the planning regions, which the newest CDC, Census and CMS county files use. The old
+-- counties stay in the table so that tables still published on them (USDA ERS unemployment, County Health Rankings'
+-- older years) and each hospital's county_fips keep a match. County charts filter on the flag, so Connecticut counts
+-- once, through its regions, with its hospitals counted on the region they are in.
 -- population is CDC PLACES' total for the county, or County Health Rankings' where PLACES has none.
 with places_population as (
     select fips, any_value(total_population) as population
@@ -14,9 +18,16 @@ rankings_population as (
     where measure_code = 'v051'
 ),
 
+-- A hospital counts on its 2020 county and, in Connecticut, also on its planning region; the two sets never both
+-- count, because only one is current.
 hospitals as (
-    select county_fips as fips, count(*) as hospitals
-    from {{ ref('stg_hospital_counties') }}
+    select fips, count(*) as hospitals
+    from (
+        select facility_id, county_fips as fips from {{ ref('stg_hospital_counties') }}
+        union distinct
+        select facility_id, county_fips_2022 as fips from {{ ref('stg_hospital_counties') }}
+    )
+    where fips is not null
     group by 1
 )
 
@@ -26,6 +37,7 @@ select
     counties.county_name,
     counties.state,
     counties.boundary_vintage,
+    not (counties.state = 'CT' and counties.boundary_vintage = '2020') as is_current_geography,
     cast(coalesce(places_population.population, rankings_population.population) as int64) as population,
     profile.rural_urban_code,
     case

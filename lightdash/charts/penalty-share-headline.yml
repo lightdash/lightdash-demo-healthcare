@@ -1,0 +1,63 @@
+chartConfig:
+  config:
+    dataAppVizSlug: big-number-with-sparkline-trend
+    dataAppVizVersion: 1
+    fieldMapping:
+      time: fct_inpatient_hospital_years_year_date_year
+      value: fct_inpatient_hospital_years_penalised_payment_share
+    optionValues:
+      colorSparklineByTrend: false
+      comparisonDecimals: 2
+      comparisonFormat: raw
+      comparisonLabel: points on the year before
+      comparisonSource: previousPeriod
+      flipColors: true
+      label: Of Medicare inpatient payments, {fct_inpatient_hospital_years_year_date_year}
+      labelTransform: none
+      showCardBorder: false
+      showCardShadow: false
+      sparklineColor: '#f2a600'
+      valueAggregation: latest
+  type: data_app_viz
+contentType: chart
+dashboardSlug: what-penalties-cost
+description: 'The estimated penalties over the Medicare inpatient payments of the hospitals in the programme.
+  The dollar figure is an upper estimate: each hospital''s Medicare inpatient payments in calendar year
+  N times its penalty for fiscal year N. CMS applies the cut only to "base operating diagnosis-related
+  group payments", which leave out the outlier, teaching, low-income and capital payments counted here,
+  and the fiscal year runs October to September.'
+metricQuery:
+  additionalMetrics: []
+  customDimensions: []
+  dimensions:
+  - fct_inpatient_hospital_years_year_date_year
+  exploreName: fct_inpatient_hospital_years
+  filters:
+    dimensions:
+      and:
+      - id: 80bf1c3d-6c07-5afa-841b-982d491d64e4
+        operator: equals
+        target:
+          fieldId: fct_inpatient_hospital_years_in_readmissions_programme
+        values:
+        - true
+      id: ae8ee61a-1490-57fa-ac2d-172c5620eb3b
+  limit: 500
+  metricOverrides: {}
+  metrics:
+  - fct_inpatient_hospital_years_penalised_payment_share
+  sorts:
+  - descending: true
+    fieldId: fct_inpatient_hospital_years_year_date_year
+  tableCalculations: []
+  timezone: project_timezone
+name: Penalties as a share of Medicare inpatient payments, latest year
+slug: penalty-share-headline
+spaceSlug: us-hospitals
+tableConfig:
+  columnOrder:
+  - fct_inpatient_hospital_years_year_date_year
+  - fct_inpatient_hospital_years_penalised_payment_share
+tableName: fct_inpatient_hospital_years
+verification: null
+version: 1

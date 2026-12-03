@@ -217,3 +217,15 @@ sources:
     tables: [chr_rankings]
     module: loaders.sources.chr_rankings
     stage: 1
+
+  - id: cms_medicare_inpatient
+    name: Medicare Inpatient Hospitals, by Provider and Service and by Provider
+    publisher: Centers for Medicare & Medicaid Services (CMS)
+    url: https://data.cms.gov/provider-summary-by-type-of-service/medicare-inpatient-hospitals/medicare-inpatient-hospitals-by-provider-and-service
+    cadence: yearly
+    licence: Public domain (work of the US federal government)
+    attribution:
+      - "Source: Centers for Medicare & Medicaid Services, Medicare Inpatient Hospitals by Provider and Service, and by Provider (Original Medicare Part A, IPPS hospitals, calendar years)."
+    tables: [cms_inpatient_by_provider_service, cms_inpatient_by_provider]
+    module: loaders.sources.cms_medicare_inpatient
+    stage: 1

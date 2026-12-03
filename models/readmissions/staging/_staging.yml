@@ -291,3 +291,15 @@ models:
       - name: county_measure_id
         description: County FIPS code and measure code.
         data_tests: [unique, not_null]
+  - name: stg_inpatient_drgs
+    description: CMS Medicare inpatient discharges and payments, one row per calendar year, hospital and DRG.
+    columns:
+      - name: hospital_year_drg_id
+        description: Hospital number, year and DRG code.
+        data_tests: [unique, not_null]
+  - name: stg_inpatient_hospital_years
+    description: CMS Medicare inpatient totals, one row per calendar year and hospital.
+    columns:
+      - name: hospital_year_id
+        description: Hospital number and year.
+        data_tests: [unique, not_null]

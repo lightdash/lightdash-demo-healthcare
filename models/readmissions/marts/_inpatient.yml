@@ -1,0 +1,225 @@
+version: 2
+
+models:
+  - name: fct_inpatient_hospital_years
+    description: What Original Medicare paid each general hospital (IPPS) for inpatient stays, one row per hospital and calendar year from 2013, from the CMS Medicare Inpatient Hospitals by Provider file. Counts every Medicare inpatient discharge at the hospital. Joined to readmission penalties on hospital and year, matching calendar year N to fiscal year N.
+    config:
+      meta:
+        label: Medicare inpatient payments
+        primary_key: hospital_year_id
+        joins:
+          - join: dim_hospitals
+            label: Hospital
+            sql_on: ${fct_inpatient_hospital_years.facility_id} = ${dim_hospitals.facility_id}
+            relationship: many-to-one
+          - join: fct_readmission_penalties
+            label: Readmission penalties
+            sql_on: ${fct_inpatient_hospital_years.hospital_year_id} = ${fct_readmission_penalties.hospital_year_id}
+            relationship: one-to-one
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          combination_of_columns: [year, facility_id]
+    columns:
+      - name: hospital_year_id
+        description: Hospital number and year, the table's key. Matches the readmission penalty for the fiscal year of the same number.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: year
+        description: Calendar year of the discharges.
+        data_tests: [not_null]
+        config: {meta: {dimension: {label: Year number, format: '0'}}}
+      - name: year_date
+        description: The calendar year held as 1 January, for a time axis.
+        config: {meta: {dimension: {label: Year, type: date, time_intervals: [YEAR]}}}
+      - name: is_latest_year
+        description: True for the newest calendar year CMS has published.
+        config: {meta: {dimension: {label: Is the latest year}}}
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        data_tests: [not_null]
+        config: {meta: {dimension: {label: Hospital number}}}
+      - name: hospital
+        description: Hospital name with its town and state, as on Care Compare; CMS's name in this file for a hospital no longer listed.
+        config: {meta: {dimension: {label: Hospital}}}
+      - name: state
+        description: Two-letter state.
+        config: {meta: {dimension: {label: State}}}
+      - name: patients
+        description: Medicare patients with at least one inpatient stay at the hospital in the year. CMS leaves it blank for a few very small hospitals.
+        config:
+          meta:
+            dimension: {label: Medicare patients, format: '#,##0'}
+            metrics:
+              total_patients:
+                type: sum
+                label: Medicare inpatients
+                format: '#,##0'
+      - name: discharges
+        description: Original Medicare inpatient stays that ended in the year.
+        config:
+          meta:
+            dimension: {label: Discharges, format: '#,##0'}
+            metrics:
+              total_discharges:
+                type: sum
+                label: Medicare discharges
+                format: '#,##0'
+      - name: days_in_hospital
+        description: Days in hospital across those stays.
+        config: {meta: {dimension: {label: Days in hospital, format: '#,##0'}}}
+      - name: charges
+        description: What the hospital billed Medicare for the stays, before Medicare's prices are applied. Far above what is paid.
+        config:
+          meta:
+            dimension: {label: Charges billed, format: '[$$]#,##0'}
+            metrics:
+              total_charges:
+                type: sum
+                label: Charges billed
+                format: '[$$]#,##0.0,,,"bn"'
+      - name: total_payments
+        description: Everything paid for the stays, Medicare's share plus the patient's deductible and coinsurance and any other insurer that paid first.
+        config:
+          meta:
+            dimension: {label: Total payments, format: '[$$]#,##0'}
+            metrics:
+              sum_total_payments:
+                type: sum
+                label: Total payments
+                format: '[$$]#,##0.0,,,"bn"'
+      - name: medicare_payments
+        description: What Medicare itself paid for the stays, including outlier, teaching, low-income and capital payments.
+        config:
+          meta:
+            dimension: {label: Medicare payments, format: '[$$]#,##0'}
+            metrics:
+              total_medicare_payments:
+                type: sum
+                label: Medicare payments
+                format: '[$$]#,##0.0,,,"bn"'
+              medicare_payment_per_discharge:
+                type: number
+                label: Medicare payment per discharge
+                sql: safe_divide(${total_medicare_payments}, ${total_discharges})
+                format: '[$$]#,##0'
+      - name: average_risk_score
+        description: The average CMS risk score of the hospital's Medicare inpatients. 1 is an average Medicare patient; higher means sicker and costlier.
+        config: {meta: {dimension: {label: Average patient risk score, format: '0.00'}}}
+      - name: in_readmissions_programme
+        description: True when the hospital has a readmission payment adjustment for the fiscal year of the same number (loaded from FY 2019).
+        config: {meta: {dimension: {label: In the readmissions programme}}}
+      - name: estimated_readmission_penalty
+        description: A rough dollar figure for the readmission penalty, the hospital's Medicare payments in the calendar year times its penalty for the fiscal year of the same number. CMS applies the penalty only to "base operating diagnosis-related group payments", which leave out the outlier, teaching, low-income and capital payments counted here, so this is an upper estimate. The fiscal year runs October to September, so nine of its twelve months fall in the calendar year. Empty before FY 2019 and for hospitals outside the programme.
+        config:
+          meta:
+            dimension: {label: Estimated readmission penalty (upper), format: '[$$]#,##0'}
+            metrics:
+              total_estimated_readmission_penalty:
+                type: sum
+                label: Estimated readmission penalties (upper)
+                description: The sum of the upper estimates. See the column description for how it is worked out.
+                format: '[$$]#,##0.0,,"m"'
+              penalised_payment_share:
+                type: number
+                label: Penalty as a share of Medicare payments
+                description: Estimated penalties over Medicare inpatient payments, for the hospitals in the programme.
+                sql: 100 * safe_divide(${total_estimated_readmission_penalty}, ${programme_medicare_payments})
+                format: '0.00"%"'
+              programme_medicare_payments:
+                type: sum
+                label: Medicare payments to hospitals in the programme
+                sql: if(${TABLE}.in_readmissions_programme, ${TABLE}.medicare_payments, null)
+                format: '[$$]#,##0.0,,,"bn"'
+
+  - name: fct_inpatient_drgs
+    description: Medicare inpatient discharges and payments for each hospital, calendar year and diagnosis related group (DRG) from 2013, from the CMS Medicare Inpatient Hospitals by Provider and Service file. CMS leaves out a hospital's DRGs with 10 or fewer discharges, so these rows add up to less than the hospital's total in Medicare inpatient payments.
+    config:
+      meta:
+        label: Medicare payments by DRG
+        primary_key: hospital_year_drg_id
+        joins:
+          - join: dim_hospitals
+            label: Hospital
+            sql_on: ${fct_inpatient_drgs.facility_id} = ${dim_hospitals.facility_id}
+            relationship: many-to-one
+          - join: fct_inpatient_hospital_years
+            label: Medicare inpatient payments
+            sql_on: ${fct_inpatient_drgs.hospital_year_id} = ${fct_inpatient_hospital_years.hospital_year_id}
+            relationship: many-to-one
+          - join: fct_readmission_penalties
+            label: Readmission penalties
+            sql_on: ${fct_inpatient_drgs.hospital_year_id} = ${fct_readmission_penalties.hospital_year_id}
+            relationship: many-to-one
+    columns:
+      - name: hospital_year_drg_id
+        description: Hospital number, year and DRG code, the table's key.
+        data_tests: [unique, not_null]
+        config: {meta: {dimension: {hidden: true}}}
+      - name: hospital_year_id
+        description: Hospital number and year. Joins Medicare inpatient payments and readmission penalties.
+        config: {meta: {dimension: {hidden: true}}}
+      - name: year
+        description: Calendar year of the discharges.
+        config: {meta: {dimension: {label: Year number, format: '0'}}}
+      - name: year_date
+        description: The calendar year held as 1 January, for a time axis.
+        config: {meta: {dimension: {label: Year, type: date, time_intervals: [YEAR]}}}
+      - name: facility_id
+        description: The hospital's CMS Certification Number.
+        config: {meta: {dimension: {label: Hospital number}}}
+      - name: state
+        description: Two-letter state of the hospital.
+        config: {meta: {dimension: {label: State}}}
+      - name: drg_code
+        description: The Medicare Severity DRG code. Codes are renumbered from time to time, so compare the same code across years with care.
+        config: {meta: {dimension: {label: DRG code}}}
+      - name: drg
+        description: The DRG code and CMS's name for it.
+        config: {meta: {dimension: {label: DRG}}}
+      - name: condition_group
+        description: The readmissions programme condition the DRG is closest to, or Other. A guide only; CMS picks the programme's patients by diagnosis, so its groups are wider (its pneumonia group also takes in aspiration pneumonia and sepsis with pneumonia, its heart attack group stents).
+        config: {meta: {dimension: {label: Programme condition}}}
+      - name: discharges
+        description: Original Medicare stays in this DRG that ended in the year.
+        config:
+          meta:
+            dimension: {label: Discharges, format: '#,##0'}
+            metrics:
+              drg_discharges:
+                type: sum
+                label: Discharges
+                format: '#,##0'
+      - name: charges
+        description: What the hospital billed Medicare for these stays.
+        config:
+          meta:
+            dimension: {label: Charges billed, format: '[$$]#,##0'}
+            metrics:
+              drg_charges:
+                type: sum
+                label: Charges billed
+                format: '[$$]#,##0'
+              charge_per_discharge:
+                type: number
+                label: Charge billed per discharge
+                sql: safe_divide(${drg_charges}, ${drg_discharges})
+                format: '[$$]#,##0'
+      - name: total_payments
+        description: Everything paid for these stays, Medicare's share plus the patient's.
+        config: {meta: {dimension: {label: Total payments, format: '[$$]#,##0'}}}
+      - name: medicare_payments
+        description: What Medicare itself paid for these stays.
+        config:
+          meta:
+            dimension: {label: Medicare payments, format: '[$$]#,##0'}
+            metrics:
+              drg_medicare_payments:
+                type: sum
+                label: Medicare payments
+                format: '[$$]#,##0'
+              drg_medicare_payment_per_discharge:
+                type: number
+                label: Medicare payment per discharge
+                description: Medicare payments over discharges for the rows in view, so a weighted average across hospitals.
+                sql: safe_divide(${drg_medicare_payments}, ${drg_discharges})
+                format: '[$$]#,##0'
