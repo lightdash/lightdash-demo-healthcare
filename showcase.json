@@ -3,6 +3,15 @@
   "api_keys": [],
   "cron": "45 13 * * 1",
   "dataset": "lightdash_demo_healthcare",
+  "demo": {
+    "project_uuid": "df02ec50-79b8-45d7-99e0-02ec8b543865",
+    "service_account": {
+      "expires_at": "2027-12-03T10:29:12.287Z",
+      "uuid": "973241e0-a8d7-4d29-8ed9-ffd4060d56ae"
+    },
+    "token_secret": "DEMO_LIGHTDASH_API_KEY",
+    "url": "https://lightdash-demo-thyme-admin.onrender.com"
+  },
   "github": "lightdash/lightdash-demo-healthcare",
   "lightdash_project_uuid": "adfffac7-5cb1-48fe-bda1-3520df5a581c",
   "lightdash_service_account": {
